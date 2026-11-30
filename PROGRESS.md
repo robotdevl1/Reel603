@@ -89,12 +89,28 @@ and a portable build made in the Ubuntu 24.04 container
   at 1280x720 `--wide` the 3D and the sky fill 16:9, the text stays 4:3.
   Not yet compared pixel by pixel; textures with every format not checked.
 
+**Stage 4 (2026-11-30): the game in a window.**
+- `src/main.cpp` -> `SegaBass`: SDL3 window (fullscreen by default,
+  `--windowed`, `--size WxH`), the Vulkan renderer on its swapchain (FIFO),
+  game frames at 57.52 Hz from real time, keyboard / gamepad / mouse
+  (TECHNICAL.md 9, README), F9 widescreen, F11 fullscreen; EEPROM and
+  backup RAM in `save/`. `./build.sh` unpacks the zip and builds.
+- **Measured**: 99.9% of arcade speed at 960x540 on this laptop (Intel
+  HD 620, interpreter only).
+- **Seen** (headless, coin at 2000, start at 2100/2400): the lake select
+  screen, then fishing with the HUD (line out, timer, total weight, lure
+  name, Japanese hint text). Not yet tried by hand in the window.
+- The ~9 display-list ends per frame: one routine (pc 0x896BC) ends each
+  DMA batch with a write to 0x88; the last is in vblank. We now build the
+  scene once per video frame, after it (TECHNICAL.md 8).
+
 ## Next
 
-Stage 4: the SDL3 window (`SegaBass`) presenting the renderer, keyboard
-and gamepad for coin/start/cast and the rod; `build.sh`. Then compare
-attract-mode frames with MAME side by side. Look into: from frame ~2000
-the Real3D sees ~9 display-list ends per video frame (one expected).
+1. Compare with MAME frame by frame in attract and in play; known: the
+   jetty is drawn black in play (frame 3000 of the test above).
+2. Stage 9 (asked for): the Ubuntu 24.04 container build -> `dist/`.
+3. Stage 6: sound (68000 + SCSP).
+4. Stage 7: which analog inputs the upright reads (rod, reel, stick).
 
 ## Decisions and why
 

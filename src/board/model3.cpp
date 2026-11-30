@@ -4,6 +4,7 @@
 #include <cstdio>
 #include <cstring>
 #include <fstream>
+#include <cstdlib>
 
 namespace m3 {
 
@@ -41,9 +42,20 @@ bool Model3::load(const std::string& dir, std::string& err) {
     vrom_bytes.shrink_to_fit();
     real3d.vrom = vrom.data();
     real3d.vrom_words = uint32_t(vrom.size());
-    std::vector<uint8_t> b;
-    if (read_file(dir + "/../save/backup.bin", b, backup.size())) backup = b;
     return true;
+}
+
+bool Model3::load_nvram(const std::string& dir) {
+    std::vector<uint8_t> b;
+    bool any = false;
+    if (read_file(dir + "/backup.bin", b, backup.size())) { backup = b; any = true; }
+    if (read_file(dir + "/eeprom.bin", b, sizeof eeprom.mem)) { memcpy(eeprom.mem, b.data(), sizeof eeprom.mem); any = true; }
+    return any;
+}
+
+void Model3::save_nvram(const std::string& dir) {
+    if (FILE* f = fopen((dir + "/backup.bin").c_str(), "wb")) { fwrite(backup.data(), 1, backup.size(), f); fclose(f); }
+    if (FILE* f = fopen((dir + "/eeprom.bin").c_str(), "wb")) { fwrite(eeprom.mem, 1, sizeof eeprom.mem, f); fclose(f); }
 }
 
 void Model3::reset() {
@@ -493,6 +505,7 @@ void Model3::real3d_dma(uint32_t src, uint32_t dst, uint32_t len, bool swap) {
 void Model3::display_list_end() {
     real3d.flush_texture_fifo();
     real3d.frames++;
+    frame_3d_ready = true;
     if (on_3d_frame) on_3d_frame();
 }
 

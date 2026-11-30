@@ -75,8 +75,9 @@ SmashTVNative.
 | `src/board/` | the Model 3 board: memory map, IRQs, PCI bridge, 53C810, Real3D DMA, JTAG, EEPROM, RTC, I/O, sound link |
 | `src/video/` | tile generator, Real3D scene decoding, Vulkan renderer |
 | `src/sound/` | 68000 + SCSP (later) |
-| `src/main.cpp`, `src/tools/` | the SDL3 game; headless test tool |
-| `roms/`, `data/`, `build/`, `out/`, `save/`, `ref/`, `dist/` | not in git |
+| `src/main.cpp`, `src/tools/` | the SDL3 game (`SegaBass`); headless test tool (`bass_headless`) |
+| `src/video/shaders/` | GLSL, compiled by `glslc` at build time |
+| `roms/`, `data/`, `build/`, `out/`, `save/`, `ref/`, `dist/`, `SegaBass` | not in git |
 
 ## Commands
 
@@ -84,9 +85,12 @@ SmashTVNative.
 python3 tools/romtool.py --list roms/bass.zip      # what a zip holds
 python3 tools/romtool.py roms/bass.zip data        # unpack -> data/
 ./build.sh                                         # everything -> ./SegaBass
-cmake -S . -B build -G Ninja && ninja -C build   # until build.sh exists
+./build.sh                                         # roms -> data/, build/, ./SegaBass
 build/bass_headless --frames 3600 --shot-every 300 --out out/t1
                                                    # run without a window (TECHNICAL.md 6)
+build/bass_headless --frames 3300 --press 2000:coin,2100:start --shot 3000 --gpu 992x768 [--wide] --out out/g
+                                                   # GPU shots read back (no window)
+./SegaBass --windowed --size 960x540 --frames 1500 # a short window test (prints its speed)
 # MAME reference (ref/roms holds getbassur.zip -> ../../roms/bass.zip and a
 # zero-filled segabill.zip stand-in for the missing billboard ROM):
 cd ref && SHOT_EVERY=240 mame getbassur -rompath roms -video none -sound none \

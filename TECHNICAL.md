@@ -208,7 +208,25 @@ depth buffer; opaque polygons, then translucent ones last-to-first
 filtered bilinearly in the shader (wrap/mirror per polygon). The 2D
 layers are drawn by `tilegen` on the CPU and composed around the 3D.
 
+The game ends each DMA batch with a transfer to `0x88......` (all from the
+routine at 0x896BC): ~9 per video frame in play, the last in vblank. MAME
+redraws at each; we build the scene once per video frame after the frame.
+
 **Widescreen**: a viewport spanning the full 496 columns fills the
 output's width with its horizontal scale unchanged at the centre (more
 is seen at the sides); the layers below the 3D are drawn wider (they wrap
 at 512 pixels); the layers above (text, HUD) stay in the 4:3 middle.
+
+## 9. The game program (`src/main.cpp`, `SegaBass`)
+
+Runs from its folder (SDL's base path): `data/` (romtool output), `save/`
+(`eeprom.bin`, `backup.bin`, written on quitting). Game frames are run at
+57.52 Hz against the performance counter (at most 4 per loop, time
+dropped beyond 0.25 s behind); each loop draws the latest scene and 2D
+layers and presents with FIFO (the screen's rate). The picture is drawn
+at the window's pixel size (4:3 inside it, or widescreen); the swapchain
+gets it by a blit. Controls: keys arrows = rod (and the cabinet stick),
+Space reel, Z cast, X select, 1 start, 5 coin, F2 test, F3 service, M
+mouse rod (left button cast, right reel); gamepad left stick rod, right
+stick / d-pad stick, right trigger reel, A cast, B select, Start, Back
+coin. Which analog channels the upright reads is not checked yet.

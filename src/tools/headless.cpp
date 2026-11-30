@@ -104,12 +104,12 @@ int main(int argc, char** argv) {
         gpu.set_output(rs);
         if (wide) layer_w = (int(496.0 * (double(gpu_w) / gpu_h) / (4.0 / 3.0)) + 1) & ~1;
         printf("GPU: %s, %dx%d%s\n", gpu.device_name.c_str(), gpu_w, gpu_h, wide ? " widescreen" : "");
-        // keep the latest complete 3D frame's scene
-        board.on_3d_frame = [&]() { scene.build(board.real3d); };
     }
     for (uint64_t f = 0; f < frames; f++) {
         apply_inputs(board, presses);
         board.run_frame();
+        // the scene as the last display list of this frame left it
+        if (gpu_w && board.frame_3d_ready) { scene.build(board.real3d); board.frame_3d_ready = false; }
         bool shot = shots.count(board.frame) || (shot_every && board.frame % shot_every == 0);
         if (shot) {
             char name[256];

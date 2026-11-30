@@ -59,6 +59,10 @@ public:
     bool log_io = false;
 
     bool load(const std::string& dir, std::string& err);
+    // EEPROM and backup SRAM (save/eeprom.bin, save/backup.bin); call before reset()
+    bool load_nvram(const std::string& dir);
+    void save_nvram(const std::string& dir);
+    bool frame_3d_ready = false;   // a display list ended since the flag was cleared
     void reset();
     void run_frame();               // one video frame (424 lines)
     // called when the Real3D's display list ends (a 3D frame is complete)

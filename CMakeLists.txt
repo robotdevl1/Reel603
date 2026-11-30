@@ -67,3 +67,6 @@ target_compile_options(bass_core PRIVATE -Wall -Wextra -Wno-missing-field-initia
 
 add_executable(bass_headless src/tools/headless.cpp)
 target_link_libraries(bass_headless bass_core)
+
+add_executable(SegaBass src/main.cpp)
+target_link_libraries(SegaBass bass_core ${SDL_TARGET})
