@@ -123,9 +123,12 @@ and a portable build made in the Ubuntu 24.04 container
   long as the attract runs (the SEGA logo is where the music starts).
   **Not checked**: by ear; the level looks low (peaks ~4,500 of 32,767):
   compare with `mame -wavwrite`.
-- Speed: with sound the window ran at 79.5% of arcade speed on this
-  laptop (MAME was running alongside; to measure again). The interpreter
-  is the main cost (stage 8); the sound board ~15%.
+- Speed: with sound the window runs at 98.8% of arcade speed at 960x540
+  on this laptop (Intel HD 620; measured with nothing else running; an
+  earlier 79.5% was with MAME alongside). Little headroom: the
+  interpreter is the main cost (stage 8), the sound board ~15%.
+- Package rebuilt with sound and the fixes (`dist/SegaBass.tar.gz`); runs
+  here at 99.9%.
 
 **START, resolved (2026-11-30).** On the Upright the game starts with the
 **cast** button (IN2 bit 0): MAME's run showed it too (its start presses
@@ -144,7 +147,8 @@ start keys now press cast as well. Found on the way and fixed:
 
 ## Next
 
-1. Try it by hand in the window (sound by ear, controls).
+1. The user tries it by hand (`./SegaBass`, or the package on the
+   Bazzite PC): sound by ear, controls, widescreen.
 2. Sound level against MAME's (`-wavwrite`).
 3. Compare play with MAME frame by frame.
 4. Stage 7: which analog inputs the upright reads (rod, reel, stick).
