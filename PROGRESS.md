@@ -51,9 +51,16 @@ and a portable build made in the Ubuntu 24.04 container
   lake, the bass, PRESS START (TECHNICAL.md 7).
 - Supermodel (GPL-3) noted as a read/run-only reference.
 
+**Stage 1 (2026-11-30): ROMs.**
+- `tools/romtool.py` writes `data/` (TECHNICAL.md 1a). Checked: the reset
+  vector `0xFFF00100` disassembles as sensible PowerPC (the boot code loads
+  "SEGA"/"M3" signatures and the MPC106 config ports); the 68000 program's
+  vectors are SP 0x2000, PC 0x600120 (its ROM is at 0x600000). VROM order
+  not yet checked (needs textures: stage 5).
+
 ## Next
 
-Stage 1 (ROMs).
+Stage 2 (the PowerPC interpreter).
 
 ## Decisions and why
 

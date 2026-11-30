@@ -28,6 +28,26 @@ a light-up sign on the cabinet, not needed by the game.
 0x800000 + bank*0x800000, where bank = `(~written) & 0xF` of the byte
 written to `0xF0100008` (sys reg 0x08, top byte); reset bank 0.
 
+### 1a. `data/` (made by `tools/romtool.py`)
+
+- `crom.bin` 8 MB = CPU `0xFF800000-0xFFFFFFFF`, big-endian bytes. Each 64-bit
+  word takes 16 bits from each of four chips (.20 high ... .17 low); each
+  chip's 16-bit words are little-endian in the chip (hence MAME's WORD_SWAP).
+  The first 6 MB are CROM0's first 6 MB (MAME's `ROM_COPY`).
+- `crom_bank.bin` 48 MB: CROM0, CROM1, CROM2 (16 MB each) in the same order;
+  the banked window `0xFF000000` shows 8 MB of it from bank*8 MB.
+- `vrom.bin` 32 MB: the Real3D's VROM as 32-bit words, word addresses
+  0x800000-0xFFFFFF (MAME's `m_vrom`, which is 64 MB with the lower half
+  empty for a 32 MB set), stored little-endian. Built as MAME's
+  `interleave_vroms`: each part's chips give 16-bit words in 16-byte groups
+  (.27,.26,.29,.28,.31,.30,.33,.32 for part 1; .35... for part 2); output
+  16-bit words alternate 8 from part 1 and 8 from part 2 with each pair
+  swapped. Not yet checked against real textures.
+- `snd_prog.bin` (68000, big-endian) and `snd_samples.bin` (8 MB).
+- Boot code at `0xFFF00100` (checked with `unidasm -arch powerpc`): sets r13,
+  puts the ASCII words "SEGA" and "M3" in r29/r30, then the MPC106's
+  config address/data ports `0xFEC00CF8` / `0xFEE00CFC` in r27/r28.
+
 ## 2. Memory map (`model3_10_mem` + `init_bass`)
 
 | Address | What |
