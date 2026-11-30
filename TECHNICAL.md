@@ -102,10 +102,25 @@ port B reads (0: IN0, 1: IN1), bits 5/6/7 EEPROM DI/CS/CLK. Port B: IN0
 (register 0x0F, auto-increment over 8 channels): 0 rod Y, 1 rod X,
 3 reel, 4 stick Y, 5 stick X (centre 0x80).
 
+**The Upright starts a game with the cast button** (IN2 bit 0), not
+START (checked in MAME: start alone stays in attract). Input routine:
+0x8194C (and a copy at 0x819CC) run from the vblank handler: IN0 | IN1 << 24
+| port C << 8 | port D << 16, inverted, kept as current / pressed /
+released / toggled words at 0x110080.. (and 0x110090..). Coins count on
+release (0x808AC, credits in backup RAM).
+
 ### 3b. Odd details kept from MAME
 
 - RTC reads give `(nibble << 24) | 0x30000` per 32-bit half (the 0x30000
   passes the battery check).
+- **53C810 single step**: a write to DCNTL (0x3B) with bit 0x04 or 0x10
+  runs one SCRIPTS instruction and raises the single-step interrupt
+  (ISTAT |= 3, DSTAT |= 8). The game relies on it: its interrupt routine
+  (0x89820) checks the DSP moved on by one memory move (12 bytes), reads
+  the next instruction and steps again until it is the INT (0x98080000).
+  Running the whole script at once left textures half uploaded (black
+  polygons). Writing DSP's top byte with DMODE bit 0 clear runs the
+  script to its INT. Reading DSTAT clears ISTAT bit 0.
 - The 53C810's interrupt is a pulse: it holds the CPU's line until the
   next IRQ update (`update_irq`).
 - Real3D status `0x84000000` toggles all bits on every read; bit
@@ -271,6 +286,13 @@ two SCSPs summed, master volume (register 0 bits 0-3) applied.
   `tools/mame/pcs.lua` (`PCS_FROM`, `PCS_TO`, `PCS_FILE`, `PRESS`).
 - `BASS_RTC=0` uses the host clock (the default is a fixed date, so runs
   repeat exactly: the game reads the RTC and its attract depends on it).
+- `BASS_SCENE_STATS=1`: polygons of the shot frames by texture/flags/colour;
+  `BASS_DUMP_POLYS=N` with it: raw headers. `BASS_DUMP_SHEETS=1`: both
+  texture pages as PNG (ARGB1555 view). `BASS_SHOW_TILEGEN=1`: layer
+  registers and per-layer pictures.
+- The 603e's MMU: the game runs with IR/DR on (MSR 0xB032) and MAME takes
+  data TLB misses (vector 0x1100) on I/O addresses (e.g. the 53C810); we
+  do no translation. Assumed 1:1 (nothing found otherwise yet).
 - Game program facts found so far: the external interrupt goes to
   0x814A4 (dispatcher: state & enable -> one handler per bit: 0x02 ->
   0x81638 (vblank: decrementer, inputs, a callback), 0x04 -> 0x81704,

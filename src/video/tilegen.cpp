@@ -23,12 +23,12 @@ namespace {
 inline uint32_t le32(const uint8_t* p) { return uint32_t(p[0]) | uint32_t(p[1]) << 8 | uint32_t(p[2]) << 16 | uint32_t(p[3]) << 24; }
 inline uint16_t le16(const uint8_t* p) { return uint16_t(p[0] | p[1] << 8); }
 
-void draw_layer(const Model3& b, int layer, uint32_t* rgba, int width) {
+void draw_layer(const Model3& b, int layer, uint32_t* rgba, int width, int debug = 0) {
     // scroll words: layer 0 = le32 of bytes 0x60-0x63, 1 = 0x64, 2 = 0x68, 3 = 0x6C
     uint64_t reg = b.layer_scroll[layer >> 1];
     uint32_t be = (layer & 1) ? uint32_t(reg) : uint32_t(reg >> 32);
     uint32_t data = __builtin_bswap32(be);
-    if (!(data & 0x80000000u)) return;
+    if (!(data & 0x80000000u) && !(debug & 1)) return;
     int sx = data & 0x1ff, sy = (data >> 16) & 0x1ff;
     bool bit4 = (b.layer_priority & (0x10 << layer)) != 0;
     const uint8_t* tiles = b.tile_ram.data() + layer * 0x2000;
@@ -47,7 +47,7 @@ void draw_layer(const Model3& b, int layer, uint32_t* rgba, int width) {
         for (int dx = 0; dx < width; dx++) {
             int x = dx - xoff;
             int srcx = (sx + x + rowscroll * 2) & 0x1ff;
-            if (!(rowmask & (1 << (srcx >> 5)))) continue;
+            if (!(rowmask & (1 << (srcx >> 5))) && !(debug & 2)) continue;
             int tile_index = (ty >> 3) * 64 + (srcx >> 3);
             uint32_t w = le32(tiles + (tile_index & ~1) * 2);
             uint16_t t = (tile_index & 1) ? uint16_t(w) : uint16_t(w >> 16);
@@ -62,7 +62,7 @@ void draw_layer(const Model3& b, int layer, uint32_t* rgba, int width) {
                 pen = ((t >> 8) & 0x7f) * 256 + ((row >> (24 - 8 * (px & 3))) & 0xff);
             }
             uint32_t c = le32(pal + (pen * 4 & 0x1ffff));
-            if (c & 0x8000) continue; // transparent
+            if ((c & 0x8000) && !(debug & 4)) continue; // transparent
             uint32_t r = c & 31, g = (c >> 5) & 31, bl = (c >> 10) & 31;
             r = (r << 3) | (r >> 2); g = (g << 3) | (g >> 2); bl = (bl << 3) | (bl >> 2);
             dst[dx] = 0xff000000u | (bl << 16) | (g << 8) | r;
@@ -81,6 +81,10 @@ void TileGen::draw(const Model3& b, bool above, uint32_t* rgba, int width) {
         bool layer_above = (b.layer_priority & (1 << layer)) != 0;
         if (layer_above == above) draw_layer(b, layer, rgba, width);
     }
+}
+
+void TileGen::draw_one(const Model3& b, int layer, uint32_t* rgba, int width, int debug) {
+    draw_layer(b, layer, rgba, width, debug);
 }
 
 void TileGen::draw_all(const Model3& b, std::vector<uint32_t>& rgba) {

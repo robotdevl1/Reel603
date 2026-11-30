@@ -414,7 +414,7 @@ void Model3::pci_set(uint32_t) {}
 
 uint8_t Model3::scsi_r(int reg) {
     switch (reg) {
-    case 0x0c: return scsi.dstat;
+    case 0x0c: scsi.istat &= ~1; return scsi.dstat; // reading DSTAT clears the DMA interrupt flag
     case 0x10: case 0x11: case 0x12: case 0x13: return uint8_t(scsi.dsa >> ((reg - 0x10) * 8));
     case 0x14: scsi_irq = false; update_irq(); return scsi.istat;
     case 0x2c: case 0x2d: case 0x2e: case 0x2f: return uint8_t(scsi.dsp >> ((reg - 0x2c) * 8));
@@ -446,51 +446,59 @@ void Model3::scsi_w(int reg, uint8_t v) {
     case 0x38: scsi.dmode = v; break;
     case 0x39: scsi.dien = v; break;
     case 0x3b:
+        // start DMA (0x04) or single step (0x10): one instruction, then the
+        // single-step interrupt. The game steps through its script so, one
+        // memory move per interrupt, checking the DSP advanced by 12 bytes
+        // (its handler at 0x89820). MAME does the same for either bit.
         scsi.dcntl = v;
-        if ((v & 0x14) && !scsi.halted) { // single step
-            // run one instruction (rare; treated like a full run)
-            scsi_exec();
+        if ((v & 0x14) && !scsi.halted) {
+            scsi_runs++;
+            scsi_step();
             scsi.istat |= 3; scsi.dstat |= 8;
             scsi_irq = true; update_irq();
-        } else if ((v & 0x04) && !scsi.halted) scsi_exec();
+        }
         break;
     }
 }
 
 void Model3::scsi_exec() {
     scsi_runs++;
+    for (int n = 0; n < 10000 && scsi_step(); n++) {}
+}
+
+bool Model3::scsi_step() {
+    if (scsi.halted) return false;
     auto fetch = [&]() { uint32_t w = bswap32(cpu.bus->r32(scsi.dsp)); scsi.dsp += 4; return w; };
-    for (int n = 0; n < 10000 && !scsi.halted; n++) {
-        uint32_t dcmd = fetch();
-        uint32_t op = dcmd >> 24;
-        if ((op & 0xfe) == 0xc0) { // memory move
-            uint32_t src = fetch(), dst = fetch();
-            real3d_dma(src, dst, dcmd & 0xffffff, true);
-        } else if ((op & 0xf8) == 0x98) { // INT
-            scsi.dsps = fetch();
-            scsi.istat |= 1; scsi.dstat |= 4;
-            scsi_irq = true; update_irq();
-            scsi.halted = true;
-        } else if ((op & 0xf8) == 0x80 || (op & 0xf8) == 0x88 || (op & 0xf8) == 0x90) {
-            // jump / call / return: the phase and data tests are not wired;
-            // the jump is taken when "jump if true" is set (MAME behaves so)
-            // (MAME: a disabled test passes as "wanted"; the bus phase is 0)
-            bool wanted = (dcmd & 0x00080000) != 0;
-            bool ptest = wanted;
-            if (dcmd & 0x00020000) ptest = ((dcmd >> 24) & 7) == 0;
-            bool taken = ptest == wanted;
-            if ((op & 0xf8) == 0x90) { if (taken) scsi.dsp = scsi.temp; else fetch(); continue; }
-            if (taken) {
-                int32_t dest = int32_t(fetch());
-                if (dcmd & 0x00800000) { if (dest & 0x800000) dest |= int32_t(0xff000000); dest += int32_t(scsi.dsp); }
-                if ((op & 0xf8) == 0x88) scsi.temp = scsi.dsp;
-                scsi.dsp = uint32_t(dest);
-            } else fetch();
-        } else {
-            fprintf(stderr, "53c810: unsupported SCRIPTS op %08x at %08x\n", dcmd, scsi.dsp - 4);
-            scsi.halted = true;
-        }
+    uint32_t dcmd = fetch();
+    uint32_t op = dcmd >> 24;
+    if ((op & 0xfe) == 0xc0) { // memory move
+        uint32_t src = fetch(), dst = fetch();
+        real3d_dma(src, dst, dcmd & 0xffffff, true);
+    } else if ((op & 0xf8) == 0x98) { // INT
+        scsi.dsps = fetch();
+        scsi.istat |= 1; scsi.dstat |= 4;
+        scsi_irq = true; update_irq();
+        scsi.halted = true;
+    } else if ((op & 0xf8) == 0x80 || (op & 0xf8) == 0x88 || (op & 0xf8) == 0x90) {
+        // jump / call / return: the phase test against bus phase 0, the data
+        // test not wired (MAME: a disabled test passes as "wanted")
+        bool wanted = (dcmd & 0x00080000) != 0;
+        bool ptest = wanted;
+        if (dcmd & 0x00020000) ptest = ((dcmd >> 24) & 7) == 0;
+        bool taken = ptest == wanted;
+        if ((op & 0xf8) == 0x90) { if (taken) scsi.dsp = scsi.temp; else fetch(); return true; }
+        if (taken) {
+            int32_t dest = int32_t(fetch());
+            if (dcmd & 0x00800000) { if (dest & 0x800000) dest |= int32_t(0xff000000); dest += int32_t(scsi.dsp); }
+            if ((op & 0xf8) == 0x88) scsi.temp = scsi.dsp;
+            scsi.dsp = uint32_t(dest);
+        } else fetch();
+    } else {
+        fprintf(stderr, "53c810: unsupported SCRIPTS op %08x at %08x\n", dcmd, scsi.dsp - 4);
+        scsi.halted = true;
+        return false;
     }
+    return !scsi.halted;
 }
 
 void Model3::real3d_dma(uint32_t src, uint32_t dst, uint32_t len, bool swap) {

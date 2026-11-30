@@ -4,6 +4,8 @@
 #include <cmath>
 #include <cstring>
 #include <algorithm>
+#include <cstdio>
+#include <cstdlib>
 
 namespace m3 {
 
@@ -32,6 +34,7 @@ struct Walker {
     float light[3] = {0, 0, 0};
     float light_intensity = 0, ambient = 0;
     SceneViewport* vp = nullptr;
+    int dump_polys = 0;
 
     // node / display list memory: addresses with bit 0x800000 are in the display list RAM
     const uint32_t* mem(uint32_t addr, uint32_t words) const {
@@ -163,6 +166,11 @@ void Walker::model(uint32_t addr) {
         }
         memcpy(prev, cur, sizeof prev);
         s.polygons++;
+        if (dump_polys && dump_polys > 0) {
+            dump_polys--;
+            fprintf(stderr, "poly @%06x: %08x %08x %08x %08x %08x %08x %08x  table[%03x]=%08x\n", addr, h[0], h[1], h[2], h[3], h[4], h[5], h[6],
+                    (h[4] >> 8) & 0x7ff, r.polygon_ram[0x400 + ((h[4] >> 8) & 0x7ff)]);
+        }
 
         uint32_t color;
         if (h[1] & 2) color = (h[4] >> 8) & 0xffffff;
@@ -275,12 +283,13 @@ void Walker::viewport(int pri, uint32_t addr, int depth) {
 }
 }
 
-void Scene::build(const Real3D& r) {
+void Scene::build(const Real3D& r, int dump) {
     opaque.clear();
     alpha.clear();
     viewports.clear();
     models = polygons = nodes = 0;
     Walker w{r, *this};
+    w.dump_polys = dump;
     for (int pri = 0; pri < 4; pri++) w.viewport(pri, 0x800000, 0);
 }
 

@@ -15,6 +15,7 @@
 #include <string>
 #include <vector>
 #include <set>
+#include <map>
 #include <algorithm>
 #include <cmath>
 #include <sys/stat.h>
@@ -145,6 +146,50 @@ int main(int argc, char** argv) {
         // the scene as the last display list of this frame left it
         if (gpu_w && board.frame_3d_ready) { scene.build(board.real3d); board.frame_3d_ready = false; }
         bool shot = shots.count(board.frame) || (shot_every && board.frame % shot_every == 0);
+        if (shot && getenv("BASS_SCENE_STATS")) {
+            m3::Scene sc;
+            sc.build(board.real3d, getenv("BASS_DUMP_POLYS") ? atoi(getenv("BASS_DUMP_POLYS")) : 0);
+            std::map<std::string, int> h;
+            auto add = [&](const std::vector<m3::SceneVertex>& v, const char* kind) {
+                for (size_t i = 0; i < v.size(); i += 3) {
+                    char k[160];
+                    const auto& x = v[i];
+                    snprintf(k, sizeof k, "%s tex0 %06x flags %02x color %08x", kind, x.tex0, x.flags, x.color);
+                    h[k]++;
+                }
+            };
+            add(sc.opaque, "opaque"); add(sc.alpha, "alpha ");
+            for (auto& [k, n] : h) printf("  %5d x %s\n", n, k.c_str());
+        }
+        if (shot && getenv("BASS_DUMP_SHEETS")) { // texture pages decoded as ARGB1555, alpha as black
+            for (int pg = 0; pg < 2; pg++) {
+                std::vector<uint32_t> img(2048 * 1024);
+                for (int i = 0; i < 2048 * 1024; i++) {
+                    uint16_t t = board.real3d.texture_ram[pg][i];
+                    uint32_t r = (t >> 10) & 31, g = (t >> 5) & 31, bl = t & 31;
+                    if (t & 0x8000) { r = g = bl = 0; }
+                    img[i] = 0xff000000u | (bl << 19) | (g << 11) | (r << 3);
+                }
+                char nm[256];
+                snprintf(nm, sizeof nm, "%s/sheet%d_f%llu.png", out.c_str(), pg, (unsigned long long)board.frame);
+                write_png(nm, img.data(), 2048, 1024);
+            }
+        }
+        if (shot && getenv("BASS_SHOW_TILEGEN")) {
+            for (int dbg : {0, 2, 6}) for (int L = 0; L < 4; L++) {
+                std::vector<uint32_t> img(496 * 384, 0);
+                m3::TileGen::draw_one(board, L, img.data(), 496, dbg);
+                int n = 0;
+                for (uint32_t px : img) if (px) n++;
+                char nm[256];
+                snprintf(nm, sizeof nm, "%s/layer%d_dbg%d_f%llu.png", out.c_str(), L, dbg, (unsigned long long)board.frame);
+                write_png(nm, img.data(), 496, 384);
+                printf("  layer %d debug %d: %d pixels\n", L, dbg, n);
+            }
+            printf("tilegen frame %llu: scroll %016llx %016llx priority %04x vid_reg0 %016llx mod %08x %08x\n",
+                   (unsigned long long)board.frame, (unsigned long long)board.layer_scroll[0], (unsigned long long)board.layer_scroll[1],
+                   board.layer_priority, (unsigned long long)board.vid_reg0, board.layer_mod1, board.layer_mod2);
+        }
         if (shot) {
             char name[256];
             snprintf(name, sizeof name, "%s/f%06llu.png", out.c_str(), (unsigned long long)board.frame);

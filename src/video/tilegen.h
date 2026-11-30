@@ -17,6 +17,8 @@ struct TileGen {
     // are; screen column x of the arcade picture lands at x + (width - W) / 2
     // (width > W: the layers continue sideways for widescreen)
     static void draw(const Model3& b, bool above_3d, uint32_t* rgba, int width = W);
+    // one layer, for debugging (debug: 1 ignore enable, 2 ignore stencil, 4 ignore transparency)
+    static void draw_one(const Model3& b, int layer, uint32_t* rgba, int width, int debug);
     // convenience: black, below-layers, (3D would go here), above-layers
     static void draw_all(const Model3& b, std::vector<uint32_t>& rgba);
 };

@@ -30,7 +30,7 @@ struct Scene {
     std::vector<SceneVertex> opaque, alpha;
     std::vector<SceneViewport> viewports;
     uint32_t models = 0, polygons = 0, nodes = 0;
-    void build(const Real3D& r);
+    void build(const Real3D& r, int dump_polys = 0);  // dump_polys: print the first N polygon headers
 };
 
 } // namespace m3

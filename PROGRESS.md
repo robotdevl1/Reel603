@@ -127,25 +127,26 @@ and a portable build made in the Ubuntu 24.04 container
   laptop (MAME was running alongside; to measure again). The interpreter
   is the main cost (stage 8); the sound board ~15%.
 
-**Open: START is not accepted** (found 2026-11-30, being worked on).
-- Seen: with credits (CREDITS 9, as MAME) pressing start never leaves the
-  attract mode, at any point of it; MAME starts a game from the same
-  press (select screen). An earlier run that showed the select screen
-  and play was the attract demo.
-- Known: the input reaches the game: port B gives IN0 with bit 0x10 low;
-  the vblank handler (0x81638) reads the inputs into RAM 0x100080..
-  (current, pressed, released, toggled; a second copy at 0x100090);
-  coins are counted on release (0x808AC). The EEPROM ends up word for
-  word as MAME's. The CPU never reads the UART (no sound handshake).
-- Next step: unique PCs in frames 2098-2130 with start at 2100, ours
-  (`bass_headless --pcs`) against MAME's (`tools/mame/pcs.lua`); the
-  first PC MAME runs that we don't marks the divergence.
+**START, resolved (2026-11-30).** On the Upright the game starts with the
+**cast** button (IN2 bit 0): MAME's run showed it too (its start presses
+did nothing; the select screen came after its cast presses). `SegaBass`'s
+start keys now press cast as well. Found on the way and fixed:
+- **53C810 single step**: the game steps its SCRIPTS one memory move per
+  interrupt (its handler 0x89820 checks DSP advanced by 12); we ran the
+  whole script at once. Fixed as MAME (any DCNTL start = one instruction +
+  the single-step interrupt; DSTAT read clears ISTAT bit 0). This also
+  fixed the **black jetty** (texture uploads were cut short).
+- Headless runs now repeat exactly (the RTC is fixed; `BASS_RTC=0` for
+  the host clock).
+- **Checked**: coin, cast -> the select screen (orange 2D background,
+  photos, map, countdown 09..00), cast again -> "AREA 1 LODGE", then
+  fishing with the jetty textured; MAME agrees.
 
 ## Next
 
-1. Fix START (above).
-2. Sound level against MAME's; listen.
-3. Compare play with MAME frame by frame (known: the jetty drawn black).
+1. Try it by hand in the window (sound by ear, controls).
+2. Sound level against MAME's (`-wavwrite`).
+3. Compare play with MAME frame by frame.
 4. Stage 7: which analog inputs the upright reads (rod, reel, stick).
 5. Speed: idle-loop skipping, then the recompiler (stage 8).
 6. The Esc menu (stage 9's second part), settings saved.

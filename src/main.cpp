@@ -26,13 +26,15 @@ struct Controls {
 uint8_t to_axis(float v) { return uint8_t(std::clamp(int(std::lround(128 + v * 127)), 0, 255)); }
 
 void apply(m3::Model3& b, const Controls& c) {
+    // the Upright starts a game with the rod's cast button (TECHNICAL.md 3a):
+    // the start keys press it too, so "start" works as players expect
     b.inputs.in0 = 0xff;
     if (c.coin) b.inputs.in0 &= ~0x01;
     if (c.test) b.inputs.in0 &= ~0x04;
     if (c.service) b.inputs.in0 &= ~0x08;
     if (c.start) b.inputs.in0 &= ~0x10;
     b.inputs.in2 = 0xff;
-    if (c.cast) b.inputs.in2 &= ~0x01;
+    if (c.cast || c.start) b.inputs.in2 &= ~0x01;
     if (c.select) b.inputs.in2 &= ~0x02;
     b.inputs.analog[0] = to_axis(c.rod_y);
     b.inputs.analog[1] = to_axis(c.rod_x);

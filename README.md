@@ -32,15 +32,18 @@ mkdir -p roms && cp /path/to/getbassur.zip roms/
 | Reel | Space (or right mouse button) | right trigger |
 | Cast | Z (or left mouse button) | A |
 | Select | X | B |
-| Start / coin | 1 / 5 | Start / Back |
+| Start (= cast) / coin | 1 / 5 | Start / Back |
 | Test / service | F2 / F3 | |
 | Widescreen on/off | F9 | |
 | Fullscreen | F11, Alt+Enter | |
 | Quit | Esc | |
 
+On the Upright cabinet the cast button starts a game; the start keys
+press it too.
+
 The picture is drawn at your screen's resolution; widescreen (default)
 shows more of the 3D world at the sides, the text and gauges stay in the
-4:3 middle. No sound yet.
+4:3 middle.
 
 ## Credits and licences
 

@@ -124,6 +124,7 @@ private:
     uint8_t scsi_r(int reg);
     void scsi_w(int reg, uint8_t v);
     void scsi_exec();
+    bool scsi_step();   // one SCRIPTS instruction; false when halted
     void real3d_dma(uint32_t src, uint32_t dst, uint32_t len, bool swap);
     void display_list_end();
 };
