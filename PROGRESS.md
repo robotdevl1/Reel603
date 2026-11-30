@@ -1,0 +1,74 @@
+# PROGRESS.md: the plan and the current stage
+
+## Goal
+
+Get Bass: Sega Bass Fishing (Model 3 Step 1.0, `getbassur`) running natively
+on Linux, built by the player from their own zip, with a modern Vulkan
+renderer (any resolution, widescreen), SDL3 for window, sound and controls,
+and a portable build made in the Ubuntu 24.04 container
+(`tools/build_ubuntu24.sh`, docker). Our own code only (CLAUDE.md).
+
+## The plan (stages; each ends with docs updated and a commit)
+
+0. **Set-up** (done): repo, docs, git identity, MAME reference running.
+1. **ROMs**: `tools/romtool.py`: identify chips by CRC, write `data/` as the
+   board sees it: `crom.bin` (fixed 8 MB at `0xFF800000`), `crom_bank.bin`
+   (banked CROM0-2), `vrom.bin` (interleaved video ROM), `snd_prog.bin`
+   (68000), `snd_samples.bin`.
+2. **CPU**: our own PowerPC 603e interpreter (integer, FPU, MMU-less BAT
+   view, exceptions, decrementer, time base) + disassembler; a unit test
+   against known instruction results.
+3. **Board** (headless): memory map, IRQ controller, MPC106 PCI config, the
+   53C810 SCRIPTS used as the Real3D's DMA, Real3D DMA/status, JTAG TAP ID,
+   93C46 EEPROM, RTC 72421, backup RAM, 315-5649 I/O, sound UART (stubbed
+   until stage 6), tile generator RAM. `bass_headless` runs the program;
+   compared against MAME's trace until it reaches the WARNING screen.
+4. **2D**: the tile generator (4 layers, palette, priority) drawn in
+   software for headless shots (equal to MAME), then the SDL3 window with a
+   Vulkan presenter.
+5. **3D**: Real3D: culling RAM scene graph, viewports, matrices, models in
+   polygon RAM/VROM, texture RAM and its formats; drawn with Vulkan at any
+   resolution; widescreen by widening the viewports' frustums. Attract mode
+   matches MAME's snapshots (allowing for the better renderer).
+   **= a booting game.**
+6. **Sound**: 68000 (Musashi from upstream, MIT) + 2 SCSPs (our code after
+   MAME's `scsp.cpp`, BSD-3) with DSP; MIDI link from the main board.
+7. **Controls**: the rod (reel, rod sway X/Y, cast), buttons, coin/start/
+   test/service, mapped to gamepad, mouse and keyboard; settings saved.
+8. **Speed**: a static recompiler PPC -> C++ for the program's code, the
+   interpreter kept as the fallback (as in SmashTVNative).
+9. **Package**: `tools/build_ubuntu24.sh` -> `dist/SegaBass/` + tar.gz; an Esc
+   menu (video, audio, controls), widescreen HUD placement.
+
+## Done
+
+**Stage 0 (2026-11-30): set-up.**
+- Repo `SegaBassNative` (git, local, as robotdevl1), MIT `LICENSE`, docs.
+- `roms/bass.zip` identified as MAME's `getbassur` (TECHNICAL.md 1).
+- `ref/mame-src`: sparse clone of MAME 0.289 (Model 3, PPC, 68000, SCSP,
+  53C810 sources); `ref/roms` makes MAME accept the zip; `tools/mame/shots.lua`
+  takes snapshots. **MAME runs the game**: warning screen, SEGA logo, the
+  lake, the bass, PRESS START (TECHNICAL.md 7).
+- Supermodel (GPL-3) noted as a read/run-only reference.
+
+## Next
+
+Stage 1 (ROMs).
+
+## Decisions and why
+
+- **Own code only, no snicolast lineage** (user): `../Daytona2Native` and
+  `../ScudRaceNative` (snicolast-based) are not used, not even as layout.
+- **MAME is the reference we adapt from** (BSD-3, compatible with MIT);
+  **Supermodel is read and run only** (GPL-3 would bind our code).
+- **Interpreter before recompiler**: the interpreter is the oracle for the
+  recompiler and the fallback for code the recompiler misses; booting the
+  game first finds the board's problems without translation in the way.
+  66 MHz of PPC is within an interpreter's reach on this PC.
+- **The renderer is high-level**: the Real3D's scene graph is read and drawn
+  by Vulkan at the window's resolution, not rasterised in software; that is
+  what makes widescreen and high resolutions possible.
+
+## Open problems
+
+- None yet.

@@ -1,0 +1,17 @@
+# The player's ROMs and everything made from them: never committed or shared
+/roms/
+/data/
+*.zip
+# Build output, captures, saves
+/build/
+/out/
+/save/
+/dist/
+/SegaBass
+# References (MAME source and its reference runs), not ours
+/ref/
+__pycache__/
+*.pyc
+# Never commit a brief naming the user
+/PROMPT.md
+/third_party/downloads/
