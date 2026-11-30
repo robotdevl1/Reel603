@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <cstring>
 #include <ctime>
+#include <cstdio>
 
 namespace m3 {
 
@@ -84,9 +85,10 @@ struct Eeprom93C46 {
 // RTC-72421: 16 four-bit registers; time read from the host clock.
 struct Rtc72421 {
     uint8_t reg[16] = {};
+    time_t fixed = 0;   // non-zero: a fixed date and time (reproducible test runs)
     uint8_t read(int r) {
         r &= 15;
-        time_t t = time(nullptr);
+        time_t t = fixed ? fixed : time(nullptr);
         struct tm tm;
         localtime_r(&t, &tm);
         switch (r) {
@@ -192,7 +194,14 @@ struct Io5649 {
     void* user = nullptr;
 
     Io5649() { memset(port_value, 0xff, sizeof port_value); memset(in_port, 0xff, sizeof in_port); memset(analog, 0x80, sizeof analog); }
+    uint64_t log_from = ~0ull, log_until = 0, *log_frame = nullptr;
     uint8_t read(int off) {
+        uint8_t v = read_(off);
+        if (log_frame && *log_frame >= log_from && *log_frame <= log_until)
+            fprintf(stderr, "io r %02x = %02x (A=%02x cfg=%02x) frame %llu\n", off, v, port_value[0], port_config, (unsigned long long)*log_frame);
+        return v;
+    }
+    uint8_t read_(int off) {
         switch (off) {
         case 0: case 1: case 2: case 3: case 4: case 5: case 6:
             if ((port_config >> off) & 1) return port_in_cb ? port_in_cb(user, off) : in_port[off];
@@ -203,6 +212,8 @@ struct Io5649 {
         }
     }
     void write(int off, uint8_t v) {
+        if (log_frame && *log_frame >= log_from && *log_frame <= log_until)
+            fprintf(stderr, "io w %02x = %02x frame %llu\n", off, v, (unsigned long long)*log_frame);
         switch (off) {
         case 0: case 1: case 2: case 3: case 4: case 5: case 6:
             port_value[off] = v;

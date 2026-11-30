@@ -5,6 +5,7 @@
 #include "../cpu/ppc.h"
 #include "devices.h"
 #include "real3d.h"
+#include "../sound/sound_board.h"
 #include <cstdint>
 #include <string>
 #include <vector>
@@ -68,8 +69,11 @@ public:
     // called when the Real3D's display list ends (a 3D frame is complete)
     std::function<void()> on_3d_frame;
 
-    // sound link (stage 6): bytes the main CPU sent to the sound board
-    std::vector<uint8_t> sound_out;
+    // the sound board (ours, beside the main board) and its output
+    SoundBoard sound;
+    bool sound_enabled = true;
+    std::vector<int16_t> audio;      // stereo 44.1 kHz, filled by run_frame, drained by the app
+    double sample_acc = 0;
 
     // ppc::Bus
     uint8_t  io_r8(uint32_t a) override;
@@ -81,6 +85,8 @@ public:
     void io_w32(uint32_t a, uint32_t v) override;
     void io_w64(uint32_t a, uint64_t v) override;
 
+    uint8_t irq_enable_value() const { return irq_enable; }
+    uint8_t irq_state_value() const { return irq_state; }
     // statistics for the headless tool
     uint64_t unknown_reads = 0, unknown_writes = 0;
     uint64_t scsi_runs = 0, dma_words = 0;

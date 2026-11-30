@@ -15,6 +15,8 @@
 #include <string>
 #include <vector>
 #include <set>
+#include <algorithm>
+#include <cmath>
 #include <sys/stat.h>
 
 namespace {
@@ -26,6 +28,10 @@ void trace_fn(ppc::Cpu& c, uint32_t pc, uint32_t op, void* user) {
     if (i >= t->from + t->count) { c.trace = nullptr; return; }
     fprintf(t->f, "%08X %08X %08X %08X %08X: %08X\n", c.s.r[3], c.s.r[4], c.s.r[5], c.s.lr, pc, op);
 }
+
+// unique PCs over a frame range (compare with tools/mame/pcs.lua)
+std::set<uint32_t>* g_pcs = nullptr;
+void pcs_fn(ppc::Cpu&, uint32_t pc, uint32_t, void*) { g_pcs->insert(pc); }
 
 struct Press { uint64_t from, until; std::string name; };
 void apply_inputs(m3::Model3& b, const std::vector<Press>& presses) {
@@ -50,6 +56,12 @@ int main(int argc, char** argv) {
     TraceCtx tr{0, 0, 0, nullptr};
     std::vector<Press> presses;
     int gpu_w = 0, gpu_h = 0;
+    std::string wav_path;
+    bool no_sound = false;
+    std::string dump_ram;
+    unsigned long long pcs_from = 0, pcs_to = 0;
+    std::set<uint32_t> pcs;
+    g_pcs = &pcs;
     bool wide = false;
     for (int i = 1; i < argc; i++) {
         std::string a = argv[i];
@@ -62,6 +74,10 @@ int main(int argc, char** argv) {
         else if (a == "--log-io") log_io = true;
         else if (a == "--gpu") { if (sscanf(next().c_str(), "%dx%d", &gpu_w, &gpu_h) != 2) { fprintf(stderr, "--gpu WxH\n"); return 2; } }
         else if (a == "--wide") wide = true;
+        else if (a == "--wav") wav_path = next();
+        else if (a == "--no-sound") no_sound = true;
+        else if (a == "--dump-ram") dump_ram = next();
+        else if (a == "--pcs") { std::string v = next(); sscanf(v.c_str(), "%llu-%llu", &pcs_from, &pcs_to); }
         else if (a == "--trace") { std::string v = next(); tr.from = strtoull(v.c_str(), nullptr, 0); auto c = v.find(':'); tr.count = c == std::string::npos ? 100000 : strtoull(v.c_str() + c + 1, nullptr, 0); }
         else if (a == "--press") {
             std::string v = next();
@@ -84,7 +100,15 @@ int main(int argc, char** argv) {
     std::string err;
     if (!board.load(data, err)) { fprintf(stderr, "%s\n", err.c_str()); return 1; }
     board.log_io = log_io;
+    board.sound_enabled = !no_sound;
     board.reset();
+    board.rtc.fixed = 1764590400; // 2025-12-01 12:00 UTC: the same run every time
+    if (const char* e = getenv("BASS_RTC")) board.rtc.fixed = atoll(e); // 0 = the host's clock
+    if (const char* e = getenv("BASS_LOG_IO_FRAMES")) {
+        unsigned long long a = 0, b = 0;
+        sscanf(e, "%llu-%llu", &a, &b);
+        board.io.log_from = a; board.io.log_until = b; board.io.log_frame = &board.frame;
+    }
     if (tr.count) {
         tr.f = fopen((out + "/trace.txt").c_str(), "w");
         board.cpu.trace = trace_fn;
@@ -92,6 +116,7 @@ int main(int argc, char** argv) {
     }
     std::vector<uint32_t> rgba;
     uint64_t last3d = 0;
+    std::vector<int16_t> wav;
     // GPU shots: the Vulkan renderer offscreen, read back
     m3::VkRenderer gpu;
     m3::Scene scene;
@@ -107,7 +132,16 @@ int main(int argc, char** argv) {
     }
     for (uint64_t f = 0; f < frames; f++) {
         apply_inputs(board, presses);
+        if (pcs_to && board.frame == pcs_from) board.cpu.trace = pcs_fn;
+        if (pcs_to && board.frame == pcs_to) {
+            board.cpu.trace = nullptr;
+            FILE* pf = fopen((out + "/pcs.txt").c_str(), "w");
+            for (uint32_t pc : pcs) fprintf(pf, "%08X\n", pc);
+            fclose(pf);
+        }
         board.run_frame();
+        if (!wav_path.empty()) wav.insert(wav.end(), board.audio.begin(), board.audio.end());
+        board.audio.clear();
         // the scene as the last display list of this frame left it
         if (gpu_w && board.frame_3d_ready) { scene.build(board.real3d); board.frame_3d_ready = false; }
         bool shot = shots.count(board.frame) || (shot_every && board.frame % shot_every == 0);
@@ -137,6 +171,12 @@ int main(int argc, char** argv) {
                 printf("    vp pri %d at %.1f,%.1f size %.1fx%.1f sx %.3f sy %.3f  %u+%u tris\n", v.priority, v.x, v.y, v.w, v.h, v.sx, v.sy, v.opaque_count / 3, v.alpha_count / 3);
         }
         if (board.frame % 60 == 0) {
+            int peak = 0;
+            for (size_t k = wav.size() > 1533 ? wav.size() - 1533 : 0; k < wav.size(); k++) peak = std::max(peak, std::abs(int(wav[k])));
+            printf("  sound: %llu samples, link in/out %llu/%llu bytes, peak (last frame) %d\n",
+                   (unsigned long long)board.sound.samples_run, (unsigned long long)board.sound.bytes_in,
+                   (unsigned long long)board.sound.bytes_out, peak);
+            printf("  irq enable %02x state %02x msr %08x\n", board.irq_enable_value(), board.irq_state_value(), board.cpu.s.msr);
             printf("frame %llu pc %08x 3d-frames %llu (+%llu) tex %llu dma-words %llu scsi %llu unknown r/w %llu/%llu\n",
                    (unsigned long long)board.frame, board.cpu.s.pc, (unsigned long long)board.real3d.frames,
                    (unsigned long long)(board.real3d.frames - last3d), (unsigned long long)board.real3d.texture_uploads,
@@ -147,6 +187,28 @@ int main(int argc, char** argv) {
         }
     }
     if (tr.f) fclose(tr.f);
+    if (getenv("BASS_SHOW_EEPROM")) {
+        printf("EEPROM (dirty %d):", int(board.eeprom.dirty));
+        for (int i = 0; i < 64; i++) printf("%s%04x", i % 16 ? " " : "\n  ", board.eeprom.mem[i]);
+        printf("\nbackup first bytes:");
+        for (int i = 0; i < 64; i++) printf("%s%02x", i % 32 ? " " : "\n  ", board.backup[i]);
+        printf("\n");
+    }
+    if (!dump_ram.empty()) { // work RAM at the end of the run (8 MB, big-endian)
+        FILE* f = fopen(dump_ram.c_str(), "wb");
+        fwrite(board.ram.data(), 1, board.ram.size(), f);
+        fclose(f);
+    }
+    if (!wav_path.empty()) {
+        FILE* f = fopen(wav_path.c_str(), "wb");
+        uint32_t bytes = uint32_t(wav.size() * 2);
+        auto u32 = [&](uint32_t v) { fwrite(&v, 4, 1, f); };
+        auto u16 = [&](uint16_t v) { fwrite(&v, 2, 1, f); };
+        fwrite("RIFF", 1, 4, f); u32(36 + bytes); fwrite("WAVEfmt ", 1, 8, f); u32(16); u16(1); u16(2);
+        u32(44100); u32(44100 * 4); u16(4); u16(16); fwrite("data", 1, 4, f); u32(bytes);
+        fwrite(wav.data(), 2, wav.size(), f);
+        fclose(f);
+    }
     if (gpu_w) gpu.shutdown();
     return 0;
 }

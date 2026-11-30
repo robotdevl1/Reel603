@@ -4,6 +4,7 @@
 #include "video/scene.h"
 #include "video/tilegen.h"
 #include "video/vk_renderer.h"
+#include "sound/sound_board.h"
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_vulkan.h>
 #include <algorithm>
@@ -83,7 +84,7 @@ int main(int argc, char** argv) {
     board.load_nvram(save);
     board.reset();
 
-    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD)) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
+    if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD | SDL_INIT_AUDIO)) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
     SDL_WindowFlags flags = SDL_WINDOW_VULKAN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
     if (!windowed) flags |= SDL_WINDOW_FULLSCREEN;
     SDL_Window* win = SDL_CreateWindow("Sega Bass Fishing", win_w, win_h, flags);
@@ -114,6 +115,12 @@ int main(int argc, char** argv) {
         gpu.set_output(rs);
     };
     set_output(pw, ph);
+
+    // sound: 44.1 kHz stereo from the sound board, queued to SDL
+    SDL_AudioSpec aspec{SDL_AUDIO_S16, 2, m3::SoundBoard::SAMPLE_RATE};
+    SDL_AudioStream* audio = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &aspec, nullptr, nullptr);
+    if (audio) SDL_ResumeAudioStreamDevice(audio);
+    else fprintf(stderr, "no sound: %s\n", SDL_GetError());
 
     m3::Scene scene;
     std::vector<uint32_t> below, above;
@@ -226,6 +233,13 @@ int main(int argc, char** argv) {
             if (board.frame_3d_ready) { scene.build(board.real3d); board.frame_3d_ready = false; }
         }
         if (now - game_time > 0.25) game_time = now; // too slow: drop time rather than spiral
+        if (audio && !board.audio.empty()) {
+            // keep at most ~120 ms queued: drop the excess rather than lag behind the picture
+            int queued = SDL_GetAudioStreamQueued(audio);
+            if (queued < m3::SoundBoard::SAMPLE_RATE * 4 * 12 / 100)
+                SDL_PutAudioStreamData(audio, board.audio.data(), int(board.audio.size() * sizeof(int16_t)));
+        }
+        board.audio.clear();
         if (max_frames >= 0 && (long long)frames_run >= max_frames) running = false;
 
         const auto& rs = gpu.output();
@@ -253,6 +267,7 @@ int main(int argc, char** argv) {
     printf("%llu game frames in %.1f s (%.1f%% of arcade speed)\n", (unsigned long long)frames_run, secs,
            100.0 * double(frames_run) / (secs * m3::Model3::FRAME_HZ));
     board.save_nvram(save);
+    if (audio) SDL_DestroyAudioStream(audio);
     gpu.shutdown();
     for (SDL_Gamepad* g : pads) SDL_CloseGamepad(g);
     SDL_DestroyWindow(win);

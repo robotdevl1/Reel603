@@ -35,6 +35,7 @@ bool Model3::load(const std::string& dir, std::string& err) {
             err = dir + "/" + f.name + " missing or the wrong size (run tools/romtool.py)";
             return false;
         }
+    if (!sound.load(dir, err)) return false;
     // MAME's VROM view: 16M words, the 32 MB set in the upper half
     vrom.assign(0x1000000, 0);
     memcpy(vrom.data() + 0x800000, vrom_bytes.data(), vrom_bytes.size());
@@ -115,6 +116,9 @@ void Model3::reset() {
     };
     frame = 0;
     line = 0;
+    sound.reset();
+    audio.clear();
+    sample_acc = 0;
 }
 
 void Model3::set_crom_bank(uint8_t v) {
@@ -148,6 +152,13 @@ void Model3::run_frame() {
                 set_irq(0x40, true);
                 sound_timer_next += CPU_HZ / 1000;
             }
+        }
+        // the sound board keeps pace, a line at a time (44100 / (57.52 * 424) samples)
+        if (sound_enabled) {
+            sample_acc += double(SoundBoard::SAMPLE_RATE) / (FRAME_HZ * LINES);
+            int n = int(sample_acc);
+            sample_acc -= n;
+            sound.run(n, audio);
         }
     }
     frame++;
@@ -225,13 +236,18 @@ uint64_t Model3::read64(uint32_t a, uint64_t mask) {
             uint64_t r = 0;
             if (mask & 0xff00000000000000ull) r |= uint64_t(io.read(off)) << 56;
             if (mask & 0x00000000ff000000ull) r |= uint64_t(io.read(off + 1)) << 24;
+            if (io.log_frame && frame >= io.log_from && frame <= io.log_until)
+                fprintf(stderr, "  io read at %08x mask %016llx pc %08x lr %08x\n", a, (unsigned long long)mask, cpu.s.pc, cpu.s.lr);
             return r;
         }
         if (b >= 0xf0080000 && b <= 0xf008ffff) { // i8251: even = data, odd = status
             uint64_t r = 0;
             for (int i = 0; i < 8; i++)
                 if ((mask >> (56 - i * 8)) & 0xff) {
-                    uint8_t v = (i & 1) ? 0x85 : 0x00; // TxRDY | TxEMPTY | DSR; no data
+                    uint8_t v;
+                    if (i & 1) v = uint8_t(0x85 | (sound.reply_ready() ? 0x02 : 0)); // TxRDY TxEMPTY DSR (+RxRDY)
+                    else v = sound.reply();
+                    if (getenv("BASS_LOG_UART")) fprintf(stderr, "uart r +%u = %02x frame %llu pc %08x\n", unsigned(b - 0xf0080000) + i, v, (unsigned long long)frame, cpu.s.pc);
                     r |= uint64_t(v) << (56 - i * 8);
                 }
             return r;
@@ -340,7 +356,8 @@ void Model3::write64(uint32_t a, uint64_t data, uint64_t mask) {
                 if (!((mask >> (56 - i * 8)) & 0xff)) continue;
                 uint8_t v = uint8_t(data >> (56 - i * 8));
                 uint32_t off = (b - 0xf0080000) + uint32_t(i);
-                if (off == 0) { set_irq(0x40, false); sound_out.push_back(v); }
+                if (getenv("BASS_LOG_UART")) fprintf(stderr, "uart w +%u = %02x frame %llu pc %08x\n", off, v, (unsigned long long)frame, cpu.s.pc);
+                if (off == 0) { set_irq(0x40, false); sound.from_main(v); }
                 else if (off == 4) {
                     if (v & 0x20) {
                         if (!sound_irq_enable) sound_timer_next = cpu.cycles + CPU_HZ / 1000;

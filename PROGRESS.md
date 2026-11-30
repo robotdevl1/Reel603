@@ -112,13 +112,43 @@ and a portable build made in the Ubuntu 24.04 container
   driver. Checked: the package runs here from its folder at full speed.
   Not yet tried on the Bazzite PC.
 
+**Stage 6, first part (2026-11-30): sound.**
+- `src/sound/scsp.*` (our SCSP: slots, envelopes, LFOs, FM, timers and
+  interrupts, MIDI in/out, DMA, effects DSP) and `src/sound/sound_board.*`
+  (68000 = Musashi, fetched at a pinned commit and built with our
+  `src/sound/musashi/m68kconf.h`; the 68000 map; the MIDI link at 31250
+  baud). The sound board runs a line at a time beside the main CPU;
+  `SegaBass` plays it through SDL3 audio (queue kept under ~120 ms).
+- **Checked** headless (`--wav`): silence until ~22 s, then sound for as
+  long as the attract runs (the SEGA logo is where the music starts).
+  **Not checked**: by ear; the level looks low (peaks ~4,500 of 32,767):
+  compare with `mame -wavwrite`.
+- Speed: with sound the window ran at 79.5% of arcade speed on this
+  laptop (MAME was running alongside; to measure again). The interpreter
+  is the main cost (stage 8); the sound board ~15%.
+
+**Open: START is not accepted** (found 2026-11-30, being worked on).
+- Seen: with credits (CREDITS 9, as MAME) pressing start never leaves the
+  attract mode, at any point of it; MAME starts a game from the same
+  press (select screen). An earlier run that showed the select screen
+  and play was the attract demo.
+- Known: the input reaches the game: port B gives IN0 with bit 0x10 low;
+  the vblank handler (0x81638) reads the inputs into RAM 0x100080..
+  (current, pressed, released, toggled; a second copy at 0x100090);
+  coins are counted on release (0x808AC). The EEPROM ends up word for
+  word as MAME's. The CPU never reads the UART (no sound handshake).
+- Next step: unique PCs in frames 2098-2130 with start at 2100, ours
+  (`bass_headless --pcs`) against MAME's (`tools/mame/pcs.lua`); the
+  first PC MAME runs that we don't marks the divergence.
+
 ## Next
 
-1. Compare with MAME frame by frame in attract and in play; known: the
-   jetty is drawn black in play (frame 3000 of the test above).
-2. Stage 6: sound (68000 + SCSP).
-3. Stage 7: which analog inputs the upright reads (rod, reel, stick).
-4. The Esc menu (stage 9's second part), settings saved.
+1. Fix START (above).
+2. Sound level against MAME's; listen.
+3. Compare play with MAME frame by frame (known: the jetty drawn black).
+4. Stage 7: which analog inputs the upright reads (rod, reel, stick).
+5. Speed: idle-loop skipping, then the recompiler (stage 8).
+6. The Esc menu (stage 9's second part), settings saved.
 
 ## Decisions and why
 

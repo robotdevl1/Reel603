@@ -240,3 +240,39 @@ static) into `build/ubuntu24`, then packs `dist/SegaBass/`. The program
 needs only libvulkan.so.1, libm, libc (glibc 2.38) at run time. The ROM
 data is unpacked on the host first (`data/`), the container sees the
 project folder only.
+
+## 11. The sound board (`src/sound/`)
+
+MAME's `model3_snd` map: 0x000000 RAM 1 (512 KB, also SCSP 1's wave
+memory; the program's first 16 bytes are copied there at reset as the
+vector table), 0x100000 SCSP 1 registers, 0x200000 RAM 2 (SCSP 2's),
+0x300000 SCSP 2, 0x400000 control (sample banking, only for sets over
+8 MB), 0x600000 program (512 KB), 0x800000 samples (first 2 MB),
+0xA00000 samples + 2 MB (4 MB), 0xE00000 samples + 6 MB. The 68000 runs
+at 11.2896 MHz: 256 cycles per 44.1 kHz sample. SCSP 1's interrupt is the
+68000's (level from SCILV0-2, autovectored); SCSP 2's is not connected.
+The main board's UART (i8251 at 0xF0080000: data at even, status at odd
+bytes; MAME writes data at +0 and control at +4) feeds SCSP 1's MIDI input
+at 31250 baud (a byte every ~14 samples); SCSP 1's MIDI output comes back
+to the UART's receiver. MAME's stand-in for the sound interrupt is kept:
+UART control bit 0x20 starts a 1 ms timer raising main IRQ 0x40.
+
+SCSP timers fire after `(255 - count) * prescale` samples. Output: the
+two SCSPs summed, master volume (register 0 bits 0-3) applied.
+
+## 12. Debugging recipes
+
+- `BASS_LOG_IO_FRAMES=A-B` (headless): I/O chip reads/writes with the pc.
+- `BASS_LOG_UART=1`: UART traffic with the pc.
+- `BASS_SHOW_EEPROM=1`: EEPROM and backup RAM at the end of the run.
+- `--dump-ram FILE` (8 MB, big-endian; the program runs from RAM:
+  `unidasm` with `-arch powerpc -basepc ADDR` on a cut of it).
+- `--pcs A-B`: unique PCs over frames A-B -> `OUT/pcs.txt`; MAME's with
+  `tools/mame/pcs.lua` (`PCS_FROM`, `PCS_TO`, `PCS_FILE`, `PRESS`).
+- `BASS_RTC=0` uses the host clock (the default is a fixed date, so runs
+  repeat exactly: the game reads the RTC and its attract depends on it).
+- Game program facts found so far: the external interrupt goes to
+  0x814A4 (dispatcher: state & enable -> one handler per bit: 0x02 ->
+  0x81638 (vblank: decrementer, inputs, a callback), 0x04 -> 0x81704,
+  0x08 -> 0x816A8, 0x40 -> 0x81760, 0x20 -> 0x817A4 (waits only)). The
+  game enables 0x6E. r13 = 0x108000 (small data area).
