@@ -58,9 +58,30 @@ and a portable build made in the Ubuntu 24.04 container
   vectors are SP 0x2000, PC 0x600120 (its ROM is at 0x600000). VROM order
   not yet checked (needs textures: stage 5).
 
+**Stages 2 and 3 (2026-11-30): CPU and board; the game boots headless.**
+- `src/cpu/ppc.*`: our PowerPC 603e interpreter (integer, FPU, string and
+  multiple, SPRs, BATs stored, decrementer, time base at bus/4, external /
+  decrementer / sc / program / FP-unavailable exceptions; no MMU
+  translation: TECHNICAL.md 5). Disassembly: MAME's `unidasm`.
+- `src/board/`: memory map, IRQ controller, MPC106 config, 53C810 SCRIPTS
+  subset (memory move, INT, jump/call/return) feeding the Real3D DMA,
+  Real3D memories and texture uploads, JTAG ID codes, 93C46 EEPROM, RTC,
+  315-5649 I/O, the UART's sound IRQ timer (no sound board yet);
+  `src/video/tilegen.*` draws the 2D layers in software.
+- `build/bass_headless` (TECHNICAL.md 6): 600 frames in 6.6 s (faster than
+  real time, interpreter only). **Seen**: frame ~400 the WARNING screen as
+  in MAME; from ~1500 "PRESS START BUTTON / CREDITS 9" over the sky (a tile
+  layer); 3D frames submitted every frame (not drawn yet). No unknown
+  instruction; the only unmapped accesses are the comm-board probe at
+  `0xC0000000` (absent on Step 1.0, as in MAME).
+- `tools/mame/trace.lua`: MAME's main-CPU trace without a window.
+
 ## Next
 
-Stage 2 (the PowerPC interpreter).
+Stage 4: the SDL3 window with a Vulkan presenter for the 2D layers; then
+stage 5 (the Real3D renderer). Look into: from frame ~2000 the Real3D
+sees ~9 display-list ends per video frame (one expected): compare the
+frame loop with MAME's trace.
 
 ## Decisions and why
 

@@ -91,7 +91,68 @@ Mirrors: the `0xF0xxxxxx` I/O block mirrors at `0x0E000000` steps (`0xFExxxxxx`)
 - Sound: the 68000 (11.29 MHz) with 2 SCSPs; the main board talks to SCSP 1's
   MIDI input through the UART.
 
+### 3a. Inputs (MAME `bass` ports)
+
+The 315-5649 sits on byte lanes 0 and 4 of each 64-bit word: register n is
+at `0xF0040000 + (n/2)*8 + (n&1)*4`. Port A (output): bit 0 selects what
+port B reads (0: IN0, 1: IN1), bits 5/6/7 EEPROM DI/CS/CLK. Port B: IN0
+(coin1 0x01, coin2 0x02, test 0x04, service 0x08, start1 0x10, start2
+0x20) or IN1 (EEPROM DO 0x20, service B 0x40, test B 0x80). Port C: IN2
+(cast 0x01, select 0x02). Port G: DIP switches. All active low. Analog
+(register 0x0F, auto-increment over 8 channels): 0 rod Y, 1 rod X,
+3 reel, 4 stick Y, 5 stick X (centre 0x80).
+
+### 3b. Odd details kept from MAME
+
+- RTC reads give `(nibble << 24) | 0x30000` per 32-bit half (the 0x30000
+  passes the battery check).
+- The 53C810's interrupt is a pulse: it holds the CPU's line until the
+  next IRQ update (`update_irq`).
+- Real3D status `0x84000000` toggles all bits on every read; bit
+  `0x00000002_00000000` of word 0 is vblank.
+- The I/O block `0xF0xxxxxx` mirrors at `0xF2`, `0xF4` ... `0xFE`
+  (backup SRAM included), except where the MPC106 ports sit.
+
+## 4. The tile generator (`src/video/tilegen.*`)
+
+Every memory reads as little-endian 32-bit words at its natural address
+(the game writes them byte-reversed). Palette n = le32(0xF1100000 + 4n):
+RGB555 in bits 0-14, bit 15 transparent. Tilemap of layer L at
+`0xF10F8000 + 0x2000 L`, 64x64 tiles; tiles i, i+1 (i even) share the word
+at 2i: high half tile i. Tile value t: pattern `((t << 1) & 0x7ffe) | (t >> 15)`,
+colour `(t >> 4) & 0x7ff` (4-bit) or `(t >> 8) & 0x7f` (8-bit, pattern >> 1).
+4-bit pattern rows: le32 at +4y, pixel x = bits (28-4x)..(31-4x); 8-bit
+pattern rows at +8y: pixels 0-3 = bytes of le32(+0) from the top, 4-7 of
+le32(+4). Registers `0xF1180000`: 0x20 top 16 bits = priority (bit L:
+layer above the 3D; bit 4+L: 4-bit layer), 0x60-0x6C = le32 per layer
+(bit 31 enable, bits 16-24 Y scroll, 0-8 X scroll). Per-line scroll: le16
+at `0xF10F6000 + 2(0x200 L + y)`; per-line stencil le32 at `0xF10F7000 + 4y`
+(layers 0/1 high half, 2/3 low; layers 1/3 inverted; a bit per 32 source
+pixels). Order: below the 3D 3, 2, 1, 0; above it 3, 2, 0, 1. The attract
+mode's sky is an 8-bit tile layer.
+
+## 5. The CPU (`src/cpu/ppc.*`)
+
+Our interpreter of the PowerPC 603e. Reset: MSR IP set, pc 0xFFF00100.
+PVR 0x00060103 (as MAME). Time base and decrementer tick every 4
+instructions (bus clock / 4 with one instruction per cycle, a guess at
+the real speed). No address translation: the game's BATs are stored and
+ignored (to check: that they map 1:1). Memory: 64 KB pages of host
+pointers (RAM, CROM, banked CROM, backup SRAM), everything else through
+the board's 64-bit handlers with masks like MAME's.
+
+## 6. The headless tool (`build/bass_headless`)
+
+`--frames N`, `--shot-every K` / `--shot F,F` (2D layers to PNG in
+`--out`), `--trace FROM:COUNT` (instruction index; lines `r3 r4 r5 lr pc: op`
+like `tools/mame/trace.lua`'s), `--press FRAME[-UNTIL]:coin|start|test|service|cast|select`,
+`--log-io`. Prints the pc and Real3D counters every 60 frames.
+
 ## 7. MAME as the reference
+
+- Main-CPU trace without a window: `-debug -debugger none -autoboot_script
+  ../tools/mame/trace.lua` (env `TRACE_FILE`); 2.6 M lines for the first
+  second; MAME folds loops (`noloop`).
 
 - `ref/roms/getbassur.zip` -> `../../roms/bass.zip`; `ref/roms/segabill.zip`
   holds a zero-filled `epr-18022.ic2` (MAME warns, runs). Not in git.

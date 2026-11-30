@@ -84,8 +84,9 @@ SmashTVNative.
 python3 tools/romtool.py --list roms/bass.zip      # what a zip holds
 python3 tools/romtool.py roms/bass.zip data        # unpack -> data/
 ./build.sh                                         # everything -> ./SegaBass
-build/bass_headless --frames N --shot-every K --out out/t1
-                                                   # run without a window (see TECHNICAL.md 6)
+cmake -S . -B build -G Ninja && ninja -C build   # until build.sh exists
+build/bass_headless --frames 3600 --shot-every 300 --out out/t1
+                                                   # run without a window (TECHNICAL.md 6)
 # MAME reference (ref/roms holds getbassur.zip -> ../../roms/bass.zip and a
 # zero-filled segabill.zip stand-in for the missing billboard ROM):
 cd ref && SHOT_EVERY=240 mame getbassur -rompath roms -video none -sound none \
