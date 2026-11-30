@@ -6,6 +6,8 @@
 //                 [--press FRAME-UNTIL:NAME,...]
 #include "../board/model3.h"
 #include "../video/tilegen.h"
+#include "../video/scene.h"
+#include "../video/vk_renderer.h"
 #include "image.h"
 #include <cstdio>
 #include <cstdlib>
@@ -47,6 +49,8 @@ int main(int argc, char** argv) {
     bool log_io = false;
     TraceCtx tr{0, 0, 0, nullptr};
     std::vector<Press> presses;
+    int gpu_w = 0, gpu_h = 0;
+    bool wide = false;
     for (int i = 1; i < argc; i++) {
         std::string a = argv[i];
         auto next = [&]() -> std::string { if (i + 1 >= argc) { fprintf(stderr, "%s needs a value\n", a.c_str()); exit(2); } return argv[++i]; };
@@ -56,6 +60,8 @@ int main(int argc, char** argv) {
         else if (a == "--shot") { std::string v = next(); for (char* p = v.data(); *p;) { shots.insert(strtoull(p, &p, 0)); if (*p == ',') p++; } }
         else if (a == "--out") out = next();
         else if (a == "--log-io") log_io = true;
+        else if (a == "--gpu") { if (sscanf(next().c_str(), "%dx%d", &gpu_w, &gpu_h) != 2) { fprintf(stderr, "--gpu WxH\n"); return 2; } }
+        else if (a == "--wide") wide = true;
         else if (a == "--trace") { std::string v = next(); tr.from = strtoull(v.c_str(), nullptr, 0); auto c = v.find(':'); tr.count = c == std::string::npos ? 100000 : strtoull(v.c_str() + c + 1, nullptr, 0); }
         else if (a == "--press") {
             std::string v = next();
@@ -86,15 +92,49 @@ int main(int argc, char** argv) {
     }
     std::vector<uint32_t> rgba;
     uint64_t last3d = 0;
+    // GPU shots: the Vulkan renderer offscreen, read back
+    m3::VkRenderer gpu;
+    m3::Scene scene;
+    int layer_w = 496;
+    std::vector<uint32_t> below, above;
+    if (gpu_w) {
+        if (!gpu.init({}, err)) { fprintf(stderr, "%s\n", err.c_str()); return 1; }
+        m3::RenderSettings rs;
+        rs.width = gpu_w; rs.height = gpu_h; rs.widescreen = wide;
+        gpu.set_output(rs);
+        if (wide) layer_w = (int(496.0 * (double(gpu_w) / gpu_h) / (4.0 / 3.0)) + 1) & ~1;
+        printf("GPU: %s, %dx%d%s\n", gpu.device_name.c_str(), gpu_w, gpu_h, wide ? " widescreen" : "");
+        // keep the latest complete 3D frame's scene
+        board.on_3d_frame = [&]() { scene.build(board.real3d); };
+    }
     for (uint64_t f = 0; f < frames; f++) {
         apply_inputs(board, presses);
         board.run_frame();
         bool shot = shots.count(board.frame) || (shot_every && board.frame % shot_every == 0);
         if (shot) {
-            m3::TileGen::draw_all(board, rgba);
             char name[256];
             snprintf(name, sizeof name, "%s/f%06llu.png", out.c_str(), (unsigned long long)board.frame);
-            write_png(name, rgba.data(), m3::TileGen::W, m3::TileGen::H);
+            if (gpu_w) {
+                below.assign(size_t(layer_w) * 384, 0);
+                above.assign(size_t(layer_w) * 384, 0);
+                m3::TileGen::draw(board, false, below.data(), layer_w);
+                m3::TileGen::draw(board, true, above.data(), layer_w);
+                gpu.set_layers(below.data(), above.data(), layer_w);
+                gpu.draw(scene, board.real3d);
+                gpu.read_back(rgba);
+                write_png(name, rgba.data(), gpu_w, gpu_h);
+            } else {
+                m3::TileGen::draw_all(board, rgba);
+                write_png(name, rgba.data(), m3::TileGen::W, m3::TileGen::H);
+            }
+        }
+        if (board.frame % 300 == 0) {
+            m3::Scene sc;
+            sc.build(board.real3d);
+            printf("  scene: %zu viewports, %u nodes, %u models, %u polygons, %zu/%zu opaque/alpha vertices\n",
+                   sc.viewports.size(), sc.nodes, sc.models, sc.polygons, sc.opaque.size(), sc.alpha.size());
+            for (auto& v : sc.viewports)
+                printf("    vp pri %d at %.1f,%.1f size %.1fx%.1f sx %.3f sy %.3f  %u+%u tris\n", v.priority, v.x, v.y, v.w, v.h, v.sx, v.sy, v.opaque_count / 3, v.alpha_count / 3);
         }
         if (board.frame % 60 == 0) {
             printf("frame %llu pc %08x 3d-frames %llu (+%llu) tex %llu dma-words %llu scsi %llu unknown r/w %llu/%llu\n",
@@ -107,5 +147,6 @@ int main(int argc, char** argv) {
         }
     }
     if (tr.f) fclose(tr.f);
+    if (gpu_w) gpu.shutdown();
     return 0;
 }

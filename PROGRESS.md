@@ -76,12 +76,25 @@ and a portable build made in the Ubuntu 24.04 container
   `0xC0000000` (absent on Step 1.0, as in MAME).
 - `tools/mame/trace.lua`: MAME's main-CPU trace without a window.
 
+**Stage 5, first light (2026-11-30): the Real3D drawn by our Vulkan renderer.**
+- `src/video/scene.*` walks the scene (viewports, nodes, matrices, LOD
+  lists, models in polygon RAM/VROM) into view-space triangles with
+  per-vertex lighting; `src/video/vk_renderer.*` (Vulkan 1.3, dynamic
+  rendering) draws below-layers, the 3D by viewport priority, above-layers
+  into an offscreen picture of any size; texture sheets uploaded raw and
+  decoded in `shaders/model.frag` (TECHNICAL.md 8).
+- `bass_headless --gpu WxH [--wide]` reads the picture back to PNG.
+  **Seen** at 992x768: the water and SEGA logo, the lake with the house,
+  the boat and angler, the underwater scene, all like MAME's snapshots;
+  at 1280x720 `--wide` the 3D and the sky fill 16:9, the text stays 4:3.
+  Not yet compared pixel by pixel; textures with every format not checked.
+
 ## Next
 
-Stage 4: the SDL3 window with a Vulkan presenter for the 2D layers; then
-stage 5 (the Real3D renderer). Look into: from frame ~2000 the Real3D
-sees ~9 display-list ends per video frame (one expected): compare the
-frame loop with MAME's trace.
+Stage 4: the SDL3 window (`SegaBass`) presenting the renderer, keyboard
+and gamepad for coin/start/cast and the rod; `build.sh`. Then compare
+attract-mode frames with MAME side by side. Look into: from frame ~2000
+the Real3D sees ~9 display-list ends per video frame (one expected).
 
 ## Decisions and why
 

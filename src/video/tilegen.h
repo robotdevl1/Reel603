@@ -13,8 +13,10 @@ class Model3;
 struct TileGen {
     static constexpr int W = 496, H = 384;
     // draws the layers of one priority (false: below the 3D, true: above)
-    // into rgba (W*H, 0xAABBGGRR), leaving transparent pixels as they are
-    static void draw(const Model3& b, bool above_3d, uint32_t* rgba);
+    // into rgba (width x H, 0xAABBGGRR), leaving transparent pixels as they
+    // are; screen column x of the arcade picture lands at x + (width - W) / 2
+    // (width > W: the layers continue sideways for widescreen)
+    static void draw(const Model3& b, bool above_3d, uint32_t* rgba, int width = W);
     // convenience: black, below-layers, (3D would go here), above-layers
     static void draw_all(const Model3& b, std::vector<uint32_t>& rgba);
 };

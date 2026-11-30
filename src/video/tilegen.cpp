@@ -23,7 +23,7 @@ namespace {
 inline uint32_t le32(const uint8_t* p) { return uint32_t(p[0]) | uint32_t(p[1]) << 8 | uint32_t(p[2]) << 16 | uint32_t(p[3]) << 24; }
 inline uint16_t le16(const uint8_t* p) { return uint16_t(p[0] | p[1] << 8); }
 
-void draw_layer(const Model3& b, int layer, uint32_t* rgba) {
+void draw_layer(const Model3& b, int layer, uint32_t* rgba, int width) {
     // scroll words: layer 0 = le32 of bytes 0x60-0x63, 1 = 0x64, 2 = 0x68, 3 = 0x6C
     uint64_t reg = b.layer_scroll[layer >> 1];
     uint32_t be = (layer & 1) ? uint32_t(reg) : uint32_t(reg >> 32);
@@ -42,8 +42,10 @@ void draw_layer(const Model3& b, int layer, uint32_t* rgba) {
         uint32_t m = le32(chars + 0xf7000 + 4 * (y & 0x1ff));
         uint16_t rowmask = uint16_t((layer & 2) ? m : (m >> 16));
         if (layer & 1) rowmask ^= 0xffff;
-        uint32_t* dst = rgba + y * TileGen::W;
-        for (int x = 0; x < TileGen::W; x++) {
+        uint32_t* dst = rgba + y * width;
+        const int xoff = (width - TileGen::W) / 2;
+        for (int dx = 0; dx < width; dx++) {
+            int x = dx - xoff;
             int srcx = (sx + x + rowscroll * 2) & 0x1ff;
             if (!(rowmask & (1 << (srcx >> 5)))) continue;
             int tile_index = (ty >> 3) * 64 + (srcx >> 3);
@@ -63,13 +65,13 @@ void draw_layer(const Model3& b, int layer, uint32_t* rgba) {
             if (c & 0x8000) continue; // transparent
             uint32_t r = c & 31, g = (c >> 5) & 31, bl = (c >> 10) & 31;
             r = (r << 3) | (r >> 2); g = (g << 3) | (g >> 2); bl = (bl << 3) | (bl >> 2);
-            dst[x] = 0xff000000u | (bl << 16) | (g << 8) | r;
+            dst[dx] = 0xff000000u | (bl << 16) | (g << 8) | r;
         }
     }
 }
 }
 
-void TileGen::draw(const Model3& b, bool above, uint32_t* rgba) {
+void TileGen::draw(const Model3& b, bool above, uint32_t* rgba, int width) {
     // drawing order (MAME): below the 3D 3, 2, 1, 0; above the 3D 3, 2, 0, 1
     static const int below_order[4] = {3, 2, 1, 0};
     static const int above_order[4] = {3, 2, 0, 1};
@@ -77,7 +79,7 @@ void TileGen::draw(const Model3& b, bool above, uint32_t* rgba) {
     for (int i = 0; i < 4; i++) {
         int layer = order[i];
         bool layer_above = (b.layer_priority & (1 << layer)) != 0;
-        if (layer_above == above) draw_layer(b, layer, rgba);
+        if (layer_above == above) draw_layer(b, layer, rgba, width);
     }
 }
 

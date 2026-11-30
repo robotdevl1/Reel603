@@ -162,3 +162,53 @@ like `tools/mame/trace.lua`'s), `--press FRAME[-UNTIL]:coin|start|test|service|c
   animated water, then a lake with a jetty, a bass swimming, a lure on the
   water with "PRESS START BUTTON", "CREDITS 9" (MAME's default coins).
   Snapshots are 496x384.
+
+## 8. The Real3D and our renderer (`src/video/scene.*`, `vk_renderer.*`)
+
+Formats as MAME 0.289's `model3_v.cpp` gives them (its notes, in our words):
+
+- Memories (as the Real3D sees them: the DMA byte-swaps): culling RAM
+  (DMA to `0x8C......`), display list RAM (`0x8E......`; node addresses with
+  bit 0x800000 point here), polygon RAM (`0x98......`; model addresses below
+  word 0x100000; above that, models are in VROM by word address), texture
+  FIFO (`0x94......`, flushed at the end of a display list), VROM texture
+  uploads (`0x90......`: entries of VROM word address + texture header).
+- Display list: viewport nodes from `0x800000`, linked by word 1 (the
+  linked one first); word 0 bits 3-4 priority; word 2 the root link;
+  word 20 size (14.2), word 26 position (12.4); words 12-19 clip plane
+  normals -> the frustum; word 22 matrix base (matrix 0 = coordinate
+  system); words 4-7 sun vector (y, z, x order: 5, 6, 4) and intensity;
+  word 36 bits 8-15 ambient.
+- Culling nodes (Step 1.0: two words shorter than Step 1.5+): word 0 bit
+  4 = translate by words 2-4 (floats) instead of matrix (word 1 bits 0-11);
+  bit 3 = child is a LOD list (draw entry 0); word 5 child link, word 6
+  sibling link (unless word 0 & 7 == 6). Links: 0x00 node, 0x01/0x03
+  model, 0x04 list of nodes (ended by bit 0x02000000, drawn backwards).
+- Matrices: 12 floats: translation 0-2, then the 3x3 column by column.
+- Models: polygons of a 7-word header and 3 or 4 vertices (some reused
+  from the previous polygon by header 0 bits 0-3), each 4 words: x, y, z
+  as 24-bit fixed point (**17.7 in Step 1.0**) with an 8-bit normal
+  component in the low byte, then u/v 16 bits each (16.0 or 13.3 by
+  header 1 bit 6). Header 1 bit 2 = last polygon. Colour: header 4 bits
+  8-31 RGB if header 1 bit 1, else polygon RAM `0x400 +` index. Header 6:
+  bit 23 opaque, bits 18-22 translucency, bit 16 unlit, bit 10 textured,
+  bits 7-9 format, bit 31 contour (alpha test), bit 0 (translucent);
+  header 3/4/5: texture size, page, position; header 2 bits 0-1 mirror.
+- Texture sheets: 2 pages of 2048x1024 16-bit texels; uploads in 8x8
+  blocks with a fixed texel order; mipmaps placed to the right and below.
+  Formats: 0 ARGB1555 (alpha inverted), 1/2 A4L4 low byte, 3 A4L4 high
+  byte, 4 L4A4 high byte, 5 L8 low, 6 L8 high, 7 ARGB4444 (alpha low).
+
+Our renderer: the walk (CPU) gives view-space vertices with per-vertex
+light (`max(0, n.sun) * intensity + ambient`, unless unlit), and the GPU
+projects as MAME does (x, y scaled by the frustum, w = -z) with reversed
+float depth (near 1.0). Each viewport priority starts with a cleared
+depth buffer; opaque polygons, then translucent ones last-to-first
+(MAME's order) with blending, no depth write. Texels are fetched raw and
+filtered bilinearly in the shader (wrap/mirror per polygon). The 2D
+layers are drawn by `tilegen` on the CPU and composed around the 3D.
+
+**Widescreen**: a viewport spanning the full 496 columns fills the
+output's width with its horizontal scale unchanged at the centre (more
+is seen at the sides); the layers below the 3D are drawn wider (they wrap
+at 512 pixels); the layers above (text, HUD) stay in the 4:3 middle.
