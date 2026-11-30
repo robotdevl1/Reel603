@@ -1,0 +1,17 @@
+Sega Bass Fishing (native Linux port, built from your own ROMs)
+
+Run ./sega-bass.sh (fullscreen) or ./SegaBass --windowed.
+Needs a Vulkan 1.3 driver (Mesa or the GPU maker's) and glibc 2.39+.
+
+Controls
+  Rod: arrow keys, left stick, or M then the mouse
+  Reel: Space, right trigger, right mouse button
+  Cast: Z, A, left mouse button       Select: X, B
+  Start: 1, Start                     Coin: 5, Back
+  Test / service: F2 / F3
+  Widescreen on/off: F9               Fullscreen: F11 or Alt+Enter
+  Quit: Esc
+
+Saves (high scores, settings of the game's test menu) are kept in save/.
+This folder holds data made from your ROMs: for your own machines only,
+do not share it.

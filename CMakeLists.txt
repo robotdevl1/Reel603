@@ -70,3 +70,7 @@ target_link_libraries(bass_headless bass_core)
 
 add_executable(SegaBass src/main.cpp)
 target_link_libraries(SegaBass bass_core ${SDL_TARGET})
+if(BASS_FETCH_SDL)
+  # the portable build carries its C++ runtime
+  target_link_options(SegaBass PRIVATE -static-libstdc++ -static-libgcc)
+endif()

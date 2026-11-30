@@ -70,7 +70,8 @@ SmashTVNative.
 | `CLAUDE.md`, `PROGRESS.md`, `TECHNICAL.md`, `README.md`, `THIRD_PARTY.md` | our docs |
 | `build.sh`, `tools/build_ubuntu24.sh` | the build for this machine; the portable (container) build -> `dist/` |
 | `tools/romtool.py` | zip -> `data/*.bin` (chips identified by CRC, interleaved as the board sees them) |
-| `tools/mame/` | MAME as the reference (`shots.lua`, ...) |
+| `tools/mame/` | MAME as the reference (`shots.lua`, `trace.lua`) |
+| `tools/package/` | what goes beside the game in `dist/` (launcher, PLAY.txt) |
 | `src/cpu/` | PowerPC 603e (`ppc.*`: interpreter, `ppc_dasm.*`: disassembler) |
 | `src/board/` | the Model 3 board: memory map, IRQs, PCI bridge, 53C810, Real3D DMA, JTAG, EEPROM, RTC, I/O, sound link |
 | `src/video/` | tile generator, Real3D scene decoding, Vulkan renderer |
@@ -86,6 +87,7 @@ python3 tools/romtool.py --list roms/bass.zip      # what a zip holds
 python3 tools/romtool.py roms/bass.zip data        # unpack -> data/
 ./build.sh                                         # everything -> ./SegaBass
 ./build.sh                                         # roms -> data/, build/, ./SegaBass
+tools/build_ubuntu24.sh                            # portable: docker Ubuntu 24.04 -> dist/SegaBass(.tar.gz)
 build/bass_headless --frames 3600 --shot-every 300 --out out/t1
                                                    # run without a window (TECHNICAL.md 6)
 build/bass_headless --frames 3300 --press 2000:coin,2100:start --shot 3000 --gpu 992x768 [--wide] --out out/g

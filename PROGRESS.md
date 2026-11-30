@@ -104,13 +104,21 @@ and a portable build made in the Ubuntu 24.04 container
   DMA batch with a write to 0x88; the last is in vblank. We now build the
   scene once per video frame, after it (TECHNICAL.md 8).
 
+**Stage 9, first part (2026-11-30): the portable build.**
+- `tools/build_ubuntu24.sh`: Ubuntu 24.04 image `segabass-build:ubuntu24.04`
+  (docker here), SDL3 fetched and linked statically, C++ runtime static,
+  -> `dist/SegaBass/` (program, `data/`, `sega-bass.sh`, `PLAY.txt`) and
+  `dist/SegaBass.tar.gz` (38 MB). Needs glibc 2.38+ and a Vulkan 1.3
+  driver. Checked: the package runs here from its folder at full speed.
+  Not yet tried on the Bazzite PC.
+
 ## Next
 
 1. Compare with MAME frame by frame in attract and in play; known: the
    jetty is drawn black in play (frame 3000 of the test above).
-2. Stage 9 (asked for): the Ubuntu 24.04 container build -> `dist/`.
-3. Stage 6: sound (68000 + SCSP).
-4. Stage 7: which analog inputs the upright reads (rod, reel, stick).
+2. Stage 6: sound (68000 + SCSP).
+3. Stage 7: which analog inputs the upright reads (rod, reel, stick).
+4. The Esc menu (stage 9's second part), settings saved.
 
 ## Decisions and why
 

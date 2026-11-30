@@ -230,3 +230,13 @@ Space reel, Z cast, X select, 1 start, 5 coin, F2 test, F3 service, M
 mouse rod (left button cast, right reel); gamepad left stick rod, right
 stick / d-pad stick, right trigger reel, A cast, B select, Start, Back
 coin. Which analog channels the upright reads is not checked yet.
+
+## 10. The portable package (`tools/build_ubuntu24.sh`)
+
+Builds `./build.sh` inside `ubuntu:24.04` (apt: g++, cmake, ninja, python3,
+libvulkan-dev, glslc, SDL3's X11/Wayland/PipeWire/Pulse/ALSA/udev/dbus
+headers) with `-DBASS_FETCH_SDL=ON` (SDL 3.2.26 static, libstdc++/libgcc
+static) into `build/ubuntu24`, then packs `dist/SegaBass/`. The program
+needs only libvulkan.so.1, libm, libc (glibc 2.38) at run time. The ROM
+data is unpacked on the host first (`data/`), the container sees the
+project folder only.
