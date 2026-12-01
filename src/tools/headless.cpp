@@ -110,8 +110,10 @@ static int run_menu_shots(m3::Model3& board, const std::string& data, const std:
         script = {{2.6f, NONE, "title"}, {3.0f, ANY, nullptr}, {3.45f, NONE, "title-to-main"}, {4.4f, NONE, "main"},
                   {4.6f, DOWN, nullptr}, {5.2f, NONE, "main-settings"}, {5.4f, ACCEPT, nullptr}, {6.2f, NONE, "settings"},
                   {6.4f, DOWN, nullptr}, {6.5f, DOWN, nullptr}, {6.6f, DOWN, nullptr}, {6.7f, DOWN, nullptr}, {7.3f, NONE, "settings-music"},
-                  {7.5f, BACK, nullptr}, {7.7f, DOWN, nullptr}, {7.8f, ACCEPT, nullptr}, {8.6f, NONE, "controls"},
-                  {8.8f, BACK, nullptr}, {9.0f, DOWN, nullptr}, {9.1f, ACCEPT, nullptr}, {9.9f, NONE, "credits"}};
+                  {7.5f, BACK, nullptr}, {7.7f, DOWN, nullptr}, {7.8f, ACCEPT, nullptr},
+                  {8.1f, DOWN, nullptr}, {8.2f, DOWN, nullptr}, {8.9f, NONE, "arcade"},
+                  {9.1f, BACK, nullptr}, {9.3f, DOWN, nullptr}, {9.4f, ACCEPT, nullptr}, {10.2f, NONE, "controls"},
+                  {10.4f, BACK, nullptr}, {10.6f, DOWN, nullptr}, {10.7f, ACCEPT, nullptr}, {11.5f, NONE, "credits"}};
     }
     const float dt = 1.0f / 60.0f;
     size_t k = 0;
@@ -167,6 +169,8 @@ int main(int argc, char** argv) {
     std::vector<int> jukebox;
     std::string logo_path;
     bool menu_shots = false;
+    std::string nvram_dir, set_spec;
+    bool save_nvram_at_end = false;
     uint64_t pause_at = 0;
     double jukebox_s = 30;
     for (int i = 1; i < argc; i++) {
@@ -186,6 +190,9 @@ int main(int argc, char** argv) {
         else if (a == "--seconds") jukebox_s = atof(next().c_str());
         else if (a == "--extract-logo") logo_path = next();
         else if (a == "--menu-shots") menu_shots = true;
+        else if (a == "--nvram") nvram_dir = next();
+        else if (a == "--set") set_spec = next();
+        else if (a == "--save-nvram") save_nvram_at_end = true;
         else if (a == "--pause-at") pause_at = strtoull(next().c_str(), nullptr, 0);
         else if (a == "--dump-ram") dump_ram = next();
         else if (a == "--pcs") { std::string v = next(); sscanf(v.c_str(), "%llu-%llu", &pcs_from, &pcs_to); }
@@ -247,6 +254,21 @@ int main(int argc, char** argv) {
     }
     board.log_io = log_io;
     board.sound_enabled = !no_sound;
+    if (!nvram_dir.empty()) board.load_nvram(nvram_dir);
+    if (!set_spec.empty()) { // e.g. country=1,difficulty=3: the game's settings in the EEPROM
+        m3::GameSettings g;
+        if (!board.get_game_settings(g)) { fprintf(stderr, "--set: the EEPROM holds no settings yet (boot once with --nvram DIR --save-nvram)\n"); return 1; }
+        for (char* p = set_spec.data(); *p;) {
+            char key[32] = {}; int v = 0, n = 0;
+            if (sscanf(p, "%31[a-z_]=%d%n", key, &v, &n) != 2) break;
+            std::string k = key;
+            if (k == "country") g.country = v; else if (k == "difficulty") g.difficulty = v; else if (k == "mode") g.game_mode = v;
+            else if (k == "advertise") g.advertise = v; else if (k == "game_time") g.game_time = v; else if (k == "continue") g.continue_time = v;
+            else if (k == "tournament") g.tournament = v; else if (k == "coin") g.coin_setting = v;
+            p += n; if (*p == ',') p++;
+        }
+        board.set_game_settings(g);
+    }
     board.reset();
     board.rtc.fixed = 1764590400; // 2025-12-01 12:00 UTC: the same run every time
     if (const char* e = getenv("BASS_RTC")) board.rtc.fixed = atoll(e); // 0 = the host's clock
@@ -390,6 +412,7 @@ int main(int argc, char** argv) {
         fclose(f);
     }
     if (!wav_path.empty()) write_wav(wav_path, wav);
+    if (save_nvram_at_end && !nvram_dir.empty()) board.save_nvram(nvram_dir);
     if (gpu_w) gpu.shutdown();
     return 0;
 }

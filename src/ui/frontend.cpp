@@ -16,8 +16,9 @@ const float OUT_PLAY = 0.7f, OUT_QUIT = 0.35f, TITLE_DUR = 0.9f;
 
 const std::vector<FrontEnd::Item>& FrontEnd::items() const {
     static const std::vector<Item> main_items = {
-        {"Play", "Boot the arcade board. Insert a coin, then cast to start fishing.", BUTTON, PLAY},
+        {"Play", "Boot the arcade board, then cast to start fishing.", BUTTON, PLAY},
         {"Settings", "Display, sound and the menu's music.", BUTTON, OPEN_SETTINGS},
+        {"Game options", "The arcade board's own settings: language, free play, difficulty, time.", BUTTON, OPEN_ARCADE},
         {"Controls", "Keyboard, gamepad and mouse.", BUTTON, OPEN_CONTROLS},
         {"Credits", "Who made what, and the licences.", BUTTON, OPEN_CREDITS},
         {"Quit", "Back to the desktop.", BUTTON, QUIT},
@@ -25,6 +26,7 @@ const std::vector<FrontEnd::Item>& FrontEnd::items() const {
     static const std::vector<Item> pause_items = {
         {"Resume", "Back to the lake.", BUTTON, RESUME},
         {"Settings", "Display, sound and the menu's music.", BUTTON, OPEN_SETTINGS},
+        {"Game options", "The arcade board's own settings (they apply when the game next starts).", BUTTON, OPEN_ARCADE},
         {"Controls", "Keyboard, gamepad and mouse.", BUTTON, OPEN_CONTROLS},
         {"Quit to menu", "End this game and go back to the main menu.", BUTTON, QUIT_TO_MENU},
         {"Quit game", "Back to the desktop.", BUTTON, QUIT},
@@ -40,11 +42,23 @@ const std::vector<FrontEnd::Item>& FrontEnd::items() const {
         {"Music volume", "How loud the menu music plays.", SLIDER, MUSIC_VOLUME},
         {"Back", "Settings are saved as you change them.", BUTTON, BACK},
     };
+    static const std::vector<Item> arcade_items = {
+        {"Language", "", SECTION, NONE},
+        {"Region", "Japan shows the game's Japanese text; USA, Export and Australia its English text (USA adds an FBI screen).", CHOICE, REGION},
+        {"Play", "", SECTION, NONE},
+        {"Free play", "No coins needed: cast to start a game. Off: insert a coin first (5 or Back).", TOGGLE, FREE_PLAY},
+        {"Difficulty", "How hard the bass are to land.", CHOICE, DIFFICULTY},
+        {"Game time", "The time on the clock when a game starts.", CHOICE, GAME_TIME},
+        {"Continue time", "The time a continue adds.", CHOICE, CONTINUE_TIME},
+        {"Attract sound", "Sound in the attract mode, between games.", TOGGLE, ATTRACT_SOUND},
+        {"Back", "Kept in the board's EEPROM, as on the cabinet; they apply when the game starts.", BUTTON, BACK},
+    };
     static const std::vector<Item> back_only = {{"Back", "", BUTTON, BACK}};
     switch (screen) {
     case MAIN: return main_items;
     case PAUSE: return pause_items;
     case SETTINGS: return settings_items;
+    case ARCADE: return arcade_items;
     default: return back_only;
     }
 }
@@ -101,7 +115,7 @@ void FrontEnd::back() {
     Screen from = screen;
     go(prev, false);
     // come back to the item that opened the screen
-    Id want = from == SETTINGS ? OPEN_SETTINGS : from == CONTROLS ? OPEN_CONTROLS : OPEN_CREDITS;
+    Id want = from == SETTINGS ? OPEN_SETTINGS : from == CONTROLS ? OPEN_CONTROLS : from == ARCADE ? OPEN_ARCADE : OPEN_CREDITS;
     for (size_t i = 0; i < items().size(); i++)
         if (items()[i].id == want) sel = int(i);
 }
@@ -126,7 +140,32 @@ std::string FrontEnd::value_text(const Item& it) const {
         snprintf(b, sizeof b, "Track %02X", settings->menu_track);
         return b;
     }
+    case REGION: {
+        static const char* names[] = {"Japan", "USA", "Export", "Australia"};
+        return names[std::clamp(settings->region, 0, 3)];
+    }
+    case DIFFICULTY: {
+        static const char* names[] = {"Very easy", "Medium easy", "Normal", "Medium hard", "Very hard"};
+        return names[std::clamp(settings->difficulty, 0, 4)];
+    }
+    case GAME_TIME: case CONTINUE_TIME: {
+        int secs = 60 + 10 * (it.id == GAME_TIME ? settings->game_time : settings->continue_time);
+        char b[16];
+        snprintf(b, sizeof b, "%d:%02d", secs / 60, secs % 60);
+        return b;
+    }
     default: return "";
+    }
+}
+
+bool FrontEnd::toggle_value(Id id) const {
+    switch (id) {
+    case FULLSCREEN: return settings->fullscreen;
+    case WIDESCREEN: return settings->widescreen;
+    case SHOW_FPS: return settings->show_fps;
+    case FREE_PLAY: return settings->free_play;
+    case ATTRACT_SOUND: return settings->attract_sound;
+    default: return false;
     }
 }
 
@@ -139,6 +178,18 @@ Request FrontEnd::activate(const Item& it, int dir, float mx) {
     case OPEN_SETTINGS: go(SETTINGS); return Request::None;
     case OPEN_CONTROLS: go(CONTROLS); return Request::None;
     case OPEN_CREDITS: go(CREDITS); return Request::None;
+    case OPEN_ARCADE: go(ARCADE); return Request::None;
+    case FREE_PLAY: settings->free_play = !settings->free_play; return Request::ArcadeChanged;
+    case ATTRACT_SOUND: settings->attract_sound = !settings->attract_sound; return Request::ArcadeChanged;
+    case REGION: case DIFFICULTY: case GAME_TIME: case CONTINUE_TIME: {
+        if (mx >= 0 && choice_w > 0) dir = mx < choice_x + choice_w * 0.4f ? -1 : 1;
+        if (!dir) dir = 1;
+        int& v = it.id == REGION ? settings->region : it.id == DIFFICULTY ? settings->difficulty
+               : it.id == GAME_TIME ? settings->game_time : settings->continue_time;
+        int n = it.id == REGION ? 4 : it.id == DIFFICULTY ? 5 : 18;
+        v = (v + dir + n) % n;
+        return Request::ArcadeChanged;
+    }
     case BACK: back(); return Request::None;
     case FULLSCREEN: settings->fullscreen = !settings->fullscreen; return Request::SettingsChanged;
     case WIDESCREEN: settings->widescreen = !settings->widescreen; return Request::SettingsChanged;
@@ -215,8 +266,7 @@ Request FrontEnd::update(float dt, const Input& in) {
         case Nav::Left: case Nav::Right: {
             int dir = n == Nav::Left ? -1 : 1;
             if (item.kind == TOGGLE) {
-                bool on = item.id == FULLSCREEN ? settings->fullscreen : item.id == WIDESCREEN ? settings->widescreen : settings->show_fps;
-                if ((dir > 0) != on) r = activate(item, dir);
+                if ((dir > 0) != toggle_value(item.id)) r = activate(item, dir);
             } else if (item.kind == SLIDER || item.kind == CHOICE) {
                 r = activate(item, dir);
             }
@@ -339,7 +389,7 @@ void FrontEnd::draw_panel_rows(Canvas& c, float x, float y, float w, float alpha
         float& k = knob_anim[i];
         switch (item.kind) {
         case TOGGLE: {
-            bool on = item.id == FULLSCREEN ? settings->fullscreen : item.id == WIDESCREEN ? settings->widescreen : settings->show_fps;
+            bool on = toggle_value(item.id);
             if (k < 0) k = on ? 1.0f : 0.0f;
             k = approach(k, on ? 1.0f : 0.0f, 16.0f, dt);
             float tw = 62 * s, th = 34 * s, tx = right - tw, ty = cy - th / 2;
@@ -465,7 +515,7 @@ void FrontEnd::draw_hints(Canvas& c, float alpha) {
     struct H { std::string key, what; };
     std::vector<H> hs;
     const auto& it = items();
-    bool adjust = screen == SETTINGS && sel < int(it.size()) && (it[size_t(sel)].kind == SLIDER || it[size_t(sel)].kind == CHOICE || it[size_t(sel)].kind == TOGGLE);
+    bool adjust = (screen == SETTINGS || screen == ARCADE) && sel < int(it.size()) && (it[size_t(sel)].kind == SLIDER || it[size_t(sel)].kind == CHOICE || it[size_t(sel)].kind == TOGGLE);
     bool only_back = screen == CONTROLS || screen == CREDITS;
     if (only_back) {
         hs.push_back({pad_hints ? "B" : "Esc", "Back"});
@@ -536,13 +586,13 @@ void FrontEnd::draw(Canvas& c, float time, bool over_game) {
         draw_hints(c, enter);
     } else {
         draw_left_shade(c, x0, over_game ? 1.15f : 1.0f);
-        const char* title = screen == SETTINGS ? "Settings" : screen == CONTROLS ? "Controls" : "Credits";
+        const char* title = screen == SETTINGS ? "Settings" : screen == ARCADE ? "Game options" : screen == CONTROLS ? "Controls" : "Credits";
         c.text(ui::TITLE, x0 - 10 * s + slide, 70 * s, title, INK.alpha(enter));
         float py = 70 * s + c.line_h(ui::TITLE) + 30 * s;
-        if (screen == SETTINGS) draw_panel_rows(c, x0 - 30 * s + slide, py, 860 * s, enter);
+        if (screen == SETTINGS || screen == ARCADE) draw_panel_rows(c, x0 - 30 * s + slide, py, 860 * s, enter);
         else if (screen == CONTROLS) draw_controls(c, x0 - 30 * s + slide, py, std::min(1240 * s, c.W() - 2 * x0 + 60 * s), enter);
         else draw_credits(c, x0 - 30 * s + slide, py, std::min(1240 * s, c.W() - 2 * x0 + 60 * s), enter);
-        if (screen != SETTINGS) {
+        if (screen != SETTINGS && screen != ARCADE) {
             // Back is the only item: the whole screen is its target
             hits.clear();
             hits.push_back(Hit{0, 0, c.W(), c.H(), 0});

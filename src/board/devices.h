@@ -7,76 +7,94 @@
 #include <cstring>
 #include <ctime>
 #include <cstdio>
+#include <cstdlib>
 
 namespace m3 {
 
 // 93C46 in 16-bit mode (64 words): start bit, 2-bit opcode, 6-bit address.
+// The states as MAME's eepromser.cpp has them: after a command the chip
+// waits for CS to fall before it takes another start bit (the game clocks
+// on with DI high after its writes), and a clock in the same write that
+// raises CS is not an edge (the board applies DI, CLK, then CS).
 struct Eeprom93C46 {
     uint16_t mem[64];
     bool cs = false, clk = false, di = false, dout = true;
     bool write_enabled = false;
-    int bits = 0;          // bits shifted in since start
-    uint32_t shift = 0;
-    enum { IDLE, CMD, READ, WRITE, WRAL } state = IDLE;
-    int addr = 0, out_count = 0;
-    uint16_t out = 0;
+    enum State { IN_RESET, WAIT_START, COMMAND, READING, WAIT_DATA, WAIT_DONE } state = IN_RESET;
+    int bits = 0, addr = 0, op = 0;
+    uint32_t accum = 0, shift = 0;
     bool dirty = false;
 
     Eeprom93C46() { memset(mem, 0xff, sizeof mem); }
+    void set_state(State n) { state = n; dout = n != READING; } // DO pulled up except while reading
+    bool raw_log = getenv("BASS_LOG_EEPROM_RAW") != nullptr;
+    uint64_t now = 0, cs_rise = 0;   // CPU cycles (set by the board)
     void set_cs(bool v) {
-        if (!v) { state = IDLE; bits = 0; shift = 0; dout = true; }
-        else if (!cs) { state = IDLE; bits = 0; shift = 0; }
+        if (v == cs) return;
+        if (raw_log) fputs(v ? "[" : "]\n", stderr);
         cs = v;
+        if (v) cs_rise = now;
+        if (v) { if (state == IN_RESET) set_state(WAIT_START); }
+        else set_state(IN_RESET);
     }
     void set_di(bool v) { di = v; }
     void set_clk(bool v) {
         bool rising = v && !clk;
         clk = v;
-        if (!rising || !cs) return;
+        if (!rising) return;
+        if (raw_log && cs) fputc(di ? '1' : '0', stderr);
         switch (state) {
-        case IDLE:
-            if (di) { state = CMD; bits = 0; shift = 0; } // start bit
+        case IN_RESET: case WAIT_DONE: break;
+        case WAIT_START:
+            // a clock within 64 CPU cycles of CS rising is not taken: the
+            // game's test-menu save raises CS then clocks once with DI high
+            // ~40 cycles later, before its real start bit (~157 cycles).
+            // MAME ignores that clock too (same emulated time as the CS edge)
+            if (di && now - cs_rise >= 64) { bits = 0; accum = 0; set_state(COMMAND); }
             break;
-        case CMD:
-            shift = (shift << 1) | di;
+        case COMMAND:
+            accum = (accum << 1) | di;
             if (++bits == 8) command();
             break;
-        case READ:
-            dout = (out >> 15) & 1;
-            out <<= 1;
-            if (++out_count == 16) { // sequential read continues
-                addr = (addr + 1) & 63; out = mem[addr]; out_count = 0;
-            }
+        case READING: {
+            int bit = bits++;
+            if (bit == 0) shift = uint32_t(mem[addr]) << 16;
+            else shift = (shift << 1) | 1;
+            dout = (shift >> 31) & 1;
             break;
-        case WRITE: case WRAL:
+        }
+        case WAIT_DATA:
             shift = (shift << 1) | di;
             if (++bits == 16) {
-                if (write_enabled) {
-                    if (state == WRITE) mem[addr] = uint16_t(shift);
-                    else for (auto& w : mem) w = uint16_t(shift);
-                    dirty = true;
-                }
-                dout = true; // ready
-                state = IDLE;
+                if (!write_enabled) { set_state(IN_RESET); break; }
+                if (op == 1) mem[addr] = uint16_t(shift);
+                else for (auto& w : mem) w = uint16_t(shift); // WRAL
+                dirty = true;
+                set_state(WAIT_DONE);
             }
             break;
         }
     }
     void command() {
-        int op = (shift >> 6) & 3;
-        addr = shift & 63;
+        op = int(accum >> 6) & 3;
+        addr = int(accum & 63);
+        if (getenv("BASS_LOG_EEPROM")) fprintf(stderr, "eeprom cmd op %d addr %02x (we %d)\n", op, addr, int(write_enabled));
+        bits = 0;
         switch (op) {
-        case 2: state = READ; out = mem[addr]; out_count = 0; dout = false; break; // dummy 0
-        case 1: state = WRITE; bits = 0; shift = 0; break;
-        case 3: if (write_enabled) { mem[addr] = 0xffff; dirty = true; } state = IDLE; dout = true; break;
+        case 2: shift = 0; set_state(READING); dout = false; break;      // READ: a dummy 0 first
+        case 1: shift = 0; set_state(WAIT_DATA); break;                  // WRITE
+        case 3:                                                          // ERASE
+            if (!write_enabled) { set_state(IN_RESET); break; }
+            mem[addr] = 0xffff; dirty = true; set_state(WAIT_DONE); break;
         case 0:
             switch (addr >> 4) {
-            case 0: write_enabled = false; break;               // EWDS
-            case 3: write_enabled = true; break;                // EWEN
-            case 2: if (write_enabled) { memset(mem, 0xff, sizeof mem); dirty = true; } break; // ERAL
-            case 1: state = WRAL; bits = 0; shift = 0; return;  // WRAL
+            case 0: write_enabled = false; set_state(IN_RESET); break;    // EWDS
+            case 3: write_enabled = true; set_state(IN_RESET); break;     // EWEN
+            case 2:                                                      // ERAL
+                if (!write_enabled) { set_state(IN_RESET); break; }
+                memset(mem, 0xff, sizeof mem); dirty = true; set_state(WAIT_DONE); break;
+            case 1: op = 4; shift = 0; set_state(WAIT_DATA); break;      // WRAL
             }
-            state = IDLE;
             break;
         }
     }

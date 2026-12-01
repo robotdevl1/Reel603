@@ -23,6 +23,21 @@ struct Inputs {
     uint8_t analog[8] = {0x80, 0x80, 0xff, 0x00, 0x80, 0x80, 0xff, 0xff}; // rod Y, rod X, -, reel, stick Y, stick X
 };
 
+// The game's own settings (its test menu's GAME ASSIGNMENTS), kept in the
+// 93C46 EEPROM: "M3SEGA", CRC-16/XMODEM at bytes 6-7 over bytes 0x0C-0x45,
+// the same 0x3A bytes again at 0x46. TECHNICAL.md 3c.
+struct GameSettings {
+    int difficulty = 2;     // 0 very easy .. 4 very hard
+    int advertise = 1;      // attract mode sound: 0 off, 1 on
+    int country = 0;        // 0 Japan, 1 USA, 2 export, 3 Australia
+    int game_mode = 0;      // 0 normal, 1 event
+    int game_time = 3;      // the test menu's GAME TIME choice
+    int continue_time = 2;  // its CONTINUE TIME choice
+    int tournament = 0;     // 0 off, 1 on
+    int coin_setting = 1;   // COIN ASSIGNMENTS' setting number 1-27; 27 = free play
+    static constexpr int FREE_PLAY = 27;
+};
+
 class Model3 : public ppc::Bus {
 public:
     // timing (MAME: 16 MHz pixel clock, 656 x 424 total, 496 x 384 visible)
@@ -62,6 +77,10 @@ public:
     bool load(const std::string& dir, std::string& err);
     // EEPROM and backup SRAM (save/eeprom.bin, save/backup.bin); call before reset()
     bool load_nvram(const std::string& dir);
+    // the EEPROM's game settings: false when the EEPROM holds none yet
+    // (blank: the game writes its defaults on its first boot)
+    bool get_game_settings(GameSettings& g) const;
+    bool set_game_settings(const GameSettings& g);
     void save_nvram(const std::string& dir);
     bool frame_3d_ready = false;   // a display list ended since the flag was cleared
     void reset();

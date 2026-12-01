@@ -165,6 +165,21 @@ start keys now press cast as well. Found on the way and fixed:
   the music by ear (is 18 relaxing?), the menus by hand with a pad, the
   speed on the SER8 (aimed at; ~33 fps at 1080p on this laptop's HD 620).
 
+**Game options: English and free play (2026-12-01).** (TECHNICAL.md 3c)
+- The board's settings are in its EEPROM (layout, CRC-16 found in the
+  program). Country 1-3 gives the game's own English text; coin setting
+  27 is free play. A new "Game options" screen sets region, free play,
+  difficulty, game/continue time and attract sound; written into the
+  EEPROM when the game starts. Defaults: export (English), free play.
+- Fixed the 93C46 model (as MAME's): settings changed in the arcade test
+  menu were never saved.
+- **Checked**: USA/export/Australia attract in English; USA against MAME;
+  from a blank save folder `SegaBass` ends with export + free play in the
+  EEPROM; booting it shows FREE PLAY, cast starts a game, area select and
+  HUD in English; first-boot EEPROM and attract frames unchanged by the
+  fix. **Not checked**: by hand in the window; USA's weight units; event
+  and tournament modes (left out of the menu).
+
 ## Next
 
 1. The user tries it by hand (`./SegaBass`, or the package on the

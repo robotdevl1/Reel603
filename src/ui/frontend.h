@@ -27,6 +27,7 @@ enum class Request {
     Quit,             // leave the program
     SettingsChanged,  // apply and save (display, sound)
     MusicChanged,     // the menu's music changed: start the new piece
+    ArcadeChanged,    // the arcade board's settings changed (saved; used when the game starts)
 };
 
 class FrontEnd {
@@ -45,10 +46,11 @@ public:
     float music_level() const;
 
 private:
-    enum Screen { TITLE, MAIN, SETTINGS, CONTROLS, CREDITS, PAUSE };
+    enum Screen { TITLE, MAIN, SETTINGS, CONTROLS, CREDITS, PAUSE, ARCADE };
     enum Kind { BUTTON, TOGGLE, SLIDER, CHOICE, SECTION };
-    enum Id { PLAY, OPEN_SETTINGS, OPEN_CONTROLS, OPEN_CREDITS, QUIT, RESUME, QUIT_TO_MENU,
-              FULLSCREEN, WIDESCREEN, SHOW_FPS, VOLUME, MENU_MUSIC, MUSIC_VOLUME, BACK, NONE };
+    enum Id { PLAY, OPEN_SETTINGS, OPEN_CONTROLS, OPEN_CREDITS, OPEN_ARCADE, QUIT, RESUME, QUIT_TO_MENU,
+              FULLSCREEN, WIDESCREEN, SHOW_FPS, VOLUME, MENU_MUSIC, MUSIC_VOLUME,
+              REGION, FREE_PLAY, DIFFICULTY, GAME_TIME, CONTINUE_TIME, ATTRACT_SOUND, BACK, NONE };
     struct Item { std::string label, hint; Kind kind; Id id; };
     struct Hit { float x, y, w, h; int index; };
 
@@ -58,6 +60,7 @@ private:
     int first_selectable(int from, int dir) const;
     Request activate(const Item& it, int dir, float mouse_x = -1);
     std::string value_text(const Item& it) const;
+    bool toggle_value(Id id) const;
 
     void draw_left_shade(Canvas& c, float x0, float strength);
     void draw_logo(Canvas& c, float x, float y, float w, float alpha);

@@ -31,7 +31,9 @@ the game's logo for the menu (`data/logo.png`).
 
 The game opens on its own front end: the logo over a lake at sunrise,
 with a piece of the game's own music played by its sound board. **Play**
-boots the arcade board; **Settings** has fullscreen, widescreen, a frame
+boots the arcade board; **Game options** has the arcade board's own
+settings: region (English or Japanese text), free play, difficulty and
+the game and continue times; **Settings** has fullscreen, widescreen, a frame
 counter, the volume and the menu's music (saved in `save/settings.ini`);
 **Controls** lists every key and button. In the game, **Esc** (or the
 pad's Start) opens the pause menu: resume, settings, back to the menu or

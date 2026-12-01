@@ -128,6 +128,59 @@ release (0x808AC, credits in backup RAM).
 - The I/O block `0xF0xxxxxx` mirrors at `0xF2`, `0xF4` ... `0xFE`
   (backup SRAM included), except where the MPC106 ports sit.
 
+### 3c. The game's settings: EEPROM, region, free play (found 2026-12-01)
+
+The test menu's GAME ASSIGNMENTS and COIN ASSIGNMENTS live in the 93C46
+EEPROM. As the game sees it (bytes, big-endian in each 16-bit word; our
+`save/eeprom.bin` and MAME's nvram file hold the words little-endian):
+`"M3SEGA"` at 0, a CRC-16/XMODEM (poly 0x1021, init 0; the game's table
+routine at 0x7F1B4) at 6-7 over bytes 0x0C-0x45, the game ID `A4190364` at
+8, the data at 0x0C (0x0C-0x0D a save counter), and the same 0x3A data
+bytes again at 0x46 (both checked against the one CRC). Fields (from the
+test menu's code at 0x6C204 and its limits at 0x6BDBC):
+
+| byte | setting | values |
+|---|---|---|
+| 0x17 | coin/credit setting # | 1-26 coin rates; **27 = FREE PLAY** (found by setting it in the test menu and comparing) |
+| 0x18 | **country** | 0 Japan, 1 USA, 2 export, 3 Australia (shown, not editable, in the test menu; the program also has a hidden COUNTRY SELECT MODE screen) |
+| 0x1E | difficulty | 0-4 very easy .. very hard |
+| 0x1F | game mode | 0 normal, 1 event |
+| 0x20 | advertise (attract) sound | 0 off, 1 on |
+| 0x21 | event mode time | 0-8: 1:00 .. 5:00 |
+| 0x22, 0x23 | game time, continue time | 0-17: 1:00 + 10 s each |
+| 0x24 | tournament mode | 0 off, 1 on |
+
+At run time the game keeps them at RAM 0x12DC1C-0x12DC23 (coin setting at
+0x12DCE0) and mirrors the EEPROM image in backup RAM at 0x1E020 (one 16-bit
+word per 32-bit slot); at boot the EEPROM wins (tested: an EEPROM edit with
+a stale mirror takes effect). `Model3::get/set_game_settings` read and
+write the fields and fix the CRC; `bass_headless --nvram DIR --set
+country=2,coin=27[,difficulty=..] [--save-nvram]`.
+
+**English is in the ROM**: with country 1-3 the attract mode's how-to
+screens, the area select ("SELECT AN AREA", "LAKE PARADISE") and the HUD
+hints are in English; Japan uses Japanese text. USA adds an FBI "Winners
+don't use drugs" screen after the warning; export has none. Checked: USA
+against MAME (the same screens, MAME's frame count a little behind ours).
+USA makes the game's text routine (0x2B40C) read a stray pointer
+(0x3DDDB6xx, unmapped, reads 0) in the attract mode: one bad entry in this
+Japanese set's USA text table, nothing visibly missing; not confirmed in
+MAME. Weight units under USA not checked (export shows grams, °C).
+
+**The 93C46 model was wrong** (fixed 2026-12-01): settings changed in the
+test menu never reached the EEPROM (lost at the next boot). Now as MAME's
+`eepromser.cpp`: after a command the chip waits for CS to fall (the game
+clocks on with DI high after writes), EWEN/EWDS end in reset, a read
+shifts out one word then ones, and the board applies DI, CLK, CS in that
+order. Also, the game's save routine raises CS and clocks once with DI
+high ~40 CPU cycles later, before its real start bit (~157 cycles):
+clocks within 64 cycles of CS rising are not taken. MAME ignores that
+clock too (its recompiler gives those writes the same time as the CS
+edge); whether the real chip sees it is not known. Checked: the first
+boot writes the same EEPROM as before, attract frames unchanged, a test
+menu change now saved. `BASS_LOG_EEPROM=1` logs commands,
+`BASS_LOG_EEPROM_RAW=1` the bits per CS frame.
+
 ## 4. The tile generator (`src/video/tilegen.*`)
 
 Every memory reads as little-endian 32-bit words at its natural address
@@ -330,7 +383,14 @@ x3 (`MENU_MUSIC_GAIN`).
 ## 13. The front end (`src/ui/`, `video/shaders/ui.*`)
 
 Our own menus around the game (2026-12-01): title ("press any button"),
-main menu (Play, Settings, Controls, Credits, Quit), Settings (fullscreen,
+main menu (Play, Settings, Game options, Controls, Credits, Quit),
+**Game options** (the board's own settings, 3c: region/language, free
+play, difficulty, game time, continue time, attract sound; kept in
+`settings.ini`, written into the EEPROM each time Play boots the board,
+read back from it when the game stops unless changed in our menu during
+that game; with a blank EEPROM the game first writes its defaults (~2 s,
+by frame 120), then ours go in and the board reboots; defaults: export
+(English), free play on), Settings (fullscreen,
 widescreen, frame-rate counter, volume, the menu's music and its volume;
 saved to `save/settings.ini` as they change; command-line `--windowed` /
 `--4:3` last for the run only), Controls, Credits, and a pause menu over

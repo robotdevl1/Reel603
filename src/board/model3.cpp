@@ -54,6 +54,60 @@ bool Model3::load_nvram(const std::string& dir) {
     return any;
 }
 
+namespace {
+// the EEPROM as the game sees it: bytes, big-endian in each 16-bit word
+uint8_t ee_byte(const Eeprom93C46& e, int i) { uint16_t w = e.mem[i / 2]; return (i & 1) ? uint8_t(w) : uint8_t(w >> 8); }
+void ee_set(Eeprom93C46& e, int i, uint8_t v) {
+    uint16_t& w = e.mem[i / 2];
+    w = (i & 1) ? uint16_t((w & 0xff00) | v) : uint16_t((w & 0x00ff) | (v << 8));
+}
+uint16_t ee_crc(const Eeprom93C46& e, int from, int n) { // CRC-16/XMODEM, as the game's routine at 0x7F1B4
+    uint16_t c = 0;
+    for (int i = from; i < from + n; i++) {
+        c ^= uint16_t(ee_byte(e, i) << 8);
+        for (int k = 0; k < 8; k++) c = (c & 0x8000) ? uint16_t((c << 1) ^ 0x1021) : uint16_t(c << 1);
+    }
+    return c;
+}
+bool ee_valid(const Eeprom93C46& e) {
+    static const char sig[] = "M3SEGA";
+    for (int i = 0; i < 6; i++) if (ee_byte(e, i) != uint8_t(sig[i])) return false;
+    return ee_crc(e, 0x0c, 0x3a) == uint16_t(ee_byte(e, 6) << 8 | ee_byte(e, 7));
+}
+// the settings' bytes (from the game's test menu code, 0x6C204; the coin
+// setting found by changing it in the test menu and comparing)
+enum { EE_COIN = 0x17, EE_COUNTRY = 0x18, EE_DIFFICULTY = 0x1e, EE_MODE = 0x1f, EE_ADVERTISE = 0x20, EE_GAME_TIME = 0x22, EE_CONTINUE = 0x23, EE_TOURNAMENT = 0x24 };
+}
+
+bool Model3::get_game_settings(GameSettings& g) const {
+    if (!ee_valid(eeprom)) return false;
+    g.country = ee_byte(eeprom, EE_COUNTRY);
+    g.difficulty = ee_byte(eeprom, EE_DIFFICULTY);
+    g.game_mode = ee_byte(eeprom, EE_MODE);
+    g.advertise = ee_byte(eeprom, EE_ADVERTISE);
+    g.game_time = ee_byte(eeprom, EE_GAME_TIME);
+    g.continue_time = ee_byte(eeprom, EE_CONTINUE);
+    g.tournament = ee_byte(eeprom, EE_TOURNAMENT);
+    g.coin_setting = ee_byte(eeprom, EE_COIN);
+    return true;
+}
+
+bool Model3::set_game_settings(const GameSettings& g) {
+    if (!ee_valid(eeprom)) return false;
+    const std::pair<int, int> f[] = {{EE_COUNTRY, g.country}, {EE_DIFFICULTY, g.difficulty}, {EE_MODE, g.game_mode},
+                                     {EE_ADVERTISE, g.advertise}, {EE_GAME_TIME, g.game_time}, {EE_CONTINUE, g.continue_time},
+                                     {EE_TOURNAMENT, g.tournament}, {EE_COIN, g.coin_setting}};
+    for (auto [at, v] : f) {
+        ee_set(eeprom, at, uint8_t(v));
+        ee_set(eeprom, at + 0x3a, uint8_t(v)); // the second copy
+    }
+    uint16_t c = ee_crc(eeprom, 0x0c, 0x3a);
+    ee_set(eeprom, 6, uint8_t(c >> 8));
+    ee_set(eeprom, 7, uint8_t(c));
+    eeprom.dirty = true;
+    return true;
+}
+
 void Model3::save_nvram(const std::string& dir) {
     if (FILE* f = fopen((dir + "/backup.bin").c_str(), "wb")) { fwrite(backup.data(), 1, backup.size(), f); fclose(f); }
     if (FILE* f = fopen((dir + "/eeprom.bin").c_str(), "wb")) { fwrite(eeprom.mem, 1, sizeof eeprom.mem, f); fclose(f); }
@@ -89,14 +143,20 @@ void Model3::reset() {
     mpc_regs[0xfc / 4] = 0x00000010;
     scsi = Scsi{};
     tap.reset();
+    eeprom.cs = eeprom.clk = false; // its contents stay (a reboot keeps the settings)
+    eeprom.write_enabled = false;
+    eeprom.set_state(Eeprom93C46::IN_RESET);
     io = Io5649{};
     io.user = this;
     io.port_out_cb = [](void* u, int port, uint8_t v) {
         auto* b = static_cast<Model3*>(u);
         if (port == 0) { // port A: EEPROM lines and the controls bank
+            // in MAME's order (model3.cpp eeprom_w): data, clock, then chip
+            // select; a write raising CS and CLK together is no clock edge
+            b->eeprom.now = b->cpu.cycles;
             b->eeprom.set_di((v >> 5) & 1);
-            b->eeprom.set_cs((v >> 6) & 1);
             b->eeprom.set_clk((v >> 7) & 1);
+            b->eeprom.set_cs((v >> 6) & 1);
             b->io.in_port[1] = (v & 1) ? 1 : 0; // remember the bank (bit 0)
         }
     };
@@ -275,7 +335,7 @@ uint64_t Model3::read64(uint32_t a, uint64_t mask) {
     unknown_reads++;
     if (log_io || log_budget) {
         if (log_budget) log_budget--;
-        fprintf(stderr, "read  %08x mask %016llx (pc %08x)\n", a, (unsigned long long)mask, cpu.s.pc);
+        fprintf(stderr, "read  %08x mask %016llx (pc %08x) frame %llu\n", a, (unsigned long long)mask, cpu.s.pc, (unsigned long long)frame);
     }
     return 0;
 }

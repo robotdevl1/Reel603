@@ -11,6 +11,15 @@ struct Settings {
     int volume = 80;          // the game and the menu, 0..100
     int music_volume = 70;    // the menu's music, 0..100
     int menu_track = 0x18;    // the game's music played in the menu; -1 none
+    // the arcade board's own settings (its test menu's GAME and COIN
+    // ASSIGNMENTS), written into its EEPROM when the game starts
+    int region = 2;           // 0 Japan, 1 USA, 2 export, 3 Australia (1-3: English text)
+    bool free_play = true;
+    int difficulty = 2;       // 0 very easy .. 4 very hard
+    int game_time = 3;        // 0-17: 1:00 + 10 s each
+    int continue_time = 2;    // 0-17: the same
+    bool attract_sound = true;
+    int coin_setting = 1;     // kept for when free play is turned off
 
     bool load(const std::string& path);
     bool save(const std::string& path) const;

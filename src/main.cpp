@@ -194,8 +194,40 @@ int main(int argc, char** argv) {
     uint64_t menu_frames = 0;
     double menu_secs = 0;
 
+    // the arcade board's own settings live in its EEPROM (TECHNICAL.md 3c):
+    // ours are written into it when the game starts, and read back after
+    // (so changes made in the game's test menu are kept)
+    bool arcade_pending = false;
+    bool arcade_edited = false; // changed in our menu during this game: ours win over the EEPROM's
+    auto arcade_to_board = [&]() -> bool {
+        m3::GameSettings g;
+        if (!board.get_game_settings(g)) return false; // blank: the game writes its defaults first
+        g.country = settings.region;
+        g.difficulty = settings.difficulty;
+        g.game_time = settings.game_time;
+        g.continue_time = settings.continue_time;
+        g.advertise = settings.attract_sound ? 1 : 0;
+        if (settings.free_play) g.coin_setting = m3::GameSettings::FREE_PLAY;
+        else if (g.coin_setting == m3::GameSettings::FREE_PLAY) g.coin_setting = settings.coin_setting;
+        board.set_game_settings(g);
+        return true;
+    };
+    auto board_to_arcade = [&]() {
+        m3::GameSettings g;
+        if (!board.get_game_settings(g)) return;
+        settings.region = std::clamp(g.country, 0, 3);
+        settings.difficulty = std::clamp(g.difficulty, 0, 4);
+        settings.game_time = std::clamp(g.game_time, 0, 17);
+        settings.continue_time = std::clamp(g.continue_time, 0, 17);
+        settings.attract_sound = g.advertise != 0;
+        settings.free_play = g.coin_setting == m3::GameSettings::FREE_PLAY;
+        if (!settings.free_play) settings.coin_setting = std::clamp(g.coin_setting, 1, 26);
+    };
+
     auto start_game = [&]() {
         board.load_nvram(save);
+        arcade_pending = !arcade_to_board();
+        arcade_edited = false;
         board.reset();
         board.audio.clear();
         if (audio) SDL_ClearAudioStream(audio);
@@ -207,7 +239,11 @@ int main(int argc, char** argv) {
         SDL_HideCursor();
     };
     auto stop_game = [&]() {
-        if (board_running) board.save_nvram(save);
+        if (board_running) {
+            if (!arcade_edited) board_to_arcade();
+            board.save_nvram(save);
+            save_settings();
+        }
         board_running = false;
     };
     auto open_pause = [&]() {
@@ -390,6 +426,10 @@ int main(int argc, char** argv) {
                 apply_volume();
                 save_settings();
                 break;
+            case ui::Request::ArcadeChanged:
+                if (board_running) arcade_edited = true;
+                save_settings();
+                break;
             case ui::Request::MusicChanged:
                 if (mode == Mode::MENU) start_music();
                 save_settings();
@@ -462,6 +502,9 @@ int main(int argc, char** argv) {
             steps++;
             frames_run++;
             if (board.frame_3d_ready) { scene.build(board.real3d); board.frame_3d_ready = false; }
+            // first boot with a blank EEPROM: once the game has written its
+            // defaults (~2 s), put ours in and boot again
+            if (arcade_pending && arcade_to_board()) { arcade_pending = false; board.reset(); scene = m3::Scene{}; }
         }
         if (now - game_time > 0.25) game_time = now; // too slow: drop time rather than spiral
         if (audio && !board.audio.empty()) {
