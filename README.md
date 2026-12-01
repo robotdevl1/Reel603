@@ -40,8 +40,8 @@ one and press the key or button you want (Esc cancels, Delete unbinds,
 "Reset to defaults" puts them back). In the game, **Esc** (or the
 pad's Start) opens the pause menu: resume, settings, back to the menu or
 quit. `--no-menu` goes straight to the game. After **Play** the arcade
-board's boot (a black screen on the cabinet) runs fast behind a progress
-bar.
+board's boot (a black screen on the cabinet) runs as fast as the machine
+can.
 
 ## Controls (the defaults; change them in the menu)
 

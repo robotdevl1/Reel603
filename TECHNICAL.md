@@ -100,7 +100,10 @@ port B reads (0: IN0, 1: IN1), bits 5/6/7 EEPROM DI/CS/CLK. Port B: IN0
 0x20) or IN1 (EEPROM DO 0x20, service B 0x40, test B 0x80). Port C: IN2
 (cast 0x01, select 0x02). Port G: DIP switches. All active low. Analog
 (register 0x0F, auto-increment over 8 channels): 0 rod Y, 1 rod X,
-3 reel, 4 stick Y, 5 stick X (centre 0x80; the reel rests at 0x00).
+3 reel, 4 stick Y, 5 stick X. **Not centred on 0x80**: see the
+calibration below (MAME and Supermodel give 0x80 / reel 0x00 at rest, which
+this game reads as rod right, lure stick off-centre and the reel winding
+backwards).
 
 **The analog inputs were never connected (fixed 2026-12-01).** The board
 kept `inputs.analog[]` but the 315-5649 read its own array, filled with
@@ -110,9 +113,32 @@ all the time** (the test menu's INPUT TEST showed REEL SPEED 80H). Now
 `Io5649::analog_src` points at the board's live values. Checked: INPUT
 TEST shows 00H for the reel at rest and FFH/01H with `--press
 ...:right,...:reel,...:stickleft`; on the area select, rod left moves the
-cursor Lodge -> Inlet, rod right Lodge -> Cape. With no input at all the
-area cursor and the lure carousel still step on by themselves: MAME does
-the same (its own idle behaviour, not a stuck input).
+cursor Lodge -> Inlet, rod right Lodge -> Cape.
+
+**The analog calibration in the EEPROM** (found 2026-12-01, after the user
+saw the cast area drift right, the lures cycle and "Winding Opposite" with
+nothing pressed). The routine at 0x81AC0 (vblank) reads the 8 channels into
+0x1100A0 + 4n (and a 4-sample history at 0x1100C0 + 4n); 0x4DB58 copies
+them on (rod Y 0x136390, rod X 0x131DD4, reel 0x130CAC, stick Y/X
+0x135648/0x13540C) and compares them with values taken at boot (0x4D45C,
+0x47B90) from the EEPROM's copy at 0x110100. EEPROM bytes 0x26-0x34 are
+low / centre / high per control:
+
+| bytes | control | factory values (written into a blank EEPROM) | how it is used |
+|---|---|---|---|
+| 0x26-28 | rod Y | 7A / B1 / E8 | (value - low) scaled by the range (0x47BE4) |
+| 0x29-2B | rod X | 0C / 52 / 98 | value - centre; measured: the view holds still for 0x30-0x74, pans left below, right above (0x80 = right) |
+| 0x2C-2E | reel | 06 / 75 / E4 | speed = (value - centre) * 5 / 8 (0xE8BC): below 0x75 winds backwards ("Winding Opposite") |
+| 0x2F-31 | stick Y | 00 / 80 / FF | up/down when beyond the midpoints centre..high / low..centre |
+| 0x32-34 | stick X | 22 / 85 / DF | the same (the lure carousel, the cast spot "lever") |
+
+(0x35-0x37 hold 2A 7D DE, use unknown.) The values look like a real
+cabinet's sensors. `Model3::set_analog` now places the player's positions
+on these (centre at rest, -1/+1 at low/high; the reel 0..1 from centre to
+high) from the EEPROM, or the factory values while it is blank. Checked:
+with nothing pressed the area cursor stays, the lures stay, the view holds
+still; the cast button casts (14.7 m) and the reel brings the line in
+(14.7 -> 4.5 m), no "Winding Opposite".
 
 **The Upright starts a game with the cast button** (IN2 bit 0), not
 START (checked in MAME: start alone stays in attract). Input routine:
@@ -236,8 +262,9 @@ the board's 64-bit handlers with masks like MAME's.
 `--frames N`, `--shot-every K` / `--shot F,F` (2D layers to PNG in
 `--out`), `--trace FROM:COUNT` (instruction index; lines `r3 r4 r5 lr pc: op`
 like `tools/mame/trace.lua`'s), `--press FRAME[-UNTIL]:coin|start|test|service|cast|select`, or the
-analog inputs held full: `left|right|up|down` (rod), `reel`,
-`stickleft|stickright`; `--log-io`. Prints the pc and Real3D counters every 60 frames.
+analog inputs held full on the game's calibration: `left|right|up|down`
+(rod), `reel|reelback`, `stickleft|stickright|stickup|stickdown`, or a raw
+value `aN=HEX` (channel N); `--log-io`. Prints the pc and Real3D counters every 60 frames.
 
 ## 7. MAME as the reference
 
@@ -322,9 +349,20 @@ gets it by a blit.
 (the delay loops above and its self-tests; the first picture, PRESS START
 / FREE PLAY, at 440). While `board.frame < BOOT_FRAMES` (435) `SegaBass`
 runs as many frames as fit in ~12 ms per screen frame, drops their
-(silent) sound and shows a progress bar. Play -> the SEGA logo: 2.9 s on
-this laptop (it was ~7.6 s at arcade speed); a first boot with a blank
-EEPROM runs twice (3c) and takes ~5.5 s.
+(silent) sound and shows black, as the cabinet does (a progress bar was
+tried and dropped: the user found it fussy). Play -> the SEGA logo: 2.9 s
+on this laptop (it was ~7.6 s at arcade speed); a first boot with a blank
+EEPROM runs twice (3c) and takes ~3.6 s.
+
+**The reboot hung (fixed 2026-12-01)**: `Model3::reset()` kept the PCI
+config address (`pci_addr`, `pci_reg`...) from the run before, so the boot
+ROM's MPC106 ID read (0xFFF00138..) got the wrong register and spun at
+0xFFF001B4 forever, black. It hit the first boot (the reboot after the
+EEPROM is written) and any second Play in one session; quitting and
+starting again worked. reset() clears them now, and `SegaBass` boots
+through `Model3::power_on()` (memories cleared too, as a power cycle).
+`BASS_FIRST_BOOT_RESET=1 bass_headless --nvram EMPTYDIR` repeats that
+reboot.
 
 **Controls** come from the player's bindings (`ui/bindings.*`, 13): one
 key and one gamepad input per cabinet input (rod left/right/up/down,

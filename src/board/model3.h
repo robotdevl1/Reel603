@@ -20,7 +20,18 @@ struct Inputs {
     uint8_t in2 = 0xff;   // cast 0x01, select 0x02
     uint8_t in3 = 0xff;
     uint8_t dsw = 0xff;
-    uint8_t analog[8] = {0x80, 0x80, 0xff, 0x00, 0x80, 0x80, 0xff, 0xff}; // rod Y, rod X, -, reel, stick Y, stick X
+    // rod Y, rod X, -, reel, stick Y, stick X: at rest on the game's factory
+    // calibration (EEPROM 0x26-0x34); set them with Model3::set_analog
+    uint8_t analog[8] = {0xb1, 0x52, 0xff, 0x75, 0x80, 0x85, 0xff, 0xff};
+};
+
+// The analog calibration the game keeps in its EEPROM (bytes 0x26-0x34, low /
+// centre / high per control; TECHNICAL.md 3a): the game measures each
+// control against these, not against 0x80.
+struct AnalogCal {
+    uint8_t lo, mid, hi;
+    // -1..1 (or 0..1 for the reel) placed on low..centre..high
+    uint8_t at(float v) const;
 };
 
 // The game's own settings (its test menu's GAME ASSIGNMENTS), kept in the
@@ -81,9 +92,18 @@ public:
     // (blank: the game writes its defaults on its first boot)
     bool get_game_settings(GameSettings& g) const;
     bool set_game_settings(const GameSettings& g);
+    // rod Y, rod X, reel, stick Y, stick X: from the EEPROM, or the game's
+    // factory values while it holds none
+    void analog_cal(AnalogCal out[5]) const;
+    // the analog inputs from positions: rod and stick -1..1 (right / down
+    // positive), reel 0..1 (winding in; negative winds it backwards)
+    void set_analog(float rod_x, float rod_y, float reel, float stick_x, float stick_y);
     void save_nvram(const std::string& dir);
     bool frame_3d_ready = false;   // a display list ended since the flag was cleared
     void reset();
+    // as switching the cabinet off and on: memories cleared (not the
+    // EEPROM, backup RAM or ROMs), then reset()
+    void power_on();
     void run_frame();               // one video frame (424 lines)
     // called when the Real3D's display list ends (a 3D frame is complete)
     std::function<void()> on_3d_frame;

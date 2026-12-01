@@ -4,7 +4,8 @@
 //   bass_headless [--data DIR] [--frames N] [--shot-every K] [--shot F,F,..]
 //                 [--out DIR] [--trace FROM:COUNT] [--log-io]
 //                 [--press FRAME-UNTIL:NAME,...]   (coin start cast select test service,
-//                  left right up down reel stickleft stickright: analog held full)
+//                  left right up down reel reelback stickleft/right/up/down: analog held
+//                  full on the game's calibration; aN=HEX: channel N raw)
 #include "../board/model3.h"
 #include "../video/tilegen.h"
 #include "../video/scene.h"
@@ -43,8 +44,16 @@ void pcs_fn(ppc::Cpu&, uint32_t pc, uint32_t, void*) { g_pcs->insert(pc); }
 struct Press { uint64_t from, until; std::string name; };
 void apply_inputs(m3::Model3& b, const std::vector<Press>& presses) {
     b.inputs.in0 = 0xff; b.inputs.in1 = 0xff; b.inputs.in2 = 0xff;
-    static const uint8_t rest[8] = {0x80, 0x80, 0xff, 0x00, 0x80, 0x80, 0xff, 0xff};
-    memcpy(b.inputs.analog, rest, 8);
+    float rx = 0, ry = 0, reel = 0, sx = 0, sy = 0;
+    for (auto& p : presses) {
+        if (b.frame < p.from || b.frame > p.until) continue;
+        if (p.name == "left") rx = -1; else if (p.name == "right") rx = 1;
+        else if (p.name == "up") ry = -1; else if (p.name == "down") ry = 1;
+        else if (p.name == "reel") reel = 1; else if (p.name == "reelback") reel = -1;
+        else if (p.name == "stickleft") sx = -1; else if (p.name == "stickright") sx = 1;
+        else if (p.name == "stickup") sy = -1; else if (p.name == "stickdown") sy = 1;
+    }
+    b.set_analog(rx, ry, reel, sx, sy); // on the game's calibration
     for (auto& p : presses) {
         if (b.frame < p.from || b.frame > p.until) continue;
         if (p.name == "coin") b.inputs.in0 &= ~0x01;
@@ -53,14 +62,9 @@ void apply_inputs(m3::Model3& b, const std::vector<Press>& presses) {
         else if (p.name == "start") b.inputs.in0 &= ~0x10;
         else if (p.name == "cast") b.inputs.in2 &= ~0x01;
         else if (p.name == "select") b.inputs.in2 &= ~0x02;
-        // analog: rod (AN1 X, AN0 Y), reel (AN3), stick (AN5 X, AN4 Y)
-        else if (p.name == "left") b.inputs.analog[1] = 0x01;
-        else if (p.name == "right") b.inputs.analog[1] = 0xff;
-        else if (p.name == "up") b.inputs.analog[0] = 0x01;
-        else if (p.name == "down") b.inputs.analog[0] = 0xff;
-        else if (p.name == "reel") b.inputs.analog[3] = 0xff;
-        else if (p.name == "stickleft") b.inputs.analog[5] = 0x01;
-        else if (p.name == "stickright") b.inputs.analog[5] = 0xff;
+        // raw analog values (after the named ones above)
+        else if (p.name.size() > 3 && p.name[0] == 'a' && p.name[2] == '=') // aN=HEX: channel N set
+            b.inputs.analog[(p.name[1] - '0') & 7] = uint8_t(strtol(p.name.c_str() + 3, nullptr, 16));
     }
 }
 }
@@ -316,6 +320,8 @@ int main(int argc, char** argv) {
         if (wide) layer_w = (int(496.0 * (double(gpu_w) / gpu_h) / (4.0 / 3.0)) + 1) & ~1;
         printf("GPU: %s, %dx%d%s\n", gpu.device_name.c_str(), gpu_w, gpu_h, wide ? " widescreen" : "");
     }
+    bool first_boot_reset = getenv("BASS_FIRST_BOOT_RESET") != nullptr;
+    { m3::GameSettings g; if (board.get_game_settings(g)) first_boot_reset = false; }
     for (uint64_t f = 0; f < frames; f++) {
         apply_inputs(board, presses);
         if (pcs_to && board.frame == pcs_from) board.cpu.trace = pcs_fn;
@@ -326,6 +332,10 @@ int main(int argc, char** argv) {
             fclose(pf);
         }
         board.run_frame();
+        if (first_boot_reset) { // as SegaBass on a blank EEPROM: boot again once it is written
+            m3::GameSettings g;
+            if (board.get_game_settings(g)) { first_boot_reset = false; printf("reset at frame %llu\n", (unsigned long long)board.frame); board.power_on(); }
+        }
         if (!wav_path.empty()) wav.insert(wav.end(), board.audio.begin(), board.audio.end());
         board.audio.clear();
         // the scene as the last display list of this frame left it

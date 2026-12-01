@@ -82,8 +82,6 @@ float action_value(const ResolvedBindings& rb, int a, const bool* kb, const std:
 // loops and its self-tests; TECHNICAL.md 9): run it as fast as we can
 constexpr uint64_t BOOT_FRAMES = 435;
 
-uint8_t to_axis(float v) { return uint8_t(std::clamp(int(std::lround(128 + v * 127)), 0, 255)); }
-
 void apply(m3::Model3& b, const Controls& c) {
     // the Upright starts a game with the rod's cast button (TECHNICAL.md 3a):
     // the start keys press it too, so "start" works as players expect
@@ -95,11 +93,8 @@ void apply(m3::Model3& b, const Controls& c) {
     b.inputs.in2 = 0xff;
     if (c.cast || c.start) b.inputs.in2 &= ~0x01;
     if (c.select) b.inputs.in2 &= ~0x02;
-    b.inputs.analog[0] = to_axis(c.rod_y);
-    b.inputs.analog[1] = to_axis(c.rod_x);
-    b.inputs.analog[3] = uint8_t(std::clamp(int(c.reel * 255), 0, 255));
-    b.inputs.analog[4] = to_axis(c.stick_y);
-    b.inputs.analog[5] = to_axis(c.stick_x);
+    // placed on the game's own calibration (its EEPROM), not on 0x80
+    b.set_analog(c.rod_x, c.rod_y, c.reel, c.stick_x, c.stick_y);
 }
 
 std::string exe_dir() {
@@ -256,7 +251,6 @@ int main(int argc, char** argv) {
     bool arcade_pending = false;
     double boot_started = 0, boot_done_at = -1;
     uint64_t boot_frames = 0, boot_this = 0; // all boots (not play), this boot
-    int boot_resets = 0;
     bool arcade_edited = false; // changed in our menu during this game: ours win over the EEPROM's
     auto arcade_to_board = [&]() -> bool {
         m3::GameSettings g;
@@ -287,7 +281,7 @@ int main(int argc, char** argv) {
         board.load_nvram(save);
         arcade_pending = !arcade_to_board();
         arcade_edited = false;
-        board.reset();
+        board.power_on();
         board.audio.clear();
         if (audio) SDL_ClearAudioStream(audio);
         scene = m3::Scene{};
@@ -296,7 +290,6 @@ int main(int argc, char** argv) {
         boot_started = double(SDL_GetPerformanceCounter() - t0) / double(freq);
         boot_done_at = -1;
         boot_this = 0;
-        boot_resets = 0;
         mode = Mode::GAME;
         SDL_HideCursor();
     };
@@ -560,7 +553,7 @@ int main(int argc, char** argv) {
 
         if (board.frame < BOOT_FRAMES) {
             // the boot shows nothing: run it as fast as we can (~12 ms of
-            // work per screen frame, its silence dropped), with a progress bar
+            // work per screen frame, its silence dropped)
             Uint64 until = SDL_GetPerformanceCounter() + freq * 12 / 1000;
             while (board.frame < BOOT_FRAMES && SDL_GetPerformanceCounter() < until) {
                 board.run_frame();
@@ -568,19 +561,11 @@ int main(int argc, char** argv) {
                 boot_frames++;
                 boot_this++;
                 if (board.frame_3d_ready) { scene.build(board.real3d); board.frame_3d_ready = false; }
-                if (arcade_pending && arcade_to_board()) { arcade_pending = false; board.reset(); scene = m3::Scene{}; boot_resets++; }
+                if (arcade_pending && arcade_to_board()) { arcade_pending = false; board.power_on(); scene = m3::Scene{}; }
             }
             board.audio.clear();
             game_time = double(SDL_GetPerformanceCounter() - t0) / double(freq);
-            canvas.begin(float(now));
-            float s = canvas.s();
-            float p = (float(boot_resets) + float(board.frame) / float(BOOT_FRAMES)) / float(boot_resets + 1);
-            if (boot_resets == 0 && arcade_pending) p *= 0.5f; // a first boot runs twice
-            float bw = 360 * s, bx = (canvas.W() - bw) * 0.5f, by = canvas.H() * 0.5f;
-            canvas.rect(0, 0, canvas.W(), canvas.H(), ui::Color(0, 0, 0, 1));
-            canvas.rect(bx, by, bw, 4 * s, ui::Color(1, 1, 1, 0.12f), 2 * s);
-            canvas.rect(bx, by, std::max(bw * std::clamp(p, 0.0f, 1.0f), 4 * s), 4 * s, ui::Color::hex(0xFFB454, 0.9f), 2 * s);
-            canvas.text(ui::CAPTION, canvas.W() * 0.5f, by + 22 * s, "STARTING THE ARCADE BOARD", ui::Color(1, 1, 1, 0.45f), ui::CENTER, 4);
+            canvas.begin(float(now)); // black, as the cabinet's boot
             gpu.draw(nullptr, nullptr, &canvas.frame());
             gpu.present();
             if (max_frames >= 0 && (long long)frames_run >= max_frames) running = false;
@@ -602,7 +587,7 @@ int main(int argc, char** argv) {
             if (board.frame_3d_ready) { scene.build(board.real3d); board.frame_3d_ready = false; }
             // first boot with a blank EEPROM: once the game has written its
             // defaults (~2 s), put ours in and boot again
-            if (arcade_pending && arcade_to_board()) { arcade_pending = false; board.reset(); scene = m3::Scene{}; }
+            if (arcade_pending && arcade_to_board()) { arcade_pending = false; board.power_on(); scene = m3::Scene{}; }
         }
         if (now - game_time > 0.25) game_time = now; // too slow: drop time rather than spiral
         if (audio && !board.audio.empty()) {

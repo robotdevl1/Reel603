@@ -1,6 +1,8 @@
 // The Model 3 Step 1.0 board (see model3.h). Our code; the hardware as MAME
 // 0.289's sega/model3.cpp describes it (BSD-3-Clause, R. Belmont, Ville Linde).
 #include "model3.h"
+#include <cmath>
+#include <algorithm>
 #include <cstdio>
 #include <cstring>
 #include <fstream>
@@ -79,6 +81,34 @@ bool ee_valid(const Eeprom93C46& e) {
 enum { EE_COIN = 0x17, EE_COUNTRY = 0x18, EE_DIFFICULTY = 0x1e, EE_MODE = 0x1f, EE_ADVERTISE = 0x20, EE_GAME_TIME = 0x22, EE_CONTINUE = 0x23, EE_TOURNAMENT = 0x24 };
 }
 
+uint8_t AnalogCal::at(float v) const {
+    v = std::clamp(v, -1.0f, 1.0f);
+    float r = v >= 0 ? float(mid) + v * float(hi - mid) : float(mid) + v * float(mid - lo);
+    return uint8_t(std::clamp(int(std::lround(r)), 0, 255));
+}
+
+void Model3::analog_cal(AnalogCal out[5]) const {
+    // the values the game writes into a blank EEPROM
+    static const AnalogCal factory[5] = {{0x7a, 0xb1, 0xe8}, {0x0c, 0x52, 0x98}, {0x06, 0x75, 0xe4}, {0x00, 0x80, 0xff}, {0x22, 0x85, 0xdf}};
+    bool ok = ee_valid(eeprom);
+    for (int i = 0; i < 5; i++) {
+        out[i] = factory[i];
+        if (!ok) continue;
+        AnalogCal c{ee_byte(eeprom, 0x26 + 3 * i), ee_byte(eeprom, 0x27 + 3 * i), ee_byte(eeprom, 0x28 + 3 * i)};
+        if (c.lo < c.mid && c.mid < c.hi) out[i] = c; // ignore nonsense
+    }
+}
+
+void Model3::set_analog(float rod_x, float rod_y, float reel, float stick_x, float stick_y) {
+    AnalogCal c[5];
+    analog_cal(c);
+    inputs.analog[0] = c[0].at(rod_y);
+    inputs.analog[1] = c[1].at(rod_x);
+    inputs.analog[3] = c[2].at(reel);
+    inputs.analog[4] = c[3].at(stick_y);
+    inputs.analog[5] = c[4].at(stick_x);
+}
+
 bool Model3::get_game_settings(GameSettings& g) const {
     if (!ee_valid(eeprom)) return false;
     g.country = ee_byte(eeprom, EE_COUNTRY);
@@ -113,6 +143,27 @@ void Model3::save_nvram(const std::string& dir) {
     if (FILE* f = fopen((dir + "/eeprom.bin").c_str(), "wb")) { fwrite(eeprom.mem, 1, sizeof eeprom.mem, f); fclose(f); }
 }
 
+void Model3::power_on() {
+    std::fill(ram.begin(), ram.end(), 0);
+    std::fill(char_ram.begin(), char_ram.end(), 0);
+    std::fill(tile_ram.begin(), tile_ram.end(), 0);
+    std::fill(palette_ram.begin(), palette_ram.end(), 0);
+    for (auto* v : {&real3d.culling_ram, &real3d.display_list_ram, &real3d.polygon_ram, &real3d.texture_fifo})
+        std::fill(v->begin(), v->end(), 0);
+    for (auto& t : real3d.texture_ram) std::fill(t.begin(), t.end(), 0);
+    std::fill(real3d.tex_dirty.begin(), real3d.tex_dirty.end(), 1);
+    real3d.texture_fifo_pos = 0;
+    vid_reg0 = 0;
+    layer_priority = 0;
+    layer_mod1 = layer_mod2 = 0;
+    layer_scroll[0] = layer_scroll[1] = 0;
+    real3d_status = 0;
+    sound_timer_next = 0;
+    vblank = false;
+    frame_3d_ready = false;
+    reset();
+}
+
 void Model3::reset() {
     cpu.bus = this;
     cpu.reset();
@@ -125,6 +176,8 @@ void Model3::reset() {
     irq_enable = irq_state = 0;
     scsi_irq = false;
     sound_irq_enable = false;
+    pci_addr = 0;
+    pci_bus = pci_device = pci_function = pci_reg = 0;
     memset(mpc_regs, 0, sizeof mpc_regs);
     // MPC106 reset values (MAME's mpc106_init)
     mpc_regs[0x00 / 4] = 0x00021057;

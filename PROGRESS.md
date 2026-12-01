@@ -191,7 +191,7 @@ start keys now press cast as well. Found on the way and fixed:
 - Every cabinet input can be bound to a key and a gamepad input in the
   Controls screen (now a scrolling list); saved in `settings.ini`.
 - The boot (nothing on screen until frame ~440, two 2.5 s delay loops) is
-  fast-forwarded with a progress bar: Play -> SEGA logo 2.9 s here (was
+  fast-forwarded: Play -> SEGA logo 2.9 s here (was
   ~7.6 s); the CPU runs count-down delay loops in one step (exact).
 - **Checked**: INPUT TEST values; the rod moves the area-select cursor
   both ways; RAM and sound identical with the loop skip off; the Controls
@@ -200,6 +200,22 @@ start keys now press cast as well. Found on the way and fixed:
   checked**: by hand with a gamepad (the Bazzite PC), stick capture with a
   real pad.
 
+**Controls on the game's calibration; first boot no longer hangs (2026-12-01).** (TECHNICAL.md 3a, 9)
+- The user on Bazzite: the pad works now, but the cast area still drifts
+  right, the lures cycle, and with the cast out "Winding Opposite" with
+  nothing pressed; the first boot froze black (quit and restart worked).
+- Found: the game measures each analog control against a calibration in
+  its EEPROM (bytes 0x26-0x34: rod X centre 0x52, reel stopped at 0x75,
+  stick X centre 0x85...), not against 0x80. Our controls are now placed
+  on it. The first boot's reboot hung in the boot ROM (PCI state kept by
+  reset()); fixed, and the boot runs through a power-on.
+- The boot's progress bar removed (user: fussy); the boot is black.
+- **Checked**: idle play holds still (area, lures, view); a cast (14.7 m)
+  and reeling in; a first boot from an empty save to the attract (3.6 s);
+  RAM identical with the loop skip off. **Not checked**: by hand with the
+  pad; rod Y's direction against the real cabinet (the cast button alone
+  casts here).
+
 ## Next
 
 Where it stands (2026-12-01, `cd4e2d7` pushed): the game boots fast from
@@ -207,8 +223,8 @@ the menu, plays at full speed with sound, English text and free play; the
 user is away and comes back to this list.
 
 1. **The user tries it by hand** on the Bazzite PC / SER8 (the package in
-   `dist/` was rebuilt with the controls fix): play with a gamepad (the
-   analog fix), rebinding with a pad (stick capture), the menus by hand.
+   `dist/` rebuilt with the calibration and first-boot fixes): play with a
+   gamepad, a first boot from an empty save, rebinding with a pad.
 2. **A shareable package** (~a day): the program imports the player's zip
    itself (romtool in C++ with an inflate library such as miniz, CRC
    checks, a `roms/` folder or SDL's file dialog), takes the logo at first
@@ -224,8 +240,7 @@ user is away and comes back to this list.
    tournament modes (left out of the menu).
 7. **Front end**: real background art for the shader placeholder; the
    menus' speed on the SER8 (~33 fps at 1080p on this laptop's HD 620).
-8. **Small**: a first boot with an empty save takes ~5.5 s (once); see
-   Open problems.
+8. **Small**: see Open problems.
 
 ## Decisions and why
 
@@ -257,6 +272,5 @@ user is away and comes back to this list.
 - The arcade's INPUT TEST screen draws its lines squashed together (rows
   ~8 px apart; the TEST MENU itself is spaced normally). Not compared with
   MAME yet: may be ours (tile generator) or the game's.
-- A first boot with a blank EEPROM takes ~5.5 s against 2.9 s for a
-  normal one: 67 frames before the reboot do not explain it; not looked
-  into.
+- EEPROM bytes 0x35-0x37 (2A 7D DE, after the analog calibration): use
+  unknown.
