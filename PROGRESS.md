@@ -229,6 +229,26 @@ start keys now press cast as well. Found on the way and fixed:
   the stencil mask's bit order (every mask seen is all ones).
 - `cf22ebf` and this are not pushed yet.
 
+**Water you can see into; lighting and fog (2026-12-01).** (TECHNICAL.md 8)
+- The user: the water surface is opaque, so with a surface lure the camera
+  looks down at nothing; buildings dark (the castle stage worst), underwater
+  nearly black.
+- Found: the lake's surface is two meshes, one opaque facing down (for
+  views from below) and one translucent facing up; we culled no back
+  faces, so the opaque one covered everything. Now back faces are culled
+  (face normal in the polygon header; double-sided kept). Also: lighting
+  used the vertex bytes as normals on flat polygons, turned normals the
+  inverse way, and had the sun's z the wrong way round (from MAME): sunlit
+  walls were drawn shaded. Fog (per viewport, per polygon light modifier),
+  6-bit translucency, the discard bits and the texture-alpha rule added.
+- `SegaBass --press/--shot-at` and F12: pictures of the real window.
+- **Checked** in the window (1280x720 widescreen) and GPU shots: water
+  see-through from above with the reflection; a Floating Minnow with bass
+  seen below it; the lodge sunlit; underwater blue-green with depth;
+  models solid. **Not checked**: the castle stage; a reference picture
+  (Supermodel's window cannot be captured here); the fog's strength; the
+  pale boat for ~0.6 s after the cut from underwater (TECHNICAL.md 8).
+
 ## Next
 
 Where it stands (2026-12-01, `cd4e2d7` pushed): the game boots fast from
@@ -281,6 +301,10 @@ user is away and comes back to this list.
   what makes widescreen and high resolutions possible.
 
 ## Open problems
+
+- The 3D look against a reference (the user's eye or Supermodel by hand):
+  fog strength, the castle stage, the boat washed over for ~0.6 s after
+  the camera comes up from underwater (TECHNICAL.md 8).
 
 - The arcade's INPUT TEST screen draws its lines squashed together (rows
   ~8 px apart; the TEST MENU itself is spaced normally). Not compared with

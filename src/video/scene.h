@@ -15,13 +15,16 @@ struct SceneVertex {
     float shade;       // light intensity 0..1
     uint32_t color;    // polygon colour RGB (bits 0-23: R low), alpha byte = translucency 0..255
     uint32_t tex0;     // texture: x/32 (0-5), y/32 (6-10), log2 w/32 (11-13), log2 h/32 (14-16), format (17-19), page (20)
-    uint32_t flags;    // bit 0 textured, 1 mirror U, 2 mirror V, 3 contour (alpha test), 4 colour modulation, 5 translucent
+    uint32_t flags;    // bit 0 textured, 1 mirror U, 2 mirror V, 3 contour (alpha test), 4 colour modulation,
+                       // 5 translucent, 6 texture alpha used, 8-12 light modifier (fog taken, 16 = all)
 };
 
 struct SceneViewport {
     int priority;
     float x, y, w, h;               // on the 496x384 screen
     float sx, sy;                   // projection scales (x and y over w)
+    float fog[3], fog_density, fog_start, fog_ambient; // fog = clamp(start + depth * density, 0, 1)
+    float sun[3], sun_intensity, ambient;              // (for test printouts)
     uint32_t first_opaque, opaque_count; // ranges in Scene::opaque (triangles: 3 vertices each)
     uint32_t first_alpha, alpha_count;   // ranges in Scene::alpha (drawn last to first)
 };

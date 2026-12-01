@@ -348,13 +348,70 @@ Formats as MAME 0.289's `model3_v.cpp` gives them (its notes, in our words):
   byte, 4 L4A4 high byte, 5 L8 low, 6 L8 high, 7 ARGB4444 (alpha low).
 
 Our renderer: the walk (CPU) gives view-space vertices with per-vertex
-light (`max(0, n.sun) * intensity + ambient`, unless unlit), and the GPU
-projects as MAME does (x, y scaled by the frustum, w = -z) with reversed
-float depth (near 1.0). Each viewport priority starts with a cleared
-depth buffer; opaque polygons, then translucent ones last-to-first
+light, and the GPU projects as MAME does (x, y scaled by the frustum, w = -z)
+with reversed float depth (near 1.0). Each viewport priority starts with a
+cleared depth buffer; opaque polygons, then translucent ones last-to-first
 (MAME's order) with blending, no depth write. Texels are fetched raw and
 filtered bilinearly in the shader (wrap/mirror per polygon). The 2D
 layers are drawn by `tilegen` on the CPU and composed around the 3D.
+
+**Polygon attributes and lighting (2026-12-01, the user's report: "the water
+surface is opaque, you can't see in from above"; buildings and the castle
+stage dark, underwater nearly black).** MAME's model3_v.cpp leaves these out
+or gets them wrong; Supermodel's New3D (read only) has them; what we do now:
+- **Back faces are culled.** The face normal is in headers 1-3 (top 24
+  bits each, signed 2.22). Turned by the node matrices like the positions,
+  a polygon whose normal points away from the eye (normal . vertex > 0 in
+  eye space) is not drawn, unless double-sided (header 1 bit 0x10), which
+  is then lit from its other side. The lake's surface is the case that
+  shows: the same mesh twice in one viewport, `@80062e` opaque, unlit, with
+  a microtexture, facing down (the surface seen from below), and `@80005c`
+  translucent (18/32), lit, facing up. Without culling the opaque one hid
+  everything below the water from above. (Found with `BASS_ONLY_VP` /
+  `BASS_SKIP_TEX`: texture `009230`, 128x128 ARGB1555.)
+- The scene of a fishing view from above: viewport 1 = the world mirrored
+  upside down (the reflection), 2 = the water surface, 3 (priority 2) =
+  the fish and the line. With the surface translucent the reflection and
+  the fish show through it.
+- **Normals**: the vertex bytes are normals only with smooth shading
+  (header 1 bit 0x08); otherwise the face normal lights the polygon. With
+  fixed shading (header 1 bit 0x20, not smooth) the vertex's X byte is the
+  light value itself (signed /127; unsigned /255 with specular, header 0
+  bit 0x80). Normals are turned by the matrices as positions are: our old
+  code took MAME's index pattern over our transposed matrices, i.e. turned
+  them the inverse way.
+- **The sun** (viewport words 5, 6, 4 = x, y, z) is in the Real3D's eye
+  space, z into the screen; ours has z out of it (the coordinate system's
+  third axis is negated for w = -z), so the sun's z is negated. MAME does
+  not, which lit sunward walls as shaded ones (the lodge's house front
+  dark; with the fix it is sunlit). Intensity clamped to 0..1; the sun
+  factor clamped at 0 (Supermodel's default "sun clamp"); ambient /255.
+- Translucency is 6 bits (header 6 bits 18-23, /32; bit 23 = opaque).
+  Header 0 bits 8 and 9 both set: polygon not drawn (its vertices still
+  shared; we used to stop the whole model there); bit 9 alone: alpha
+  halved. The texture's alpha counts only when header 6 bits 0-2 (the
+  translucency mode) are non-zero, or for contour (alpha-tested) polygons.
+- **Fog** per viewport: colour word 0x22 (RGB888), density word 0x23 (float,
+  absolute; >= 99999 = off), start = signed low 16 bits of 0x25 / 255,
+  ambient = 0x25 bits 16-23 / 255. fog = (light modifier of the polygon,
+  header 6 bits 11-15, / 16) x clamp(start + depth x density, 0, 1), depth =
+  distance along the view axis; colour = mix(colour, fog colour x ambient,
+  fog). The game uses it a lot: purple haze at the lodge's dusk (start
+  0.28), blue underwater (0.07, 0.06, 0.59), white with start 0.98 for its
+  fades.
+- Checked (GPU shots and the real window, `SegaBass --shot-at`): from above
+  the water is see-through with the reflection and the hooked bass under
+  it; a Floating Minnow on the surface with bass seen below; the lodge's
+  house sunlit; underwater fog-blue with the pilings fading; models solid
+  (no inside-out faces, so the culling's sign is right).
+- **Not checked**: against a reference picture (MAME has none of this,
+  Supermodel's window cannot be captured here); the castle stage (needs
+  the earlier stages cleared); how strong the fog should look. Open: for
+  ~0.6 s after the cut from underwater to the boat (frames 5712-5748 of
+  the catch script) the water surface is drawn over the boat's deck,
+  which is opaque in viewport 1 before it; from 5760 it is right. The
+  game's own effect (the camera coming up through the surface) or ours:
+  unknown.
 
 The game ends each DMA batch with a transfer to `0x88......` (all from the
 routine at 0x896BC): ~9 per video frame in play, the last in vblank. MAME
@@ -482,6 +539,16 @@ x3 (`MENU_MUSIC_GAIN`).
   registers, line tables and stencil masks (runs of equal lines) of the
   shot frames -> `OUT/tilegen_fN.txt`. `BASS_WATCH_LINESCROLL=1`: the
   frames where a layer's line-scroll bit changes or a table is written.
+- 3D debugging (`bass_headless`, also `SegaBass`): `BASS_ONLY_VP=N` draws
+  only the Nth viewport that has polygons; `BASS_SKIP_TEX=hex,hex` leaves
+  out polygons with those `tex0` values (as `BASS_SCENE_STATS` prints them);
+  `BASS_NO_CULL=1` draws back faces; `BASS_NO_FOG=1`; `BASS_SUN_MAME=1` the
+  sun's z as MAME has it; `BASS_VP_LIGHT=1` prints each viewport's fog and
+  light every 300 frames.
+- `SegaBass --press SCRIPT --shot-at F,F --shot-dir DIR`: the real window
+  with `bass_headless`'s input script, pictures read back from what it
+  shows (F12 does the same by hand). Its RTC is the host's, so a run does
+  not repeat `bass_headless`'s exactly.
 - The 603e's MMU: the game runs with IR/DR on (MSR 0xB032) and MAME takes
   data TLB misses (vector 0x1100) on I/O addresses (e.g. the 53C810); we
   do no translation. Assumed 1:1 (nothing found otherwise yet).

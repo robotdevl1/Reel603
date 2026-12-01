@@ -10,11 +10,14 @@
 #include "ui/frontend.h"
 #include "ui/logo.h"
 #include "ui/settings.h"
+#include "tools/image.h"
+#include "tools/press.h"
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_vulkan.h>
 #include <algorithm>
 #include <array>
 #include <map>
+#include <set>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -104,9 +107,10 @@ std::string exe_dir() {
 
 void usage() {
     printf("SegaBass [--data DIR] [--save DIR] [--windowed] [--size WxH] [--4:3] [--no-menu] [--frames N]\n"
+           "         [--press SCRIPT] [--shot-at F,F..] [--shot-dir DIR]   (tests: inputs as bass_headless, pictures)\n"
            "  default keys (change them in the menu's Controls): arrows rod, Z cast, X select, Space reel,\n"
            "        1 start, 5 coin, F2 test, F3 service; fixed: M mouse rod, F9 widescreen on/off,\n"
-           "        F11 fullscreen, Esc pause menu\n");
+           "        F11 fullscreen, F12 picture (save/shots), Esc pause menu\n");
 }
 
 // the menu music is quiet next to the game (its own level); lifted to sit well
@@ -122,6 +126,9 @@ int main(int argc, char** argv) {
     bool force_windowed = false, force_43 = false, no_menu = false;
     int win_w = 1280, win_h = 720;
     long long max_frames = -1;
+    std::vector<m3::Press> script;          // --press: scripted inputs (tests)
+    std::set<uint64_t> shot_at;              // --shot-at: game frames to save the picture of
+    std::string shot_dir;
     for (int i = 1; i < argc; i++) {
         std::string a = argv[i];
         auto next = [&]() -> std::string { return i + 1 < argc ? argv[++i] : ""; };
@@ -132,6 +139,9 @@ int main(int argc, char** argv) {
         else if (a == "--4:3") force_43 = true;
         else if (a == "--no-menu") no_menu = true;
         else if (a == "--frames") { max_frames = atoll(next().c_str()); no_menu = true; }
+        else if (a == "--press") { auto more = m3::parse_presses(next()); script.insert(script.end(), more.begin(), more.end()); }
+        else if (a == "--shot-at") { std::string v = next(); for (char* p = v.data(); *p;) { shot_at.insert(strtoull(p, &p, 0)); if (*p == ',') p++; } }
+        else if (a == "--shot-dir") shot_dir = next();
         else if (a == "--help" || a == "-h") { usage(); return 0; }
         else { fprintf(stderr, "unknown option %s\n", a.c_str()); usage(); return 2; }
     }
@@ -235,6 +245,8 @@ int main(int argc, char** argv) {
     Uint64 t0 = SDL_GetPerformanceCounter();
     double game_time = 0;
     bool running = true;
+    bool shot_now = false;           // F12
+    uint64_t last_shot_frame = 0;
     uint64_t frames_run = 0;
     double game_secs = 0;
     Uint64 fps_t = t0;
@@ -388,6 +400,7 @@ int main(int argc, char** argv) {
                 // keys that work everywhere
                 if (down && !e.key.repeat) {
                     if (k == SDLK_F11 || (k == SDLK_RETURN && (e.key.mod & SDL_KMOD_ALT))) { toggle_fullscreen(); break; }
+                    if (k == SDLK_F12) { shot_now = true; break; }
                     if (k == SDLK_F9) {
                         settings.widescreen = !settings.widescreen;
                         keep_widescreen = false;
@@ -550,6 +563,7 @@ int main(int argc, char** argv) {
             if (mb & SDL_BUTTON_RMASK) c.reel = 1.0f;
         }
         apply(board, c);
+        if (!script.empty()) m3::apply_presses(board, script);
 
         if (board.frame < BOOT_FRAMES) {
             // the boot shows nothing: run it as fast as we can (~12 ms of
@@ -627,6 +641,21 @@ int main(int argc, char** argv) {
             gpu.draw(&scene, &board.real3d, &canvas.frame());
         } else {
             gpu.draw(&scene, &board.real3d, nullptr);
+        }
+        // a picture of what the window shows (F12, --shot-at)
+        bool shot_frame = false;
+        for (uint64_t f : shot_at) if (f > last_shot_frame && f <= board.frame) shot_frame = true;
+        if (shot_now || shot_frame) {
+            last_shot_frame = board.frame;
+            std::string dir = shot_dir.empty() ? save + "/shots" : shot_dir;
+            mkdir(dir.c_str(), 0755);
+            std::vector<uint32_t> px;
+            gpu.read_back(px);
+            char name[64];
+            snprintf(name, sizeof name, "/f%06llu.png", (unsigned long long)board.frame);
+            std::string path = dir + name;
+            if (write_png(path.c_str(), px.data(), gpu.output().width, gpu.output().height)) printf("picture: %s\n", path.c_str());
+            shot_now = false;
         }
         gpu.present();
     }

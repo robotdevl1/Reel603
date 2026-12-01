@@ -4,6 +4,7 @@
 #include "../board/real3d.h"
 #include <cstdio>
 #include <cstring>
+#include <cstdlib>
 #include <algorithm>
 
 namespace m3 {
@@ -218,7 +219,7 @@ bool VkRenderer::create_pipelines(std::string& err) {
     da.descriptorPool = dpool; da.descriptorSetCount = 1; da.pSetLayouts = &dsl;
     vkAllocateDescriptorSets(dev, &da, &dset);
 
-    VkPushConstantRange mpc{VK_SHADER_STAGE_VERTEX_BIT, 0, 16};
+    VkPushConstantRange mpc{VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, 48};
     VkPipelineLayoutCreateInfo pl{VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO};
     pl.setLayoutCount = 1; pl.pSetLayouts = &dsl; pl.pushConstantRangeCount = 1; pl.pPushConstantRanges = &mpc;
     vkCreatePipelineLayout(dev, &pl, nullptr, &model_layout);
@@ -636,8 +637,9 @@ void VkRenderer::draw(const Scene* scene_p, Real3D* r_p, const UiFrame* ui) {
         VkRect2D sc{{sx0, sy0}, {uint32_t(std::max(0, std::min(int(W), int(vx + vw + 0.5f)) - sx0)),
                                  uint32_t(std::max(0, std::min(int(H), int(vy + vh + 0.5f)) - sy0))}};
         vkCmdSetScissor(cmd, 0, 1, &sc);
-        float pc[4] = {sx, v.sy, 1.0f, 0.0f};
-        vkCmdPushConstants(cmd, model_layout, VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof pc, pc);
+        float pc[12] = {sx, v.sy, 1.0f, 0.0f, v.fog[0], v.fog[1], v.fog[2], v.fog_ambient, v.fog_density, v.fog_start, 0.0f, 0.0f};
+        if (getenv("BASS_NO_FOG")) pc[8] = pc[9] = 0; // debug
+        vkCmdPushConstants(cmd, model_layout, VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT, 0, sizeof pc, pc);
         vkCmdBindDescriptorSets(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, model_layout, 0, 1, &dset, 0, nullptr);
         if (v.opaque_count) {
             vkCmdBindPipeline(cmd, VK_PIPELINE_BIND_POINT_GRAPHICS, pipe_opaque);

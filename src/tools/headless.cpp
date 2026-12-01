@@ -11,6 +11,7 @@
 #include "../video/scene.h"
 #include "../video/vk_renderer.h"
 #include "image.h"
+#include "press.h"
 #include "../ui/logo.h"
 #include "../ui/canvas.h"
 #include "../ui/frontend.h"
@@ -41,32 +42,6 @@ void trace_fn(ppc::Cpu& c, uint32_t pc, uint32_t op, void* user) {
 std::set<uint32_t>* g_pcs = nullptr;
 void pcs_fn(ppc::Cpu&, uint32_t pc, uint32_t, void*) { g_pcs->insert(pc); }
 
-struct Press { uint64_t from, until; std::string name; };
-void apply_inputs(m3::Model3& b, const std::vector<Press>& presses) {
-    b.inputs.in0 = 0xff; b.inputs.in1 = 0xff; b.inputs.in2 = 0xff;
-    float rx = 0, ry = 0, reel = 0, sx = 0, sy = 0;
-    for (auto& p : presses) {
-        if (b.frame < p.from || b.frame > p.until) continue;
-        if (p.name == "left") rx = -1; else if (p.name == "right") rx = 1;
-        else if (p.name == "up") ry = -1; else if (p.name == "down") ry = 1;
-        else if (p.name == "reel") reel = 1; else if (p.name == "reelback") reel = -1;
-        else if (p.name == "stickleft") sx = -1; else if (p.name == "stickright") sx = 1;
-        else if (p.name == "stickup") sy = -1; else if (p.name == "stickdown") sy = 1;
-    }
-    b.set_analog(rx, ry, reel, sx, sy); // on the game's calibration
-    for (auto& p : presses) {
-        if (b.frame < p.from || b.frame > p.until) continue;
-        if (p.name == "coin") b.inputs.in0 &= ~0x01;
-        else if (p.name == "test") b.inputs.in0 &= ~0x04;
-        else if (p.name == "service") b.inputs.in0 &= ~0x08;
-        else if (p.name == "start") b.inputs.in0 &= ~0x10;
-        else if (p.name == "cast") b.inputs.in2 &= ~0x01;
-        else if (p.name == "select") b.inputs.in2 &= ~0x02;
-        // raw analog values (after the named ones above)
-        else if (p.name.size() > 3 && p.name[0] == 'a' && p.name[2] == '=') // aN=HEX: channel N set
-            b.inputs.analog[(p.name[1] - '0') & 7] = uint8_t(strtol(p.name.c_str() + 3, nullptr, 16));
-    }
-}
 }
 
 static void write_wav(const std::string& path, const std::vector<int16_t>& wav) {
@@ -179,7 +154,7 @@ int main(int argc, char** argv) {
     std::set<uint64_t> shots;
     bool log_io = false;
     TraceCtx tr{0, 0, 0, nullptr};
-    std::vector<Press> presses;
+    std::vector<m3::Press> presses;
     int gpu_w = 0, gpu_h = 0;
     std::string wav_path;
     bool no_sound = false;
@@ -219,19 +194,7 @@ int main(int argc, char** argv) {
         else if (a == "--dump-ram") dump_ram = next();
         else if (a == "--pcs") { std::string v = next(); sscanf(v.c_str(), "%llu-%llu", &pcs_from, &pcs_to); }
         else if (a == "--trace") { std::string v = next(); tr.from = strtoull(v.c_str(), nullptr, 0); auto c = v.find(':'); tr.count = c == std::string::npos ? 100000 : strtoull(v.c_str() + c + 1, nullptr, 0); }
-        else if (a == "--press") {
-            std::string v = next();
-            size_t pos = 0;
-            while (pos < v.size()) {
-                size_t comma = v.find(',', pos); if (comma == std::string::npos) comma = v.size();
-                std::string item = v.substr(pos, comma - pos);
-                Press p{}; char name[32] = {};
-                unsigned long long f0 = 0, f1 = 0;
-                if (sscanf(item.c_str(), "%llu-%llu:%31s", &f0, &f1, name) == 3) { p.from = f0; p.until = f1; p.name = name; presses.push_back(p); }
-                else if (sscanf(item.c_str(), "%llu:%31s", &f0, name) == 2) { p.from = f0; p.until = f0 + 5; p.name = name; presses.push_back(p); }
-                pos = comma + 1;
-            }
-        }
+        else if (a == "--press") { auto more = m3::parse_presses(next()); presses.insert(presses.end(), more.begin(), more.end()); }
         else { fprintf(stderr, "unknown option %s\n", a.c_str()); return 2; }
     }
     mkdir("out", 0755);
@@ -323,7 +286,7 @@ int main(int argc, char** argv) {
     bool first_boot_reset = getenv("BASS_FIRST_BOOT_RESET") != nullptr;
     { m3::GameSettings g; if (board.get_game_settings(g)) first_boot_reset = false; }
     for (uint64_t f = 0; f < frames; f++) {
-        apply_inputs(board, presses);
+        m3::apply_presses(board, presses);
         if (pcs_to && board.frame == pcs_from) board.cpu.trace = pcs_fn;
         if (pcs_to && board.frame == pcs_to) {
             board.cpu.trace = nullptr;
@@ -451,6 +414,10 @@ int main(int argc, char** argv) {
                    sc.viewports.size(), sc.nodes, sc.models, sc.polygons, sc.opaque.size(), sc.alpha.size());
             for (auto& v : sc.viewports)
                 printf("    vp pri %d at %.1f,%.1f size %.1fx%.1f sx %.3f sy %.3f  %u+%u tris\n", v.priority, v.x, v.y, v.w, v.h, v.sx, v.sy, v.opaque_count / 3, v.alpha_count / 3);
+            if (getenv("BASS_VP_LIGHT"))
+                for (auto& v : sc.viewports)
+                    printf("    vp pri %d fog %.2f %.2f %.2f amb %.2f density %.5f start %.3f  sun %.2f %.2f %.2f x %.2f ambient %.2f\n", v.priority,
+                           v.fog[0], v.fog[1], v.fog[2], v.fog_ambient, v.fog_density, v.fog_start, v.sun[0], v.sun[1], v.sun[2], v.sun_intensity, v.ambient);
         }
         if (board.frame % 60 == 0) {
             int peak = 0;

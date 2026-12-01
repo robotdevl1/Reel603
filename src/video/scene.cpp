@@ -35,6 +35,8 @@ struct Walker {
     float light_intensity = 0, ambient = 0;
     SceneViewport* vp = nullptr;
     int dump_polys = 0;
+    int vp_index = 0;            // viewports with polygons so far (BASS_ONLY_VP)
+    bool no_cull = getenv("BASS_NO_CULL") != nullptr; // debug: draw back faces too
 
     // node / display list memory: addresses with bit 0x800000 are in the display list RAM
     const uint32_t* mem(uint32_t addr, uint32_t words) const {
@@ -134,7 +136,7 @@ void Walker::model(uint32_t addr) {
     s.models++;
 
     Mat mv = mul(stack[sp], coord);
-    struct V { float x, y, z, u, v, nx, ny, nz; } prev[4] = {}, cur[4];
+    struct V { float x, y, z, u, v, nx, ny, nz; uint8_t xb; } prev[4] = {}, cur[4];
     uint32_t i = 0;
     bool first = true;
     const float fixed = 1.0f / 128.0f; // Step 1.0 positions: 17.7 fixed point
@@ -146,7 +148,6 @@ void Walker::model(uint32_t addr) {
         first = false;
         if (h[6] == 0) return;
         bool last = h[1] & 4;
-        if ((h[0] & 0x300) == 0x300) return;
         int nv = (h[0] & 0x40) ? 4 : 3;
         float uvscale = (h[1] & 0x40) ? 1.0f : 1.0f / 8.0f;
         int k = 0;
@@ -163,6 +164,7 @@ void Walker::model(uint32_t addr) {
             cur[k].nx = float(int8_t(xw)) / 127.0f;
             cur[k].ny = float(int8_t(yw)) / 127.0f;
             cur[k].nz = float(int8_t(zw)) / 127.0f;
+            cur[k].xb = uint8_t(xw);       // fixed shading: the light value
         }
         memcpy(prev, cur, sizeof prev);
         s.polygons++;
@@ -181,8 +183,12 @@ void Walker::model(uint32_t addr) {
         // colour words are RGB with R in bits 16-23; the vertex wants R in the low byte
         uint32_t rgb = ((color >> 16) & 0xff) | (color & 0xff00) | ((color & 0xff) << 16);
         bool opaque = h[6] & 0x800000;
-        uint32_t trans = opaque ? 31 : ((h[6] >> 18) & 0x1f);
-        uint32_t alpha8 = trans * 255 / 31;
+        // translucency: 6 bits, 32 = opaque (bit 23 set means opaque whatever the rest)
+        uint32_t trans = opaque ? 32 : ((h[6] >> 18) & 0x3f);
+        uint32_t alpha8 = std::min<uint32_t>(255, trans * 255 / 32);
+        bool discard_a = h[0] & 0x200, discard_b = h[0] & 0x100;
+        if (discard_a && discard_b) { if (last) return; continue; } // not drawn (its vertices still shared)
+        if (discard_a) alpha8 /= 2;
 
         uint32_t tex0 = 0, flags = 0;
         if (h[6] & 0x400) {
@@ -199,23 +205,55 @@ void Walker::model(uint32_t addr) {
         if (h[2] & 2) flags |= 2;
         if (h[2] & 1) flags |= 4;
         if (h[6] & 0x80000000u) flags |= 8;
-        bool alpha = (h[6] & 1) || !opaque;
+        bool tex_alpha = (h[6] & 7) != 0;               // translucency mode: the texture's alpha counts
+        if (tex_alpha) flags |= 64;
+        bool alpha = tex_alpha || !opaque || alpha8 < 255;
         if (alpha) flags |= 32;
+        flags |= ((h[6] >> 11) & 0x1f) << 8;            // light modifier: how much fog the polygon takes (16 = all)
 
+        if (const char* skip = getenv("BASS_SKIP_TEX")) { // debug: leave out polygons with these tex0 values (hex, comma separated)
+            bool hit = false;
+            for (const char* q = skip; *q;) { char* e; if (uint32_t(strtoul(q, &e, 16)) == tex0) hit = true; q = (*e == ',') ? e + 1 : e; if (e == q && *q) break; }
+            if (hit) { if (last) return; continue; }
+        }
+        // a vector by the node matrices (rotation part)
+        const Mat& t = mv;
+        auto rot = [&](float x, float y, float z, float o[3]) {
+            o[0] = x * t.m[0][0] + y * t.m[1][0] + z * t.m[2][0];
+            o[1] = x * t.m[0][1] + y * t.m[1][1] + z * t.m[2][1];
+            o[2] = x * t.m[0][2] + y * t.m[1][2] + z * t.m[2][2];
+        };
+        float pv[4][3];
+        for (int v = 0; v < nv; v++)
+            for (int j = 0; j < 3; j++)
+                pv[v][j] = cur[v].x * mv.m[0][j] + cur[v].y * mv.m[1][j] + cur[v].z * mv.m[2][j] + mv.m[3][j];
+        // face normal (headers 1-3, top 24 bits, 2.22 fixed point): a polygon facing
+        // away from the eye is not drawn unless double-sided (then lit from its other side)
+        const float n22 = 1.0f / 4194304.0f;
+        float fn[3];
+        rot(float(int32_t(h[1]) >> 8) * n22, float(int32_t(h[2]) >> 8) * n22, float(int32_t(h[3]) >> 8) * n22, fn);
+        bool back = fn[0] * pv[0][0] + fn[1] * pv[0][1] + fn[2] * pv[0][2] > 0;
+        float side = 1.0f;
+        if (back && !no_cull) {
+            if (!(h[1] & 0x10)) { if (last) return; continue; }
+            side = -1.0f;
+        }
+        const bool smooth = h[1] & 0x08, fixed_shade = (h[1] & 0x20) && !smooth;
         SceneVertex out[4];
         for (int v = 0; v < nv; v++) {
             const V& c = cur[v];
-            float p[3];
-            for (int j = 0; j < 3; j++)
-                p[j] = c.x * mv.m[0][j] + c.y * mv.m[1][j] + c.z * mv.m[2][j] + mv.m[3][j];
-            // vertex normal by the node matrices (rotation part, as MAME does)
-            const Mat& t = mv;
-            float n0 = c.nx * t.m[0][0] + c.ny * t.m[0][1] + c.nz * t.m[0][2];
-            float n1 = c.nx * t.m[1][0] + c.ny * t.m[1][1] + c.nz * t.m[1][2];
-            float n2 = c.nx * t.m[2][0] + c.ny * t.m[2][1] + c.nz * t.m[2][2];
+            const float* p = pv[v];
+            float n[3];
+            if (smooth) rot(c.nx, c.ny, c.nz, n);   // per-vertex normals only with smooth shading
+            else { n[0] = fn[0]; n[1] = fn[1]; n[2] = fn[2]; }
+            float len = std::sqrt(n[0] * n[0] + n[1] * n[1] + n[2] * n[2]);
+            if (len > 0) { n[0] *= side / len; n[1] *= side / len; n[2] *= side / len; }
             float intensity = 1.0f;
             if (!(h[6] & 0x10000)) {
-                float d = std::max(0.0f, n0 * light[0] + n1 * light[1] + n2 * light[2]);
+                float d;
+                if (fixed_shade) d = (h[0] & 0x80) ? float(c.xb) / 255.0f : float(int8_t(c.xb)) / 127.0f;
+                else d = n[0] * light[0] + n[1] * light[1] + n[2] * light[2];
+                d = std::clamp(d, 0.0f, 1.0f);
                 intensity = std::clamp(d * light_intensity + ambient, 0.0f, 1.0f);
             }
             SceneVertex& o = out[v];
@@ -259,10 +297,25 @@ void Walker::viewport(int pri, uint32_t addr, int depth) {
     v.sx = 2.0f / (l - rr);
     v.sy = 2.0f / (t - b);
     matrix_base = node[22];
-    light[0] = f32(node[5]); light[1] = f32(node[6]); light[2] = f32(node[4]);
+    // sun vector (words 5, 6, 4 = x, y, z) is in the Real3D's eye space, z into the screen;
+    // ours has z out of it (w = -z), so z is negated (MAME leaves it as it is)
+    light[0] = f32(node[5]); light[1] = f32(node[6]); light[2] = -f32(node[4]);
     light_intensity = f32(node[7]);
     if (!std::isfinite(light_intensity)) light_intensity = 0;
-    ambient = float(uint8_t(node[36] >> 8)) / 256.0f;
+    light_intensity = std::clamp(light_intensity, 0.0f, 1.0f);
+    if (getenv("BASS_SUN_MAME")) light[2] = -light[2]; // debug: MAME's sign
+    ambient = float(uint8_t(node[36] >> 8)) / 255.0f;
+    // fog: colour word 0x22, density 0x23 (1 / (end - start); huge = off), start and
+    // ambient in 0x25
+    v.fog[0] = float((node[0x22] >> 16) & 0xff) / 255.0f;
+    v.fog[1] = float((node[0x22] >> 8) & 0xff) / 255.0f;
+    v.fog[2] = float(node[0x22] & 0xff) / 255.0f;
+    v.fog_density = std::fabs(f32(node[0x23]));
+    if (!(v.fog_density < 99999.0f)) v.fog_density = 0;
+    v.fog_start = float(int16_t(node[0x25] & 0xffff)) / 255.0f;
+    v.fog_ambient = float((node[0x25] >> 16) & 0xff) / 255.0f;
+    for (int j = 0; j < 3; j++) v.sun[j] = light[j];
+    v.sun_intensity = light_intensity; v.ambient = ambient;
     load_matrix(0, coord);
     Mat c{};
     c.m[0][0] = coord.m[0][1];
@@ -279,6 +332,10 @@ void Walker::viewport(int pri, uint32_t addr, int depth) {
     link(node[2]);
     v.opaque_count = uint32_t(s.opaque.size()) - v.first_opaque;
     v.alpha_count = uint32_t(s.alpha.size()) - v.first_alpha;
+    bool keep = true;
+    if (const char* only = getenv("BASS_ONLY_VP")) keep = atoi(only) == vp_index; // debug: one viewport alone
+    if (v.opaque_count || v.alpha_count) vp_index++;
+    if (!keep) { s.opaque.resize(v.first_opaque); s.alpha.resize(v.first_alpha); return; }
     if (v.opaque_count || v.alpha_count) s.viewports.push_back(v);
 }
 }

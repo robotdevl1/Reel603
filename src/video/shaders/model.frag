@@ -7,6 +7,8 @@ layout(location = 1) in float i_shade;
 layout(location = 2) flat in vec4 i_color;
 layout(location = 3) flat in uint i_tex0;
 layout(location = 4) flat in uint i_flags;
+layout(location = 5) in float i_depth;
+layout(push_constant) uniform PC { vec4 proj; vec4 fog; vec4 fogp; } pc;
 layout(location = 0) out vec4 o;
 
 vec4 decode(uint t, uint fmt) {
@@ -53,13 +55,17 @@ void main() {
         vec3 rgb = t.rgb;
         if ((i_flags & 16u) != 0u) rgb *= i_color.rgb;
         rgb *= i_shade;
-        float a = 1.0;
         if ((i_flags & 8u) != 0u && t.a < 0.97) discard;   // contour (alpha test)
-        if (translucent) a = t.a * i_color.a;
-        c = vec4(rgb, a);
+        // the texture's alpha counts only when the polygon's translucency mode asks for it
+        float ta = ((i_flags & 64u) != 0u) ? t.a : 1.0;
+        c = vec4(rgb, translucent ? ta * i_color.a : 1.0);
     } else {
         c = vec4(i_color.rgb * i_shade, translucent ? i_color.a : 1.0);
     }
-    if (translucent && c.a <= 0.0) discard;
+    if (translucent && c.a < 1.0 / 32.0) discard;
+    // fog: by the distance along the view axis, scaled by the polygon's light modifier
+    float lm = float((i_flags >> 8) & 31u) / 16.0;
+    float f = lm * clamp(pc.fogp.y + i_depth * pc.fogp.x, 0.0, 1.0);
+    c.rgb = mix(c.rgb, pc.fog.rgb * pc.fog.a, f);
     o = c;
 }

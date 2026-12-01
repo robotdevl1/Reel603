@@ -56,6 +56,7 @@ can.
 | Test / service | F2 / F3 | |
 | Widescreen on/off | F9 | |
 | Fullscreen | F11, Alt+Enter | |
+| Picture of the screen | F12 (saved in `save/shots/`) | |
 | Pause menu | Esc | Start |
 
 On the Upright cabinet the cast button starts a game; the start keys

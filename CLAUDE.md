@@ -97,6 +97,8 @@ build/bass_headless --frames 3600 --shot-every 300 --out out/t1
 build/bass_headless --frames 3300 --press 2000:coin,2100:start --shot 3000 --gpu 992x768 [--wide] --out out/g
                                                    # GPU shots read back (no window)
 ./SegaBass --windowed --size 960x540 --frames 1500 # a short window test, no menu (prints its speed)
+build/SegaBass --data data --save DIR --windowed --size 1280x720 --frames 5300 --press SCRIPT --shot-at 3950,4500 --shot-dir out/win
+                                                   # the real window with scripted inputs; pictures of what it shows
 build/bass_headless --menu-shots --gpu 1920x1080 --out out/menu   # the menus as PNGs
 build/bass_headless --jukebox 0x18 --seconds 30 --out out/juke    # a piece of music to WAV
 # MAME reference (ref/roms holds getbassur.zip -> ../../roms/bass.zip and a
@@ -138,5 +140,9 @@ cd ref && SHOT_EVERY=240 mame getbassur -rompath roms -video none -sound none \
   (66 MHz).
 - Performance target for the menus is the user's Beelink SER8 (Radeon
   780M), not this laptop's Intel HD 620: favour looks (user, 2026-12-01).
+- Supermodel's window cannot be captured here (GNOME Wayland: its GL window reads
+  back black, also through its own Alt+S screenshots sent by XSendEvent); compare
+  by eye or have the user look. Never send XTest keys: the user's terminal holds
+  the X focus.
 - MAME runs `getbassur` at ~30-55% speed here; long reference captures take
   minutes: run them in the background.
