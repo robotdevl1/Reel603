@@ -237,6 +237,27 @@ at `0xF10F6000 + 2(0x200 L + y)`; per-line stencil le32 at `0xF10F7000 + 4y`
 pixels). Order: below the 3D 3, 2, 1, 0; above it 3, 2, 0, 1. The attract
 mode's sky is an 8-bit tile layer.
 
+**Open: the catch screen's text is split (user, 2026-12-01).** When a fish
+is landed, the big panels (left "[AVE]RAGE / BONUS / SCO[RE]", right
+"AWA[RD] / TIME / ...") are cut off at the 4:3 picture's left and right
+edges, also in widescreen (so not just placed too far out: wrapped or
+masked wrongly); they should sit nearer the middle. Two models of the
+horizontal scroll:
+- **Ours, as MAME's** `draw_layer`: the line table value (9-bit signed) x2
+  is always added to the register's X scroll; the source wraps at 512; the
+  stencil mask is looked up at the scrolled source x. (MAME's own loop also
+  leaves the part scrolled off a row blank instead of wrapping it.)
+- **Supermodel's notes**: bit 15 of the layer's scroll register turns the
+  line table on, its value then *replaces* the X scroll (plain pixels,
+  wrapping); X scroll is 10 bits; the stencil mask is fixed to the screen,
+  not scrolled.
+Measured: in 14000 attract frames the game never sets bit 15, yet line
+tables are often non-zero; both models give identical attract pictures,
+so only the catch screen can decide. Next: script a catch headless (cast,
+reel in bursts, jerk the rod to set the hook; `--press` has `reel`, `up`,
+raw `aN=HEX`) and log that screen's scroll registers, line tables and
+stencil masks, then fix against them.
+
 ## 5. The CPU (`src/cpu/ppc.*`)
 
 Our interpreter of the PowerPC 603e. Reset: MSR IP set, pc 0xFFF00100.
