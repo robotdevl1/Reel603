@@ -275,6 +275,34 @@ UART control bit 0x20 starts a 1 ms timer raising main IRQ 0x40.
 SCSP timers fire after `(255 - count) * prescale` samples. Output: the
 two SCSPs summed, master volume (register 0 bits 0-3) applied.
 
+### 11a. Sound commands and the music (found 2026-12-01)
+
+Logged with `BASS_LOG_UART=1` through the attract mode and a game: the
+main CPU sends MIDI-shaped messages. Before every scene it sends the same
+set-up: `A0 00 02`, `BF 50 00`, `BE 50 00`, `BD 50 00`, `BC 50 00`,
+`BB 50 00`, `A8 70 00`, `A0 01 E3`, `A0 03 80`, `A8 75 50`; a lone `FF`
+comes at boot (frames 67 and 280). **`A0 10 nn` starts music nn**: 06 at
+the SEGA logo (frame 1795), 04 at the title screen (frame 4821), 12 after
+a coin and start. `A0 11 nn` and the like are sound effects, `A8 70 nn` a
+level (fades).
+
+The sound board alone plays them (`SoundBoard::play_track`, the menu's
+music): reset, then `FF` at 0.5 s, the set-up at 1 s, `A0 10 nn` at
+1.75 s (queued with times in `SoundBoard::timed`). Found by trying: the
+music is ignored if it comes less than ~0.75 s after the `FF` (0.5 s
+failed, 0.75 s worked). `bass_headless --jukebox 0x18,0x02 --seconds 45`
+writes each to `out/.../trackNN.wav`.
+
+Tracks 00-3F tried (45 s each): **long pieces** 00, 01, 02, 03, 04, 06, 0E,
+10, 11, 12, 14, 15, 16, 18, 19; **jingles** (under ~5 s) 05, 07-0D, 0F, 17;
+silent: 13 and 1A-3F. Measured (not listened to; ffmpeg's
+`aspectralstats` from 3 s on): track **18** is the darkest (centroid
+~1,500 Hz, others 2,000-4,300) with little onset flux (0.0024), 02 has the
+least flux (0.0020): the calmest by these numbers, so 18 is the menu's
+default and the others are offered in Settings (`ui::MENU_TRACKS`). The
+standalone level is low (peaks ~1,300-6,000 of 32,767): the menu lifts it
+x3 (`MENU_MUSIC_GAIN`).
+
 ## 12. Debugging recipes
 
 - `BASS_LOG_IO_FRAMES=A-B` (headless): I/O chip reads/writes with the pc.
@@ -298,3 +326,45 @@ two SCSPs summed, master volume (register 0 bits 0-3) applied.
   0x81638 (vblank: decrementer, inputs, a callback), 0x04 -> 0x81704,
   0x08 -> 0x816A8, 0x40 -> 0x81760, 0x20 -> 0x817A4 (waits only)). The
   game enables 0x6E. r13 = 0x108000 (small data area).
+
+## 13. The front end (`src/ui/`, `video/shaders/ui.*`)
+
+Our own menus around the game (2026-12-01): title ("press any button"),
+main menu (Play, Settings, Controls, Credits, Quit), Settings (fullscreen,
+widescreen, frame-rate counter, volume, the menu's music and its volume;
+saved to `save/settings.ini` as they change; command-line `--windowed` /
+`--4:3` last for the run only), Controls, Credits, and a pause menu over
+the frozen game (Esc / pad Start: Resume, Settings, Controls, Quit to menu,
+Quit game). Keyboard, gamepad (stick with repeat) and mouse (hover,
+click, slider drag-to-point). `--no-menu` (and `--frames`) go straight to
+the game.
+
+- **Drawing**: `ui::Canvas` builds `m3::UiFrame` triangles: mode 0 atlas
+  texture (text, logo), mode 1 rounded rectangle from a signed distance
+  (soft shadows = a wide feather, outlines = `border`), mode 2 the
+  background. One pipeline (`pipe_ui`) drawn after the game's layers.
+- **Text**: Outfit (SIL OFL 1.1, `assets/fonts`, embedded at build time by
+  `tools/embed.cmake`), rasterised by stb_truetype into the atlas at the
+  window's scale (sizes are given at 1080 lines; re-packed on resize), 2x
+  horizontal oversampling below 40 px, GPOS kerning.
+- **The background** (placeholder art, ours): a lake at sunrise from value
+  noise in `ui.frag`: sky gradient and sun, domain-warped clouds, three
+  ranges of hills with pines on the left, water with a perspective plane,
+  normals from noise, reflection, sun glints, a fish's ring every 9 s,
+  drifting motes, vignette and grain. Drawn in its own pass into `bg_img`
+  (full resolution up to 1440 lines) then put on screen: vertices 0-5 of
+  the frame are that pass, 6-11 the textured copy. Cost: the menu runs at
+  ~33 fps at 1080p on this laptop's Intel HD 620 (aimed at the Beelink
+  SER8's Radeon 780M, user's choice); a flat colour instead gives 60.
+- **The logo**: on the attract mode's title screen (frame 4680 with the
+  fixed RTC) tile layer 1 holds the logo and layer 2 a pure-white shape
+  behind it (its border). `ui::extract_logo` keeps layer 1 plus the white
+  layer-2 pixels joined to it (flood fill, within 12 px of its box), crops
+  -> 423x233. `bass_headless --extract-logo data/logo.png` (~55 s), run by
+  `./build.sh` when missing; the package carries it. In the menu it is
+  Scale2x'd twice and resampled (premultiplied) to its size on screen.
+  Without it the menu writes the name in Outfit.
+- **Checking it**: `bass_headless --menu-shots --gpu 1920x1080 --out out/menu`
+  walks the screens with scripted input and writes PNGs; `--pause-at 3000`
+  shows the pause menu over that game frame. `SegaBass` prints the menus'
+  frame rate at exit.

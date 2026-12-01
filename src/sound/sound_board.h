@@ -7,6 +7,7 @@
 #include "scsp.h"
 #include <cstdint>
 #include <deque>
+#include <utility>
 #include <string>
 #include <vector>
 
@@ -21,6 +22,11 @@ public:
     void reset();
     // run n samples; stereo int16 appended to out
     void run(int n, std::vector<int16_t>& out);
+    // jukebox (the front end's music, no main board): reset, let the sound
+    // program start, send the game's sound reset and "play music track";
+    // replies to the main board are dropped (TECHNICAL.md 11a)
+    void play_track(int track);
+    void stop_track() { play_track(-1); }
     // the serial link
     void from_main(uint8_t b) { to_scsp.push_back(b); }
     bool reply_ready() const { return !to_main.empty(); }
@@ -41,6 +47,9 @@ private:
     Scsp scsp1, scsp2;
     std::deque<uint8_t> to_scsp, to_main;
     int byte_timer = 0;
+    bool standalone = false;
+    uint64_t clock = 0;                                  // samples since start
+    std::deque<std::pair<uint64_t, uint8_t>> timed;      // jukebox: bytes sent at a sample time
     int irq_level = 0;
     uint16_t ctrl = 0;
 };

@@ -19,15 +19,16 @@ inline uint32_t png_crc(const uint8_t* d, size_t n, uint32_t c = 0xffffffffu) {
     return c;
 }
 
-// rgba: 0xAABBGGRR per pixel
-inline bool write_png(const char* path, const uint32_t* rgba, int w, int h) {
+// rgba: 0xAABBGGRR per pixel; alpha: keep the alpha channel (else RGB)
+inline bool write_png(const char* path, const uint32_t* rgba, int w, int h, bool alpha = false) {
     std::vector<uint8_t> raw;
-    raw.reserve(size_t(h) * (w * 3 + 1));
+    raw.reserve(size_t(h) * (w * (alpha ? 4 : 3) + 1));
     for (int y = 0; y < h; y++) {
         raw.push_back(0);
         for (int x = 0; x < w; x++) {
             uint32_t p = rgba[y * w + x];
             raw.push_back(uint8_t(p)); raw.push_back(uint8_t(p >> 8)); raw.push_back(uint8_t(p >> 16));
+            if (alpha) raw.push_back(uint8_t(p >> 24));
         }
     }
     std::vector<uint8_t> z = {0x78, 0x01};
@@ -55,7 +56,7 @@ inline bool write_png(const char* path, const uint32_t* rgba, int w, int h) {
     static const uint8_t sig[8] = {137, 80, 78, 71, 13, 10, 26, 10};
     fwrite(sig, 1, 8, f);
     std::vector<uint8_t> ihdr = {uint8_t(w >> 24), uint8_t(w >> 16), uint8_t(w >> 8), uint8_t(w),
-                                 uint8_t(h >> 24), uint8_t(h >> 16), uint8_t(h >> 8), uint8_t(h), 8, 2, 0, 0, 0};
+                                 uint8_t(h >> 24), uint8_t(h >> 16), uint8_t(h >> 8), uint8_t(h), 8, uint8_t(alpha ? 6 : 2), 0, 0, 0};
     chunk("IHDR", ihdr);
     chunk("IDAT", z);
     chunk("IEND", {});

@@ -78,6 +78,8 @@ SmashTVNative.
 | `src/board/` | the Model 3 board: memory map, IRQs, PCI bridge, 53C810, Real3D DMA, JTAG, EEPROM, RTC, I/O, sound link |
 | `src/video/` | tile generator, Real3D scene decoding, Vulkan renderer |
 | `src/sound/` | 68000 + SCSP (later) |
+| `src/ui/` | the front end: canvas (text, shapes), menus, settings, logo extraction |
+| `assets/fonts/` | Outfit (OFL), embedded into the program at build time |
 | `src/main.cpp`, `src/tools/` | the SDL3 game (`SegaBass`); headless test tool (`bass_headless`) |
 | `src/video/shaders/` | GLSL, compiled by `glslc` at build time |
 | `roms/`, `data/`, `build/`, `out/`, `save/`, `ref/`, `dist/`, `SegaBass` | not in git |
@@ -94,7 +96,9 @@ build/bass_headless --frames 3600 --shot-every 300 --out out/t1
                                                    # run without a window (TECHNICAL.md 6)
 build/bass_headless --frames 3300 --press 2000:coin,2100:start --shot 3000 --gpu 992x768 [--wide] --out out/g
                                                    # GPU shots read back (no window)
-./SegaBass --windowed --size 960x540 --frames 1500 # a short window test (prints its speed)
+./SegaBass --windowed --size 960x540 --frames 1500 # a short window test, no menu (prints its speed)
+build/bass_headless --menu-shots --gpu 1920x1080 --out out/menu   # the menus as PNGs
+build/bass_headless --jukebox 0x18 --seconds 30 --out out/juke    # a piece of music to WAV
 # MAME reference (ref/roms holds getbassur.zip -> ../../roms/bass.zip and a
 # zero-filled segabill.zip stand-in for the missing billboard ROM):
 cd ref && SHOT_EVERY=240 mame getbassur -rompath roms -video none -sound none \
@@ -132,5 +136,7 @@ cd ref && SHOT_EVERY=240 mame getbassur -rompath roms -video none -sound none \
 - MAME's `init_bass` sets `m_step15_with_mpc106`: Bass uses the **MPC106**
   register layout and the 53C810 at `0xF9000000`, though it is Step 1.0
   (66 MHz).
+- Performance target for the menus is the user's Beelink SER8 (Radeon
+  780M), not this laptop's Intel HD 620: favour looks (user, 2026-12-01).
 - MAME runs `getbassur` at ~30-55% speed here; long reference captures take
   minutes: run them in the background.

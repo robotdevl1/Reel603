@@ -25,6 +25,11 @@ echo "[cmake] $BUILD"
 # shellcheck disable=SC2086
 cmake -S . -B "$BUILD" "${GEN[@]}" -DCMAKE_BUILD_TYPE=Release ${BASS_CMAKE_ARGS:-}
 cmake --build "$BUILD" --parallel
+# the menu's logo, cut from the attract mode's title screen (about a minute, once)
+if [ ! -f data/logo.png ]; then
+    echo "[logo] running the attract mode to its title screen"
+    "$BUILD/bass_headless" --data data --out "$BUILD/logo" --extract-logo data/logo.png >/dev/null
+fi
 if [ "${BASS_INSTALL:-1}" = 1 ]; then
     cp "$BUILD/SegaBass" ./SegaBass
     echo "Done: ./SegaBass (data/ beside it; settings and saves in save/)."

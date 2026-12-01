@@ -59,6 +59,8 @@ mkdir -p "$OUT/data"
 cp "$BUILD/SegaBass" "$OUT/"
 strip "$OUT/SegaBass" 2>/dev/null || true
 cp data/crom.bin data/crom_bank.bin data/vrom.bin data/snd_prog.bin data/snd_samples.bin "$OUT/data/"
+[ -f data/logo.png ] && cp data/logo.png "$OUT/data/"
+cp assets/fonts/OFL-Outfit.txt "$OUT/"
 cp tools/package/PLAY.txt tools/package/sega-bass.sh "$OUT/"
 chmod +x "$OUT/sega-bass.sh" "$OUT/SegaBass"
 tar -C dist -czf dist/SegaBass.tar.gz SegaBass

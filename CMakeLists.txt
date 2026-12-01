@@ -62,12 +62,35 @@ target_include_directories(musashi PUBLIC ${MUSASHI_GEN})
 target_compile_options(musashi PRIVATE -w)
 set_target_properties(musashi PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
+# ---- stb (public domain / MIT): stb_truetype for the front end's text, stb_image for PNGs
+FetchContent_Declare(stb
+  GIT_REPOSITORY https://github.com/nothings/stb.git
+  GIT_TAG f58f558c120e9b32c217290b80bad1a0729fbb2c)
+FetchContent_GetProperties(stb)
+if(NOT stb_POPULATED)
+  FetchContent_Populate(stb)
+endif()
+
+# ---- fonts (Outfit, SIL OFL 1.1, assets/fonts) built into the program as byte arrays
+set(FONT_GEN ${CMAKE_BINARY_DIR}/fonts)
+file(MAKE_DIRECTORY ${FONT_GEN})
+set(FONT_SRCS)
+foreach(f Light Regular SemiBold Bold)
+  string(TOLOWER ${f} lf)
+  set(ttf ${CMAKE_SOURCE_DIR}/assets/fonts/Outfit-${f}.ttf)
+  set(out ${FONT_GEN}/outfit_${lf}.c)
+  add_custom_command(OUTPUT ${out}
+    COMMAND ${CMAKE_COMMAND} -DIN=${ttf} -DOUT=${out} -DNAME=font_outfit_${lf} -P ${CMAKE_SOURCE_DIR}/tools/embed.cmake
+    DEPENDS ${ttf} ${CMAKE_SOURCE_DIR}/tools/embed.cmake COMMENT "embedding Outfit-${f}.ttf")
+  list(APPEND FONT_SRCS ${out})
+endforeach()
+
 # ---- shaders: GLSL -> SPIR-V as C arrays (glslc -mfmt=num)
 find_program(GLSLC glslc REQUIRED)
 set(SHADER_DIR ${CMAKE_BINARY_DIR}/shaders)
 file(MAKE_DIRECTORY ${SHADER_DIR})
 set(SHADER_INCS)
-foreach(s model.vert model.frag layer.vert layer.frag)
+foreach(s model.vert model.frag layer.vert layer.frag ui.vert ui.frag)
   set(src ${CMAKE_SOURCE_DIR}/src/video/shaders/${s})
   set(out ${SHADER_DIR}/${s}.inc)
   add_custom_command(OUTPUT ${out}
@@ -93,10 +116,23 @@ target_link_libraries(bass_core PUBLIC ${VULKAN_LIB} musashi)
 target_compile_options(bass_core PRIVATE -Wall -Wextra -Wno-missing-field-initializers)
 
 add_executable(bass_headless src/tools/headless.cpp)
-target_link_libraries(bass_headless bass_core)
+target_link_libraries(bass_headless bass_ui)
+
+add_library(bass_ui STATIC
+  src/ui/canvas.cpp
+  src/ui/frontend.cpp
+  src/ui/settings.cpp
+  src/ui/logo.cpp
+  ${FONT_SRCS}
+)
+target_include_directories(bass_ui PUBLIC ${stb_SOURCE_DIR} src/ui)
+target_link_libraries(bass_ui PUBLIC bass_core)
+target_compile_options(bass_ui PRIVATE $<$<COMPILE_LANGUAGE:CXX>:-Wall -Wextra -Wno-missing-field-initializers>)
+# stb's single-file libraries: their unused parts are not our warnings
+set_source_files_properties(src/ui/canvas.cpp src/ui/logo.cpp PROPERTIES COMPILE_OPTIONS "-Wno-unused-function;-Wno-maybe-uninitialized")
 
 add_executable(SegaBass src/main.cpp)
-target_link_libraries(SegaBass bass_core ${SDL_TARGET})
+target_link_libraries(SegaBass bass_ui ${SDL_TARGET})
 if(BASS_FETCH_SDL)
   # the portable build carries its C++ runtime
   target_link_options(SegaBass PRIVATE -static-libstdc++ -static-libgcc)

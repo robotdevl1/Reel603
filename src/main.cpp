@@ -1,10 +1,15 @@
-// SegaBass: the game in an SDL3 window, drawn by our Vulkan renderer.
-// Runs from its folder: reads data/, writes save/. TECHNICAL.md 9.
+// SegaBass: the game in an SDL3 window, drawn by our Vulkan renderer, with
+// our front end (title, menus, settings, pause) around it.
+// Runs from its folder: reads data/, writes save/. TECHNICAL.md 9 and 13.
 #include "board/model3.h"
 #include "video/scene.h"
 #include "video/tilegen.h"
 #include "video/vk_renderer.h"
 #include "sound/sound_board.h"
+#include "ui/canvas.h"
+#include "ui/frontend.h"
+#include "ui/logo.h"
+#include "ui/settings.h"
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_vulkan.h>
 #include <algorithm>
@@ -49,17 +54,22 @@ std::string exe_dir() {
 }
 
 void usage() {
-    printf("SegaBass [--data DIR] [--save DIR] [--windowed] [--size WxH] [--4:3] [--frames N]\n"
+    printf("SegaBass [--data DIR] [--save DIR] [--windowed] [--size WxH] [--4:3] [--no-menu] [--frames N]\n"
            "  keys: arrows rod, Z cast, X select, Space reel, 1 start, 5 coin, F2 test, F3 service,\n"
-           "        F9 widescreen on/off, F11 fullscreen, Esc quit\n");
+           "        M mouse rod, F9 widescreen on/off, F11 fullscreen, Esc pause menu\n");
 }
+
+// the menu music is quiet next to the game (its own level); lifted to sit well
+constexpr float MENU_MUSIC_GAIN = 3.0f;
+
+enum class Mode { MENU, GAME, PAUSED };
 
 } // namespace
 
 int main(int argc, char** argv) {
     std::string root = exe_dir();
     std::string data = root + "data", save = root + "save";
-    bool windowed = false, wide = true;
+    bool force_windowed = false, force_43 = false, no_menu = false;
     int win_w = 1280, win_h = 720;
     long long max_frames = -1;
     for (int i = 1; i < argc; i++) {
@@ -67,10 +77,11 @@ int main(int argc, char** argv) {
         auto next = [&]() -> std::string { return i + 1 < argc ? argv[++i] : ""; };
         if (a == "--data") data = next();
         else if (a == "--save") save = next();
-        else if (a == "--windowed") windowed = true;
-        else if (a == "--size") { sscanf(next().c_str(), "%dx%d", &win_w, &win_h); windowed = true; }
-        else if (a == "--4:3") wide = false;
-        else if (a == "--frames") max_frames = atoll(next().c_str());
+        else if (a == "--windowed") force_windowed = true;
+        else if (a == "--size") { sscanf(next().c_str(), "%dx%d", &win_w, &win_h); force_windowed = true; }
+        else if (a == "--4:3") force_43 = true;
+        else if (a == "--no-menu") no_menu = true;
+        else if (a == "--frames") { max_frames = atoll(next().c_str()); no_menu = true; }
         else if (a == "--help" || a == "-h") { usage(); return 0; }
         else { fprintf(stderr, "unknown option %s\n", a.c_str()); usage(); return 2; }
     }
@@ -83,12 +94,18 @@ int main(int argc, char** argv) {
         return 1;
     }
     mkdir(save.c_str(), 0755);
-    board.load_nvram(save);
-    board.reset();
+    const std::string settings_path = save + "/settings.ini";
+    ui::Settings settings;
+    settings.load(settings_path);
+    // options on the command line are for this run: what is saved keeps the player's own choice
+    const ui::Settings stored = settings;
+    if (force_windowed) settings.fullscreen = false;
+    if (force_43) settings.widescreen = false;
+    bool keep_fullscreen = force_windowed, keep_widescreen = force_43;
 
     if (!SDL_Init(SDL_INIT_VIDEO | SDL_INIT_GAMEPAD | SDL_INIT_AUDIO)) { fprintf(stderr, "SDL: %s\n", SDL_GetError()); return 1; }
     SDL_WindowFlags flags = SDL_WINDOW_VULKAN | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
-    if (!windowed) flags |= SDL_WINDOW_FULLSCREEN;
+    if (settings.fullscreen) flags |= SDL_WINDOW_FULLSCREEN;
     SDL_Window* win = SDL_CreateWindow("Sega Bass Fishing", win_w, win_h, flags);
     if (!win) { fprintf(stderr, "SDL window: %s\n", SDL_GetError()); return 1; }
 
@@ -108,21 +125,52 @@ int main(int argc, char** argv) {
     if (!gpu.attach_surface(surface, pw, ph, err)) { fprintf(stderr, "%s\n", err.c_str()); return 1; }
     printf("GPU: %s\n", gpu.device_name.c_str());
 
+    // the picture is always the window's size; 4:3 is pillarboxed inside it
     auto set_output = [&](int w, int h) {
         m3::RenderSettings rs;
-        // the picture is drawn at the window's size; 4:3 picture when not widescreen
         rs.width = std::max(w, 64); rs.height = std::max(h, 48);
-        rs.widescreen = wide;
-        if (!wide) rs.width = std::min(rs.width, rs.height * 4 / 3);
+        rs.widescreen = settings.widescreen;
         gpu.set_output(rs);
     };
     set_output(pw, ph);
+
+    // the front end
+    ui::Canvas canvas;
+    if (!canvas.init(err)) { fprintf(stderr, "%s\n", err.c_str()); return 1; }
+    {
+        std::vector<uint32_t> logo;
+        int lw = 0, lh = 0;
+        if (ui::load_png(data + "/logo.png", logo, lw, lh)) canvas.set_logo(logo, lw, lh);
+        else fprintf(stderr, "no %s/logo.png (./build.sh makes it): the menu shows the name instead\n", data.c_str());
+    }
+    auto layout = [&]() {
+        if (canvas.layout(pw, ph)) gpu.set_ui_atlas(canvas.atlas().data(), canvas.atlas_w(), canvas.atlas_h());
+    };
+    layout();
+    ui::FrontEnd fe;
+    fe.init(&settings);
 
     // sound: 44.1 kHz stereo from the sound board, queued to SDL
     SDL_AudioSpec aspec{SDL_AUDIO_S16, 2, m3::SoundBoard::SAMPLE_RATE};
     SDL_AudioStream* audio = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK, &aspec, nullptr, nullptr);
     if (audio) SDL_ResumeAudioStreamDevice(audio);
     else fprintf(stderr, "no sound: %s\n", SDL_GetError());
+    auto apply_volume = [&]() { if (audio) SDL_SetAudioStreamGain(audio, float(settings.volume) / 100.0f); };
+    apply_volume();
+
+    Mode mode = Mode::MENU;
+    bool board_running = false;
+    auto start_music = [&]() {
+        if (audio) SDL_ClearAudioStream(audio);
+        if (settings.menu_track >= 0) board.sound.play_track(settings.menu_track);
+        else board.sound.stop_track();
+    };
+    auto save_settings = [&]() {
+        ui::Settings out = settings;
+        if (keep_fullscreen) out.fullscreen = stored.fullscreen;
+        if (keep_widescreen) out.widescreen = stored.widescreen;
+        out.save(settings_path);
+    };
 
     m3::Scene scene;
     std::vector<uint32_t> below, above;
@@ -137,33 +185,147 @@ int main(int argc, char** argv) {
     double game_time = 0;
     bool running = true;
     uint64_t frames_run = 0;
+    double game_secs = 0;
     Uint64 fps_t = t0;
     uint64_t fps_frames = 0;
+    float fps_shown = 0;
+    double last_t = 0;
+    std::vector<int16_t> music;
+    uint64_t menu_frames = 0;
+    double menu_secs = 0;
+
+    auto start_game = [&]() {
+        board.load_nvram(save);
+        board.reset();
+        board.audio.clear();
+        if (audio) SDL_ClearAudioStream(audio);
+        scene = m3::Scene{};
+        keys = Controls{};
+        game_time = double(SDL_GetPerformanceCounter() - t0) / double(freq);
+        board_running = true;
+        mode = Mode::GAME;
+        SDL_HideCursor();
+    };
+    auto stop_game = [&]() {
+        if (board_running) board.save_nvram(save);
+        board_running = false;
+    };
+    auto open_pause = [&]() {
+        mode = Mode::PAUSED;
+        if (audio) SDL_ClearAudioStream(audio);
+        if (mouse_rod) { mouse_rod = false; SDL_SetWindowRelativeMouseMode(win, false); }
+        keys = Controls{};
+        fe.show_pause();
+        SDL_ShowCursor();
+    };
+    auto toggle_fullscreen = [&]() {
+        settings.fullscreen = !settings.fullscreen;
+        keep_fullscreen = false;
+        SDL_SetWindowFullscreen(win, settings.fullscreen);
+        save_settings();
+    };
+
+    if (no_menu) start_game();
+    else { fe.show_title(); start_music(); }
+
+    // gamepad stick -> menu steps, with repeat
+    float stick_hold[4] = {0, 0, 0, 0};
 
     while (running) {
+        double now = double(SDL_GetPerformanceCounter() - t0) / double(freq);
+        float dt = float(now - last_t);
+        last_t = now;
+        ui::Input in;
+        float density = SDL_GetWindowPixelDensity(win);
+        bool menu = mode != Mode::GAME;
+
         SDL_Event e;
         while (SDL_PollEvent(&e)) {
             switch (e.type) {
             case SDL_EVENT_QUIT: running = false; break;
             case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
-                gpu.resize_swapchain(e.window.data1, e.window.data2);
-                set_output(e.window.data1, e.window.data2);
+                pw = e.window.data1; ph = e.window.data2;
+                gpu.resize_swapchain(pw, ph);
+                set_output(pw, ph);
+                layout();
+                break;
+            case SDL_EVENT_WINDOW_ENTER_FULLSCREEN: case SDL_EVENT_WINDOW_LEAVE_FULLSCREEN:
+                settings.fullscreen = e.type == SDL_EVENT_WINDOW_ENTER_FULLSCREEN;
                 break;
             case SDL_EVENT_GAMEPAD_ADDED: if (SDL_Gamepad* g = SDL_OpenGamepad(e.gdevice.which)) pads.push_back(g); break;
             case SDL_EVENT_GAMEPAD_REMOVED:
                 for (auto it = pads.begin(); it != pads.end(); ++it)
                     if (SDL_GetGamepadID(*it) == e.gdevice.which) { SDL_CloseGamepad(*it); pads.erase(it); break; }
                 break;
+            case SDL_EVENT_GAMEPAD_BUTTON_DOWN:
+                if (menu) {
+                    in.pad = true;
+                    in.any_press = true;
+                    switch (e.gbutton.button) {
+                    case SDL_GAMEPAD_BUTTON_DPAD_UP: in.nav.push_back(ui::Nav::Up); break;
+                    case SDL_GAMEPAD_BUTTON_DPAD_DOWN: in.nav.push_back(ui::Nav::Down); break;
+                    case SDL_GAMEPAD_BUTTON_DPAD_LEFT: in.nav.push_back(ui::Nav::Left); break;
+                    case SDL_GAMEPAD_BUTTON_DPAD_RIGHT: in.nav.push_back(ui::Nav::Right); break;
+                    case SDL_GAMEPAD_BUTTON_SOUTH: in.nav.push_back(ui::Nav::Accept); break;
+                    case SDL_GAMEPAD_BUTTON_EAST: in.nav.push_back(ui::Nav::Back); break;
+                    case SDL_GAMEPAD_BUTTON_START:
+                        in.nav.push_back(mode == Mode::PAUSED ? ui::Nav::Back : ui::Nav::Accept);
+                        break;
+                    default: break;
+                    }
+                } else if (e.gbutton.button == SDL_GAMEPAD_BUTTON_START) {
+                    open_pause();
+                }
+                break;
             case SDL_EVENT_MOUSE_MOTION:
-                if (mouse_rod) {
+                if (mouse_rod && !menu) {
                     mouse_x = std::clamp(mouse_x + e.motion.xrel / 200.0f, -1.0f, 1.0f);
                     mouse_y = std::clamp(mouse_y + e.motion.yrel / 200.0f, -1.0f, 1.0f);
+                }
+                if (menu) { in.mouse_moved = true; in.mouse_x = e.motion.x * density; in.mouse_y = e.motion.y * density; }
+                break;
+            case SDL_EVENT_MOUSE_BUTTON_DOWN:
+                if (menu && e.button.button == SDL_BUTTON_LEFT) {
+                    in.mouse_click = true;
+                    in.mouse_x = e.button.x * density; in.mouse_y = e.button.y * density;
                 }
                 break;
             case SDL_EVENT_KEY_DOWN: case SDL_EVENT_KEY_UP: {
                 bool down = e.type == SDL_EVENT_KEY_DOWN;
-                switch (e.key.key) {
-                case SDLK_ESCAPE: if (down) running = false; break;
+                SDL_Keycode k = e.key.key;
+                // keys that work everywhere
+                if (down && !e.key.repeat) {
+                    if (k == SDLK_F11 || (k == SDLK_RETURN && (e.key.mod & SDL_KMOD_ALT))) { toggle_fullscreen(); break; }
+                    if (k == SDLK_F9) {
+                        settings.widescreen = !settings.widescreen;
+                        keep_widescreen = false;
+                        SDL_GetWindowSizeInPixels(win, &pw, &ph);
+                        set_output(pw, ph);
+                        save_settings();
+                        break;
+                    }
+                }
+                if (menu) {
+                    if (!down) break;
+                    if (!e.key.repeat) in.any_press = true;
+                    in.pad = false;
+                    switch (k) {
+                    case SDLK_UP: case SDLK_W: in.nav.push_back(ui::Nav::Up); break;
+                    case SDLK_DOWN: case SDLK_S: in.nav.push_back(ui::Nav::Down); break;
+                    case SDLK_LEFT: case SDLK_A: in.nav.push_back(ui::Nav::Left); break;
+                    case SDLK_RIGHT: case SDLK_D: in.nav.push_back(ui::Nav::Right); break;
+                    case SDLK_RETURN: case SDLK_KP_ENTER: case SDLK_SPACE: case SDLK_Z:
+                        if (!e.key.repeat) in.nav.push_back(ui::Nav::Accept);
+                        break;
+                    case SDLK_ESCAPE: case SDLK_BACKSPACE: case SDLK_X:
+                        if (!e.key.repeat) in.nav.push_back(ui::Nav::Back);
+                        break;
+                    default: break;
+                    }
+                    break;
+                }
+                switch (k) {
+                case SDLK_ESCAPE: if (down && !e.key.repeat) open_pause(); break;
                 case SDLK_Z: keys.cast = down; break;
                 case SDLK_X: keys.select = down; break;
                 case SDLK_1: keys.start = down; break;
@@ -176,23 +338,92 @@ int main(int argc, char** argv) {
                 case SDLK_UP: keys.rod_y = down ? -1.0f : (keys.rod_y < 0 ? 0 : keys.rod_y); break;
                 case SDLK_DOWN: keys.rod_y = down ? 1.0f : (keys.rod_y > 0 ? 0 : keys.rod_y); break;
                 case SDLK_M:
-                    if (down) { mouse_rod = !mouse_rod; SDL_SetWindowRelativeMouseMode(win, mouse_rod); mouse_x = mouse_y = 0; }
+                    if (down && !e.key.repeat) { mouse_rod = !mouse_rod; SDL_SetWindowRelativeMouseMode(win, mouse_rod); mouse_x = mouse_y = 0; }
                     break;
-                case SDLK_F9:
-                    if (down) { wide = !wide; SDL_GetWindowSizeInPixels(win, &pw, &ph); set_output(pw, ph); }
-                    break;
-                case SDLK_F11:
-                    if (down) SDL_SetWindowFullscreen(win, !(SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN));
-                    break;
-                case SDLK_RETURN:
-                    if (down && (e.key.mod & SDL_KMOD_ALT)) SDL_SetWindowFullscreen(win, !(SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN));
-                    break;
+                default: break;
                 }
                 break;
             }
             }
         }
-        // gamepads: left stick rod, right stick the cabinet stick, right trigger reel
+        if (!running) break;
+
+        if (mode != Mode::GAME) {
+            // ---- the front end
+            // the left stick steps through the menus (with repeat)
+            for (SDL_Gamepad* g : pads) {
+                float ax = SDL_GetGamepadAxis(g, SDL_GAMEPAD_AXIS_LEFTX) / 32767.0f, ay = SDL_GetGamepadAxis(g, SDL_GAMEPAD_AXIS_LEFTY) / 32767.0f;
+                bool dirs[4] = {ay < -0.55f, ay > 0.55f, ax < -0.55f, ax > 0.55f};
+                const ui::Nav navs[4] = {ui::Nav::Up, ui::Nav::Down, ui::Nav::Left, ui::Nav::Right};
+                for (int d = 0; d < 4; d++) {
+                    if (!dirs[d]) { stick_hold[d] = 0; continue; }
+                    float before = stick_hold[d];
+                    stick_hold[d] += dt;
+                    if (before == 0 || (stick_hold[d] > 0.4f && int((stick_hold[d] - 0.4f) / 0.11f) != int((before - 0.4f) / 0.11f) && before > 0.4f)
+                        || (before <= 0.4f && stick_hold[d] > 0.4f)) {
+                        in.nav.push_back(navs[d]);
+                        in.pad = true;
+                    }
+                }
+                break; // the first pad is enough for menus
+            }
+            ui::Request rq = fe.update(dt, in);
+            switch (rq) {
+            case ui::Request::Play: start_game(); break;
+            case ui::Request::Resume:
+                mode = Mode::GAME;
+                game_time = double(SDL_GetPerformanceCounter() - t0) / double(freq);
+                SDL_HideCursor();
+                break;
+            case ui::Request::QuitToMenu:
+                stop_game();
+                mode = Mode::MENU;
+                fe.show_main();
+                start_music();
+                break;
+            case ui::Request::Quit: running = false; break;
+            case ui::Request::SettingsChanged:
+                if (settings.fullscreen != (force_windowed ? false : stored.fullscreen)) keep_fullscreen = false;
+                if (settings.widescreen != (force_43 ? false : stored.widescreen)) keep_widescreen = false;
+                if (bool(SDL_GetWindowFlags(win) & SDL_WINDOW_FULLSCREEN) != settings.fullscreen) SDL_SetWindowFullscreen(win, settings.fullscreen);
+                set_output(pw, ph);
+                apply_volume();
+                save_settings();
+                break;
+            case ui::Request::MusicChanged:
+                if (mode == Mode::MENU) start_music();
+                save_settings();
+                break;
+            case ui::Request::None: break;
+            }
+            if (!running) break;
+            if (mode == Mode::GAME) continue; // the game takes over from the next frame
+
+            // the menu music: the sound board alone, ~80 ms queued
+            if (mode == Mode::MENU && audio) {
+                int queued = SDL_GetAudioStreamQueued(audio);
+                int want = m3::SoundBoard::SAMPLE_RATE * 4 * 8 / 100;
+                if (queued < want) {
+                    int n = (want - queued) / 4 + 64;
+                    music.clear();
+                    board.sound.run(n, music);
+                    float g = MENU_MUSIC_GAIN * float(settings.music_volume) / 100.0f * fe.music_level();
+                    for (int16_t& v : music) v = int16_t(std::clamp(int(float(v) * g), -32768, 32767));
+                    SDL_PutAudioStreamData(audio, music.data(), int(music.size() * sizeof(int16_t)));
+                }
+            }
+            canvas.begin(float(now));
+            fe.draw(canvas, float(now), mode == Mode::PAUSED);
+            if (mode == Mode::PAUSED) gpu.draw(&scene, &board.real3d, &canvas.frame());
+            else gpu.draw(nullptr, nullptr, &canvas.frame());
+            gpu.present();
+            menu_frames++;
+            menu_secs += dt;
+            continue;
+        }
+
+        // ---- the game
+        game_secs += dt;
         pad = Controls{};
         for (SDL_Gamepad* g : pads) {
             auto ax = [&](SDL_GamepadAxis a) { float v = SDL_GetGamepadAxis(g, a) / 32767.0f; return std::fabs(v) < 0.12f ? 0.0f : v; };
@@ -203,7 +434,6 @@ int main(int argc, char** argv) {
             pad.reel = std::max(pad.reel, std::max(0.0f, ax(SDL_GAMEPAD_AXIS_RIGHT_TRIGGER)));
             pad.cast |= SDL_GetGamepadButton(g, SDL_GAMEPAD_BUTTON_SOUTH);
             pad.select |= SDL_GetGamepadButton(g, SDL_GAMEPAD_BUTTON_EAST);
-            pad.start |= SDL_GetGamepadButton(g, SDL_GAMEPAD_BUTTON_START);
             pad.coin |= SDL_GetGamepadButton(g, SDL_GAMEPAD_BUTTON_BACK);
             if (SDL_GetGamepadButton(g, SDL_GAMEPAD_BUTTON_DPAD_LEFT)) pad.stick_x = -1;
             if (SDL_GetGamepadButton(g, SDL_GAMEPAD_BUTTON_DPAD_RIGHT)) pad.stick_x = 1;
@@ -225,7 +455,6 @@ int main(int argc, char** argv) {
         apply(board, c);
 
         // game frames at the arcade's 57.52 Hz, the screen shown at its own rate
-        double now = double(SDL_GetPerformanceCounter() - t0) / double(freq);
         int steps = 0;
         while (game_time + frame_s <= now && steps < 4) {
             board.run_frame();
@@ -253,22 +482,35 @@ int main(int argc, char** argv) {
         m3::TileGen::draw(board, false, below.data(), layer_w);
         m3::TileGen::draw(board, true, above.data(), layer_w);
         gpu.set_layers(below.data(), above.data(), layer_w);
-        gpu.draw(scene, board.real3d);
-        gpu.present();
 
         fps_frames++;
         Uint64 tn = SDL_GetPerformanceCounter();
-        if (tn - fps_t > freq * 5) {
-            char title[128];
-            snprintf(title, sizeof title, "Sega Bass Fishing  (%.1f fps)", double(fps_frames) * double(freq) / double(tn - fps_t));
-            SDL_SetWindowTitle(win, title);
+        if (tn - fps_t > freq / 2) {
+            fps_shown = float(double(fps_frames) * double(freq) / double(tn - fps_t));
             fps_t = tn; fps_frames = 0;
         }
+        if (settings.show_fps) {
+            canvas.begin(float(now));
+            float s = canvas.s();
+            char b[32];
+            snprintf(b, sizeof b, "%.0f fps", double(fps_shown));
+            float tw = canvas.measure(ui::SMALL, b);
+            float x = canvas.W() - tw - 44 * s, y = 20 * s;
+            canvas.rect(x - 16 * s, y, tw + 32 * s, 36 * s, ui::Color(0.02f, 0.04f, 0.08f, 0.6f), 18 * s);
+            canvas.text(ui::SMALL, x, y + (36 * s - canvas.line_h(ui::SMALL)) * 0.5f, b, ui::Color(1, 1, 1, 0.85f));
+            gpu.draw(&scene, &board.real3d, &canvas.frame());
+        } else {
+            gpu.draw(&scene, &board.real3d, nullptr);
+        }
+        gpu.present();
     }
-    double secs = double(SDL_GetPerformanceCounter() - t0) / double(freq);
-    printf("%llu game frames in %.1f s (%.1f%% of arcade speed)\n", (unsigned long long)frames_run, secs,
-           100.0 * double(frames_run) / (secs * m3::Model3::FRAME_HZ));
-    board.save_nvram(save);
+    if (frames_run) {
+        printf("%llu game frames in %.1f s of play (%.1f%% of arcade speed)\n", (unsigned long long)frames_run, game_secs,
+               100.0 * double(frames_run) / (std::max(game_secs, 1e-6) * m3::Model3::FRAME_HZ));
+    }
+    if (menu_frames > 30) printf("menus: %.1f frames per second\n", double(menu_frames) / std::max(menu_secs, 1e-6));
+    stop_game();
+    save_settings();
     if (audio) SDL_DestroyAudioStream(audio);
     gpu.shutdown();
     for (SDL_Gamepad* g : pads) SDL_CloseGamepad(g);

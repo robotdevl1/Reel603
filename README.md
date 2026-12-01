@@ -24,6 +24,19 @@ mkdir -p roms && cp /path/to/getbassur.zip roms/
 ./SegaBass            # fullscreen; ./SegaBass --windowed for a window
 ```
 
+The first build also runs the attract mode once (about a minute) to take
+the game's logo for the menu (`data/logo.png`).
+
+## The menu
+
+The game opens on its own front end: the logo over a lake at sunrise,
+with a piece of the game's own music played by its sound board. **Play**
+boots the arcade board; **Settings** has fullscreen, widescreen, a frame
+counter, the volume and the menu's music (saved in `save/settings.ini`);
+**Controls** lists every key and button. In the game, **Esc** (or the
+pad's Start) opens the pause menu: resume, settings, back to the menu or
+quit. `--no-menu` goes straight to the game.
+
 ## Controls (first version)
 
 | | Keyboard | Gamepad |
@@ -32,11 +45,11 @@ mkdir -p roms && cp /path/to/getbassur.zip roms/
 | Reel | Space (or right mouse button) | right trigger |
 | Cast | Z (or left mouse button) | A |
 | Select | X | B |
-| Start (= cast) / coin | 1 / 5 | Start / Back |
+| Start (= cast) / coin | 1 / 5 | A / Back |
 | Test / service | F2 / F3 | |
 | Widescreen on/off | F9 | |
 | Fullscreen | F11, Alt+Enter | |
-| Quit | Esc | |
+| Pause menu | Esc | Start |
 
 On the Upright cabinet the cast button starts a game; the start keys
 press it too.

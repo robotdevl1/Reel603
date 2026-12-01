@@ -145,15 +145,37 @@ start keys now press cast as well. Found on the way and fixed:
   photos, map, countdown 09..00), cast again -> "AREA 1 LODGE", then
   fishing with the jetty textured; MAME agrees.
 
+**Front end (2026-12-01): menus, logo, menu music.** (TECHNICAL.md 11a, 13)
+- `src/ui/`: title screen, main menu, Settings, Controls, Credits and the
+  pause menu over the game; keyboard, gamepad, mouse; settings saved in
+  `save/settings.ini`. Drawn by a new UI pipeline in our Vulkan renderer
+  (atlas text in Outfit via stb_truetype, rounded panels from distance
+  fields, eased animations) over an animated lake-at-sunrise background
+  from a shader (placeholder art, ours).
+- The logo is cut from the attract mode's title screen (tile layers 1 and
+  2) into `data/logo.png` by `bass_headless --extract-logo`, run by
+  `./build.sh`; the package carries it.
+- Music: the sound commands logged (`A0 10 nn` = music nn); the sound
+  board plays any piece alone (`SoundBoard::play_track`). All 64 numbers
+  rendered; 15 long pieces. Track 18 (the darkest, least percussive by
+  measurement) is the default menu music; 10 pieces offered in Settings.
+- **Checked**: every screen in `bass_headless --menu-shots` PNGs at
+  1920x1080 (and the pause menu over frame 3000); `SegaBass` opens, plays
+  the menu, quits cleanly; settings survive `--windowed`. **Not checked**:
+  the music by ear (is 18 relaxing?), the menus by hand with a pad, the
+  speed on the SER8 (aimed at; ~33 fps at 1080p on this laptop's HD 620).
+
 ## Next
 
 1. The user tries it by hand (`./SegaBass`, or the package on the
-   Bazzite PC): sound by ear, controls, widescreen.
+   Bazzite PC / SER8): the menus, the menu music by ear (pick the
+   default track), sound, controls, widescreen.
 2. Sound level against MAME's (`-wavwrite`).
 3. Compare play with MAME frame by frame.
 4. Stage 7: which analog inputs the upright reads (rod, reel, stick).
 5. Speed: idle-loop skipping, then the recompiler (stage 8).
-6. The Esc menu (stage 9's second part), settings saved.
+6. Front end: real background art to replace the shader placeholder;
+   key rebinding; per-player game options (free play) if wanted.
 
 ## Decisions and why
 

@@ -9,6 +9,10 @@
 #include "../video/scene.h"
 #include "../video/vk_renderer.h"
 #include "image.h"
+#include "../ui/logo.h"
+#include "../ui/canvas.h"
+#include "../ui/frontend.h"
+#include "../ui/settings.h"
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -49,6 +53,102 @@ void apply_inputs(m3::Model3& b, const std::vector<Press>& presses) {
 }
 }
 
+static void write_wav(const std::string& path, const std::vector<int16_t>& wav) {
+    FILE* f = fopen(path.c_str(), "wb");
+    if (!f) return;
+    uint32_t bytes = uint32_t(wav.size() * 2);
+    auto u32 = [&](uint32_t v) { fwrite(&v, 4, 1, f); };
+    auto u16 = [&](uint16_t v) { fwrite(&v, 2, 1, f); };
+    fwrite("RIFF", 1, 4, f); u32(36 + bytes); fwrite("WAVEfmt ", 1, 8, f); u32(16); u16(1); u16(2);
+    u32(44100); u32(44100 * 4); u16(4); u16(16); fwrite("data", 1, 4, f); u32(bytes);
+    fwrite(wav.data(), 2, wav.size(), f);
+    fclose(f);
+}
+
+// the front end offscreen: a scripted walk through its screens, a PNG at
+// each point of interest (pause_at: the pause menu over that game frame)
+static int run_menu_shots(m3::Model3& board, const std::string& data, const std::string& out, int w, int h, uint64_t pause_at) {
+    std::string err;
+    m3::VkRenderer gpu;
+    if (!gpu.init({}, err)) { fprintf(stderr, "%s\n", err.c_str()); return 1; }
+    m3::RenderSettings rs;
+    rs.width = w; rs.height = h; rs.widescreen = true;
+    gpu.set_output(rs);
+    ui::Canvas canvas;
+    if (!canvas.init(err)) { fprintf(stderr, "%s\n", err.c_str()); return 1; }
+    std::vector<uint32_t> logo;
+    int lw = 0, lh = 0;
+    if (ui::load_png(data + "/logo.png", logo, lw, lh)) canvas.set_logo(logo, lw, lh);
+    if (canvas.layout(w, h)) gpu.set_ui_atlas(canvas.atlas().data(), canvas.atlas_w(), canvas.atlas_h());
+    ui::Settings st;
+    ui::FrontEnd fe;
+    fe.init(&st);
+    struct Step { float t; int what; const char* shot; }; // what: 0 none, 1 any, 2.. nav
+    enum { NONE, ANY, UP, DOWN, LEFT, RIGHT, ACCEPT, BACK };
+    std::vector<Step> script;
+    m3::Scene scene;
+    bool over_game = false;
+    if (pause_at) {
+        // the game to that frame, then its picture under the pause menu
+        board.sound_enabled = false;
+        board.reset();
+        board.rtc.fixed = 1764590400;
+        while (board.frame < pause_at) {
+            board.run_frame();
+            if (board.frame_3d_ready) { scene.build(board.real3d); board.frame_3d_ready = false; }
+        }
+        int layer_w = (int(496.0 * (double(w) / h) / (4.0 / 3.0)) + 1) & ~1;
+        std::vector<uint32_t> below(size_t(layer_w) * 384, 0), above(size_t(layer_w) * 384, 0);
+        m3::TileGen::draw(board, false, below.data(), layer_w);
+        m3::TileGen::draw(board, true, above.data(), layer_w);
+        gpu.set_layers(below.data(), above.data(), layer_w);
+        fe.show_pause();
+        over_game = true;
+        script = {{0.8f, NONE, "pause"}, {1.0f, DOWN, nullptr}, {1.1f, DOWN, nullptr}, {1.1f, DOWN, nullptr}, {1.6f, NONE, "pause-quit"}};
+    } else {
+        fe.show_title();
+        script = {{2.6f, NONE, "title"}, {3.0f, ANY, nullptr}, {3.45f, NONE, "title-to-main"}, {4.4f, NONE, "main"},
+                  {4.6f, DOWN, nullptr}, {5.2f, NONE, "main-settings"}, {5.4f, ACCEPT, nullptr}, {6.2f, NONE, "settings"},
+                  {6.4f, DOWN, nullptr}, {6.5f, DOWN, nullptr}, {6.6f, DOWN, nullptr}, {6.7f, DOWN, nullptr}, {7.3f, NONE, "settings-music"},
+                  {7.5f, BACK, nullptr}, {7.7f, DOWN, nullptr}, {7.8f, ACCEPT, nullptr}, {8.6f, NONE, "controls"},
+                  {8.8f, BACK, nullptr}, {9.0f, DOWN, nullptr}, {9.1f, ACCEPT, nullptr}, {9.9f, NONE, "credits"}};
+    }
+    const float dt = 1.0f / 60.0f;
+    size_t k = 0;
+    std::vector<uint32_t> rgba;
+    for (int f = 0; k < script.size(); f++) {
+        float t = float(f) * dt;
+        ui::Input in;
+        std::vector<const char*> shots;
+        while (k < script.size() && script[k].t <= t) {
+            switch (script[k].what) {
+            case ANY: in.any_press = true; break;
+            case UP: in.nav.push_back(ui::Nav::Up); break;
+            case DOWN: in.nav.push_back(ui::Nav::Down); break;
+            case LEFT: in.nav.push_back(ui::Nav::Left); break;
+            case RIGHT: in.nav.push_back(ui::Nav::Right); break;
+            case ACCEPT: in.nav.push_back(ui::Nav::Accept); break;
+            case BACK: in.nav.push_back(ui::Nav::Back); break;
+            }
+            if (script[k].shot) shots.push_back(script[k].shot);
+            k++;
+        }
+        fe.update(dt, in);
+        canvas.begin(t);
+        fe.draw(canvas, t, over_game);
+        if (shots.empty()) continue;
+        gpu.draw(over_game ? &scene : nullptr, over_game ? &board.real3d : nullptr, &canvas.frame());
+        gpu.read_back(rgba);
+        for (const char* name : shots) {
+            std::string path = out + "/" + name + ".png";
+            write_png(path.c_str(), rgba.data(), w, h);
+            printf("%s (%zu vertices)\n", path.c_str(), canvas.frame().verts.size());
+        }
+    }
+    gpu.shutdown();
+    return 0;
+}
+
 int main(int argc, char** argv) {
     std::string data = "data", out = "out/headless";
     uint64_t frames = 600, shot_every = 0;
@@ -64,6 +164,11 @@ int main(int argc, char** argv) {
     std::set<uint32_t> pcs;
     g_pcs = &pcs;
     bool wide = false;
+    std::vector<int> jukebox;
+    std::string logo_path;
+    bool menu_shots = false;
+    uint64_t pause_at = 0;
+    double jukebox_s = 30;
     for (int i = 1; i < argc; i++) {
         std::string a = argv[i];
         auto next = [&]() -> std::string { if (i + 1 >= argc) { fprintf(stderr, "%s needs a value\n", a.c_str()); exit(2); } return argv[++i]; };
@@ -77,6 +182,11 @@ int main(int argc, char** argv) {
         else if (a == "--wide") wide = true;
         else if (a == "--wav") wav_path = next();
         else if (a == "--no-sound") no_sound = true;
+        else if (a == "--jukebox") { std::string v = next(); for (char* p = v.data(); *p;) { jukebox.push_back(int(strtol(p, &p, 0))); if (*p == ',') p++; } }
+        else if (a == "--seconds") jukebox_s = atof(next().c_str());
+        else if (a == "--extract-logo") logo_path = next();
+        else if (a == "--menu-shots") menu_shots = true;
+        else if (a == "--pause-at") pause_at = strtoull(next().c_str(), nullptr, 0);
         else if (a == "--dump-ram") dump_ram = next();
         else if (a == "--pcs") { std::string v = next(); sscanf(v.c_str(), "%llu-%llu", &pcs_from, &pcs_to); }
         else if (a == "--trace") { std::string v = next(); tr.from = strtoull(v.c_str(), nullptr, 0); auto c = v.find(':'); tr.count = c == std::string::npos ? 100000 : strtoull(v.c_str() + c + 1, nullptr, 0); }
@@ -100,6 +210,41 @@ int main(int argc, char** argv) {
     static m3::Model3 board;
     std::string err;
     if (!board.load(data, err)) { fprintf(stderr, "%s\n", err.c_str()); return 1; }
+    if (!jukebox.empty()) { // the sound board alone: each track to out/trackNN.wav
+        for (int t : jukebox) {
+            board.sound.play_track(t);
+            std::vector<int16_t> pcm;
+            board.sound.run(int(jukebox_s * m3::SoundBoard::SAMPLE_RATE), pcm);
+            char nm[256];
+            snprintf(nm, sizeof nm, "%s/track%02x.wav", out.c_str(), t);
+            write_wav(nm, pcm);
+            int peak = 0; double sum = 0;
+            for (int16_t v : pcm) { peak = std::max(peak, std::abs(int(v))); sum += double(v) * v; }
+            printf("track %02x: peak %d rms %.0f (bytes in %llu out %llu)\n", t, peak, std::sqrt(sum / double(std::max<size_t>(pcm.size(), 1))), (unsigned long long)board.sound.bytes_in, (unsigned long long)board.sound.bytes_out);
+            fflush(stdout);
+        }
+        return 0;
+    }
+    if (menu_shots) return run_menu_shots(board, data, out, gpu_w ? gpu_w : 1920, gpu_h ? gpu_h : 1080, pause_at);
+    if (!logo_path.empty()) { // run the attract mode to its title screen, cut the logo out
+        board.sound_enabled = false;
+        board.reset();
+        board.rtc.fixed = 1764590400;
+        for (uint64_t f = 0; f < ui::LOGO_FRAME + 300; f++) {
+            board.run_frame();
+            if (board.frame >= ui::LOGO_FRAME && board.frame % 30 == 0) {
+                std::vector<uint32_t> px;
+                int w = 0, h = 0;
+                if (ui::extract_logo(board, px, w, h)) {
+                    if (!write_png(logo_path.c_str(), px.data(), w, h, true)) { fprintf(stderr, "cannot write %s\n", logo_path.c_str()); return 1; }
+                    printf("logo: %dx%d from frame %llu -> %s\n", w, h, (unsigned long long)board.frame, logo_path.c_str());
+                    return 0;
+                }
+            }
+        }
+        fprintf(stderr, "the logo was not found on the title screen\n");
+        return 1;
+    }
     board.log_io = log_io;
     board.sound_enabled = !no_sound;
     board.reset();
@@ -244,16 +389,7 @@ int main(int argc, char** argv) {
         fwrite(board.ram.data(), 1, board.ram.size(), f);
         fclose(f);
     }
-    if (!wav_path.empty()) {
-        FILE* f = fopen(wav_path.c_str(), "wb");
-        uint32_t bytes = uint32_t(wav.size() * 2);
-        auto u32 = [&](uint32_t v) { fwrite(&v, 4, 1, f); };
-        auto u16 = [&](uint16_t v) { fwrite(&v, 2, 1, f); };
-        fwrite("RIFF", 1, 4, f); u32(36 + bytes); fwrite("WAVEfmt ", 1, 8, f); u32(16); u16(1); u16(2);
-        u32(44100); u32(44100 * 4); u16(4); u16(16); fwrite("data", 1, 4, f); u32(bytes);
-        fwrite(wav.data(), 2, wav.size(), f);
-        fclose(f);
-    }
+    if (!wav_path.empty()) write_wav(wav_path, wav);
     if (gpu_w) gpu.shutdown();
     return 0;
 }

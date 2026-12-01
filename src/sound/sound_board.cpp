@@ -50,6 +50,8 @@ void SoundBoard::reset() {
     to_scsp.clear();
     to_main.clear();
     byte_timer = 0;
+    standalone = false;
+    timed.clear();
     irq_level = 0;
     m68k_init();
     m68k_set_cpu_type(M68K_CPU_TYPE_68000);
@@ -58,6 +60,8 @@ void SoundBoard::reset() {
 
 void SoundBoard::run(int n, std::vector<int16_t>& out) {
     for (int i = 0; i < n; i++) {
+        while (!timed.empty() && clock >= timed.front().first) { to_scsp.push_back(timed.front().second); timed.pop_front(); }
+        clock++;
         // one byte of the serial link every 320 us (10 bits at 31250 baud, ~14 samples)
         if (!to_scsp.empty() && --byte_timer <= 0) {
             scsp1.midi_in(to_scsp.front());
@@ -73,8 +77,27 @@ void SoundBoard::run(int n, std::vector<int16_t>& out) {
         out.push_back(int16_t(std::clamp(r1 + r2, -32768, 32767)));
         samples_run++;
     }
+    if (standalone) to_main.clear();
 }
 
+void SoundBoard::play_track(int track) {
+    reset();
+    standalone = true;
+    // the bytes the game sends before each piece of music (logged with
+    // BASS_LOG_UART): a MIDI reset, controller 0x50 cleared on channels
+    // 11-15, its own set-up messages, then A0 10 nn = music nn. The sound
+    // program needs time after the reset byte (FF) before it takes the
+    // music: found by trying, 0.5 s failed and 0.75 s worked. FF goes at
+    // 0.5 s, the set-up at 1 s, the music at 1.75 s.
+    static const uint8_t init[] = {0xa0, 0x00, 0x02, 0xbf, 0x50, 0x00, 0xbe, 0x50, 0x00, 0xbd, 0x50, 0x00,
+                                   0xbc, 0x50, 0x00, 0xbb, 0x50, 0x00, 0xa8, 0x70, 0x00, 0xa0, 0x01, 0xe3,
+                                   0xa0, 0x03, 0x80, 0xa8, 0x75, 0x50};
+    const uint64_t t0 = clock;
+    timed.push_back({t0 + SAMPLE_RATE / 2, 0xff});
+    for (uint8_t b : init) timed.push_back({t0 + SAMPLE_RATE, b});
+    if (track >= 0)
+        for (uint8_t b : {uint8_t(0xa0), uint8_t(0x10), uint8_t(track)}) timed.push_back({t0 + SAMPLE_RATE * 7 / 4, b});
+}
 // 68000 map: 0x000000 RAM 1 (SCSP 1's), 0x100000 SCSP 1, 0x200000 RAM 2,
 // 0x300000 SCSP 2, 0x400000 control, 0x600000 program, 0x800000 samples
 // (first 2 MB), 0xA00000 samples + 2 MB (4 MB), 0xE00000 samples + 6 MB.

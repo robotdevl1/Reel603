@@ -13,6 +13,20 @@ namespace m3 {
 struct Scene;
 struct Real3D;
 
+// the front end's 2D (src/ui/): pixel positions, y down
+struct UiVertex {
+    float x, y, u, v;       // mode 0: atlas UV; mode 1: position from the shape's centre; mode 2: 0..1 on screen
+    uint32_t color;         // RGBA8 (R in the low byte), interpolated
+    float hw, hh, radius, feather; // mode 1: half size, corner radius, edge softness (px)
+    float border;           // mode 1: > 0 draws an outline this thick
+    uint32_t mode;          // 0 texture, 1 rounded rectangle, 2 the background
+};
+struct UiFrame {
+    std::vector<UiVertex> verts; // triangles
+    float time = 0;
+    float background = 0;        // > 0: the animated background under everything, this opaque
+};
+
 struct RenderSettings {
     int width = 992, height = 768;   // output picture
     bool widescreen = false;          // full-screen viewports fill the output's width
@@ -34,8 +48,13 @@ public:
     // the 2D layers below and above the 3D: RGBA8 (0xAABBGGRR), layer_w x 384;
     // layer_w > 496 for widescreen (centred, the extra on both sides)
     void set_layers(const uint32_t* below, const uint32_t* above, int layer_w);
-    // draw one frame; textures are updated from r's dirty cells
-    void draw(const Scene& scene, Real3D& r);
+    // draw one frame; textures are updated from r's dirty cells.
+    // scene/r null: no game picture (the menu); ui: drawn over everything
+    void draw(const Scene* scene, Real3D* r, const UiFrame* ui);
+    void draw(const Scene& scene, Real3D& r) { draw(&scene, &r, nullptr); }
+    // the UI's texture: RGBA8 up to ATLAS_W x ATLAS_H, uploaded with the next draw
+    static constexpr int ATLAS_W = 2048, ATLAS_H = 4096;
+    void set_ui_atlas(const uint32_t* rgba, int w, int h);
     // after draw(): copy the picture to rgba (width*height)
     void read_back(std::vector<uint32_t>& rgba);
     // after draw(): show it on the window (letterboxed to the swapchain)
@@ -76,7 +95,21 @@ private:
     Image sheets;                  // 2 layers 2048x1024 R16_UINT
     Image layer_img[2];            // below/above RGBA8
     int layer_w = 0, layer_alloc_w = 0;
-    VkSampler sampler_nearest = VK_NULL_HANDLE;
+    VkSampler sampler_nearest = VK_NULL_HANDLE, sampler_linear = VK_NULL_HANDLE;
+    Image ui_atlas;
+    std::vector<uint32_t> pending_atlas;
+    int atlas_w = 0, atlas_h = 0;
+    bool atlas_dirty = false, atlas_ready = false;
+    Buffer ui_vertices;
+    VkDescriptorSetLayout ui_dsl = VK_NULL_HANDLE;
+    VkDescriptorPool ui_dpool = VK_NULL_HANDLE;
+    VkDescriptorSet ui_dset = VK_NULL_HANDLE;
+    VkPipelineLayout ui_layout = VK_NULL_HANDLE;
+    VkPipeline pipe_ui = VK_NULL_HANDLE, pipe_ui_bg = VK_NULL_HANDLE;
+    Image bg_img;                     // the background, drawn at a lower resolution
+    int bg_w = 0, bg_h = 0;
+    VkDescriptorSet bg_dset = VK_NULL_HANDLE;
+    bool create_ui_pipeline(std::string& err);
     Buffer staging, vertices, readback;
     bool sheets_ready = false;
     std::vector<uint32_t> pending_below, pending_above;
