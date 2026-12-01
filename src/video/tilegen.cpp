@@ -10,7 +10,9 @@
 //   4-bit pattern: 32 bytes, row y = le32 at +4y, pixel x = bits 28-4x..31-4x
 //   8-bit pattern (number = pattern >> 1): 64 bytes, row y at +8y, pixels
 //     0-3 = bytes of le32(+0) from the top, 4-7 the same of le32(+4)
-//   row scroll: le16 at char_ram + 0xF6000 + 2 (0x200 L + y), 15-bit signed in 9 bits
+//   scroll register (le32 at 0x60 + 4L): bit 31 enable, 16-24 Y, 0-8 X, bit 15 line
+//     scroll on: then line y's X scroll is le16 at char_ram + 0xF6000 + 2 (0x200 L + y)
+//     instead of the register's (plain pixels, wrapping at 512; TECHNICAL.md 4)
 //   row stencil: le32 at char_ram + 0xF7000 + 4 y: layers 0/1 use the high
 //     half, 2/3 the low half; layer 1 and 3 take the inverse; one bit per 32 pixels
 #include "tilegen.h"
@@ -37,8 +39,9 @@ void draw_layer(const Model3& b, int layer, uint32_t* rgba, int width, int debug
 
     for (int y = 0; y < TileGen::H; y++) {
         int ty = (sy + y) & 0x1ff;
-        int rowscroll = le16(chars + 0xf6000 + 2 * (layer * 0x200 + y)) & 0x7fff;
-        if (rowscroll & 0x100) rowscroll |= ~0x1ff;
+        // bit 15 of the scroll register: this line's X scroll comes from the line table
+        // (in place of the register's; the table keeps stale values once it is off)
+        int lsx = (data & 0x8000) ? le16(chars + 0xf6000 + 2 * (layer * 0x200 + y)) : sx;
         uint32_t m = le32(chars + 0xf7000 + 4 * (y & 0x1ff));
         uint16_t rowmask = uint16_t((layer & 2) ? m : (m >> 16));
         if (layer & 1) rowmask ^= 0xffff;
@@ -46,7 +49,7 @@ void draw_layer(const Model3& b, int layer, uint32_t* rgba, int width, int debug
         const int xoff = (width - TileGen::W) / 2;
         for (int dx = 0; dx < width; dx++) {
             int x = dx - xoff;
-            int srcx = (sx + x + rowscroll * 2) & 0x1ff;
+            int srcx = (lsx + x) & 0x1ff;
             if (!(rowmask & (1 << (srcx >> 5))) && !(debug & 2)) continue;
             int tile_index = (ty >> 3) * 64 + (srcx >> 3);
             uint32_t w = le32(tiles + (tile_index & ~1) * 2);

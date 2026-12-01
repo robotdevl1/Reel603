@@ -340,6 +340,19 @@ int main(int argc, char** argv) {
         board.audio.clear();
         // the scene as the last display list of this frame left it
         if (gpu_w && board.frame_3d_ready) { scene.build(board.real3d); board.frame_3d_ready = false; }
+        if (getenv("BASS_WATCH_LINESCROLL")) { // frames where a layer enables its line table, or the tables change
+            static uint32_t last_regs[4], last_hash;
+            uint32_t h = 2166136261u;
+            for (int i = 0; i < 0x1000; i++) h = (h ^ board.char_ram[0xf6000 + i]) * 16777619u;
+            for (int L = 0; L < 4; L++) {
+                uint64_t reg = board.layer_scroll[L >> 1];
+                uint32_t v = __builtin_bswap32((L & 1) ? uint32_t(reg) : uint32_t(reg >> 32));
+                if ((v ^ last_regs[L]) & 0x8000) printf("linescroll: frame %llu layer %d reg %08x\n", (unsigned long long)board.frame, L, v);
+                last_regs[L] = v;
+            }
+            if (h != last_hash) printf("linescroll: frame %llu tables changed\n", (unsigned long long)board.frame);
+            last_hash = h;
+        }
         bool shot = shots.count(board.frame) || (shot_every && board.frame % shot_every == 0);
         if (shot && getenv("BASS_SCENE_STATS")) {
             m3::Scene sc;
@@ -369,6 +382,35 @@ int main(int argc, char** argv) {
                 snprintf(nm, sizeof nm, "%s/sheet%d_f%llu.png", out.c_str(), pg, (unsigned long long)board.frame);
                 write_png(nm, img.data(), 2048, 1024);
             }
+        }
+        if (shot && getenv("BASS_DUMP_TILEGEN")) { // scroll registers, line tables, stencil masks (runs of equal lines)
+            char nm[256];
+            snprintf(nm, sizeof nm, "%s/tilegen_f%llu.txt", out.c_str(), (unsigned long long)board.frame);
+            FILE* tf = fopen(nm, "w");
+            fprintf(tf, "scroll %016llx %016llx priority %08x\n", (unsigned long long)board.layer_scroll[0],
+                    (unsigned long long)board.layer_scroll[1], board.layer_priority);
+            for (int L = 0; L < 4; L++) {
+                uint64_t reg = board.layer_scroll[L >> 1];
+                uint32_t v = __builtin_bswap32((L & 1) ? uint32_t(reg) : uint32_t(reg >> 32));
+                fprintf(tf, "layer %d reg %08x\n", L, v);
+            }
+            auto le16 = [&](uint32_t a) { return unsigned(board.char_ram[a] | board.char_ram[a + 1] << 8); };
+            auto le32 = [&](uint32_t a) { return unsigned(le16(a) | le16(a + 2) << 16); };
+            for (int L = 0; L < 4; L++) {
+                int y0 = 0;
+                for (int y = 1; y <= 512; y++)
+                    if (y == 512 || le16(0xf6000 + 2 * (L * 0x200 + y)) != le16(0xf6000 + 2 * (L * 0x200 + y0))) {
+                        fprintf(tf, "linescroll L%d y %3d-%3d: %04x\n", L, y0, y - 1, le16(0xf6000 + 2 * (L * 0x200 + y0)));
+                        y0 = y;
+                    }
+            }
+            int y0 = 0;
+            for (int y = 1; y <= 512; y++)
+                if (y == 512 || le32(0xf7000 + 4 * y) != le32(0xf7000 + 4 * y0)) {
+                    fprintf(tf, "mask y %3d-%3d: %08x\n", y0, y - 1, le32(0xf7000 + 4 * y0));
+                    y0 = y;
+                }
+            fclose(tf);
         }
         if (shot && getenv("BASS_SHOW_TILEGEN")) {
             for (int dbg : {0, 2, 6}) for (int L = 0; L < 4; L++) {

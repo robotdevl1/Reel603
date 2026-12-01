@@ -216,11 +216,18 @@ start keys now press cast as well. Found on the way and fixed:
   pad; rod Y's direction against the real cabinet (the cast button alone
   casts here).
 
-**Where it stands at the end of this session (2026-12-01).**
-- Committed: `cf22ebf` (calibration, first-boot hang, no progress bar),
-  **not pushed yet**; `dist/SegaBass.tar.gz` holds it.
-- Being worked on when the session ended: the split text on the
-  catch screen (TECHNICAL.md 4, "Open"). Nothing of it is committed.
+**The catch screen's split text fixed (2026-12-01).** (TECHNICAL.md 4)
+- The user saw the catch screen's panels split to the screen's edges. A
+  catch scripted headless (910 g bass) showed why: the game turns a
+  layer's line scroll on with bit 15 of its scroll register only while it
+  animates ("Fish!!", the lure banner), then leaves the last table behind;
+  we (as MAME) applied the table always, doubled. Now the table is used
+  only with bit 15 on, its value as the line's X scroll.
+- **Checked** in GPU shots, 4:3 and 16:9: the catch screen (AVERAGE /
+  WEIGHT 910 g), TIME IS UP !!, Fish!!, the lure banner all whole and in
+  place; attract unchanged; the logo the same. **Not checked**: by hand;
+  the stencil mask's bit order (every mask seen is all ones).
+- `cf22ebf` and this are not pushed yet.
 
 ## Next
 
@@ -228,9 +235,6 @@ Where it stands (2026-12-01, `cd4e2d7` pushed): the game boots fast from
 the menu, plays at full speed with sound, English text and free play; the
 user is away and comes back to this list.
 
-0. **Fix the catch screen's split text** (TECHNICAL.md 4, "Open"):
-   script a catch headless, log the tile scroll/stencil state there,
-   decide between MAME's and Supermodel's line-scroll models.
 1. **The user tries it by hand** on the Bazzite PC / SER8 (the package in
    `dist/` rebuilt with the calibration and first-boot fixes): play with a
    gamepad, a first boot from an empty save, rebinding with a pad.
@@ -277,8 +281,6 @@ user is away and comes back to this list.
   what makes widescreen and high resolutions possible.
 
 ## Open problems
-
-- The catch screen's text is split to the screen's edges (TECHNICAL.md 4).
 
 - The arcade's INPUT TEST screen draws its lines squashed together (rows
   ~8 px apart; the TEST MENU itself is spaced normally). Not compared with

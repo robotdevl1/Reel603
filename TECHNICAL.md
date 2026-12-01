@@ -231,32 +231,41 @@ colour `(t >> 4) & 0x7ff` (4-bit) or `(t >> 8) & 0x7f` (8-bit, pattern >> 1).
 pattern rows at +8y: pixels 0-3 = bytes of le32(+0) from the top, 4-7 of
 le32(+4). Registers `0xF1180000`: 0x20 top 16 bits = priority (bit L:
 layer above the 3D; bit 4+L: 4-bit layer), 0x60-0x6C = le32 per layer
-(bit 31 enable, bits 16-24 Y scroll, 0-8 X scroll). Per-line scroll: le16
-at `0xF10F6000 + 2(0x200 L + y)`; per-line stencil le32 at `0xF10F7000 + 4y`
+(bit 31 enable, bits 16-24 Y scroll, 0-8 X scroll, bit 15 line scroll on).
+Per-line X scroll (when bit 15 is on): le16 at `0xF10F6000 + 2(0x200 L + y)`;
+per-line stencil le32 at `0xF10F7000 + 4y`
 (layers 0/1 high half, 2/3 low; layers 1/3 inverted; a bit per 32 source
 pixels). Order: below the 3D 3, 2, 1, 0; above it 3, 2, 0, 1. The attract
 mode's sky is an 8-bit tile layer.
 
-**Open: the catch screen's text is split (user, 2026-12-01).** When a fish
-is landed, the big panels (left "[AVE]RAGE / BONUS / SCO[RE]", right
-"AWA[RD] / TIME / ...") are cut off at the 4:3 picture's left and right
-edges, also in widescreen (so not just placed too far out: wrapped or
-masked wrongly); they should sit nearer the middle. Two models of the
-horizontal scroll:
-- **Ours, as MAME's** `draw_layer`: the line table value (9-bit signed) x2
-  is always added to the register's X scroll; the source wraps at 512; the
-  stencil mask is looked up at the scrolled source x. (MAME's own loop also
-  leaves the part scrolled off a row blank instead of wrapping it.)
-- **Supermodel's notes**: bit 15 of the layer's scroll register turns the
-  line table on, its value then *replaces* the X scroll (plain pixels,
-  wrapping); X scroll is 10 bits; the stencil mask is fixed to the screen,
-  not scrolled.
-Measured: in 14000 attract frames the game never sets bit 15, yet line
-tables are often non-zero; both models give identical attract pictures,
-so only the catch screen can decide. Next: script a catch headless (cast,
-reel in bursts, jerk the rod to set the hook; `--press` has `reel`, `up`,
-raw `aN=HEX`) and log that screen's scroll registers, line tables and
-stencil masks, then fix against them.
+**Line scroll (found 2026-12-01, the catch screen's split text).** Bit 15
+of a layer's scroll register (0x60-0x6C) turns its line table on; line y's
+X scroll is then the table's le16 at `0xF10F6000 + 2(0x200 L + y)` *in
+place of* the register's X scroll, in plain pixels, wrapping at 512 (the
+entries carry bit 15 too; it wraps away). With the bit off the table is
+ignored. This is the model in Supermodel's notes; MAME instead always adds
+the table (9-bit signed, x2) to the register's scroll, which is what we did.
+How found (catch scripted headless: `--press` from a cast at 4000-4030,
+reel 25 of every 40 frames, an `up` jerk every other burst; a 910 g bass is
+on the catch screen at frame 6000; `BASS_DUMP_TILEGEN`, `BASS_WATCH_LINESCROLL`):
+- The game sets bit 15 only while it animates a table: layer 1 for the
+  lure-name banner (frames 2695-3918 of that run, table 0x8360 sliding to
+  0x82E0), layer 0 for the "Fish!!" text (4546-4644: interleaved lines at
+  +135/-135 converging to 0 at 4593, then out to -135/+135 again).
+- It clears bit 15 and **leaves the last table behind** (layer 0, lines
+  96-287 alternating 0x8087/0x8379). The catch screen ("AVERAGE / WEIGHT"),
+  "TIME IS UP !!" and CONTINUE? are drawn on layer 0 afterwards; applying
+  the stale table pushed every other line 270 px each way: the split,
+  striped text the user saw, in 4:3 and widescreen alike.
+- Replace versus add: with the table as the X scroll the lure banner
+  settles whole at the screen's left; added x2 it settles cut off by the
+  right edge. Replace it is.
+- Checked: catch screen, TIME IS UP, Fish!!, banner in GPU shots 4:3 and
+  16:9; the attract mode unchanged; `--extract-logo` gives the same PNG.
+- **Not checked**: the stencil mask's details (bit order: Supermodel's notes
+  have the leftmost 32 pixels in bit 15, MAME's in bit 0; fixed to the
+  screen or scrolled with the layer). Every mask seen in these runs is
+  0xFFFFFFFF, so it does not show; we keep MAME's.
 
 ## 5. The CPU (`src/cpu/ppc.*`)
 
@@ -469,7 +478,10 @@ x3 (`MENU_MUSIC_GAIN`).
 - `BASS_SCENE_STATS=1`: polygons of the shot frames by texture/flags/colour;
   `BASS_DUMP_POLYS=N` with it: raw headers. `BASS_DUMP_SHEETS=1`: both
   texture pages as PNG (ARGB1555 view). `BASS_SHOW_TILEGEN=1`: layer
-  registers and per-layer pictures.
+  registers and per-layer pictures. `BASS_DUMP_TILEGEN=1`: scroll
+  registers, line tables and stencil masks (runs of equal lines) of the
+  shot frames -> `OUT/tilegen_fN.txt`. `BASS_WATCH_LINESCROLL=1`: the
+  frames where a layer's line-scroll bit changes or a table is written.
 - The 603e's MMU: the game runs with IR/DR on (MSR 0xB032) and MAME takes
   data TLB misses (vector 0x1100) on I/O addresses (e.g. the 53C810); we
   do no translation. Assumed 1:1 (nothing found otherwise yet).
