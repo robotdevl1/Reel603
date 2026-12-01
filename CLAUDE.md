@@ -78,7 +78,7 @@ SmashTVNative.
 | `src/board/` | the Model 3 board: memory map, IRQs, PCI bridge, 53C810, Real3D DMA, JTAG, EEPROM, RTC, I/O, sound link |
 | `src/video/` | tile generator, Real3D scene decoding, Vulkan renderer |
 | `src/sound/` | 68000 + SCSP (later) |
-| `src/ui/` | the front end: canvas (text, shapes), menus, settings, logo extraction |
+| `src/ui/` | the front end: canvas (text, shapes), menus, settings, key/pad bindings, logo extraction |
 | `assets/fonts/` | Outfit (OFL), embedded into the program at build time |
 | `src/main.cpp`, `src/tools/` | the SDL3 game (`SegaBass`); headless test tool (`bass_headless`) |
 | `src/video/shaders/` | GLSL, compiled by `glslc` at build time |

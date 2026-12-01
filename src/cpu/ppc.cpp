@@ -1,5 +1,6 @@
 // PowerPC 603e interpreter (our own code). See ppc.h.
 #include "ppc.h"
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cfenv>
@@ -44,12 +45,32 @@ void Cpu::reset() {
 void Cpu::tick(uint32_t n) {
     cycles += n;
     tb_frac += n;
-    while (tb_frac >= tb_divider) {
-        tb_frac -= tb_divider;
-        s.tb++;
-        uint32_t old = s.dec--;
-        if (old == 0) dec_pending = true; // 0 -> -1: bit 0 set
-    }
+    if (tb_frac < tb_divider) return;
+    uint32_t t = tb_frac / tb_divider;
+    tb_frac -= t * tb_divider;
+    s.tb += t;
+    uint32_t old = s.dec;
+    s.dec = old - t;
+    if (t > old) dec_pending = true; // passed 0 -> -1: bit 0 set
+}
+
+// A count-down delay loop, `addic. rN,rN,-1` then `bne- .-4`: the game's
+// boot waits in two of these (0x05000000 turns each, ~2.5 s). Its turns are
+// run here in one step, with the same cycles and timer ticks, leaving the
+// last two to run normally (so CR0 and XER[CA] end as they would). Stops
+// short of the decrementer going negative while interrupts are on.
+uint32_t Cpu::skip_delay_loop(uint32_t pc, uint32_t op, uint64_t target) {
+    if ((op & 0xfc00ffffu) != 0x3400ffffu || ((op >> 21) & 31) != ((op >> 16) & 31)) return 0;
+    if (bus->r32(pc + 4) != 0x4082fffcu) return 0;
+    uint32_t& r = s.r[(op >> 21) & 31];
+    if (r <= 2 || target <= cycles) return 0;
+    uint64_t k = std::min<uint64_t>(r - 2, (target - cycles) / 2);
+    if ((s.msr & MSR_EE) && int32_t(s.dec) >= 0)
+        k = std::min<uint64_t>(k, (uint64_t(s.dec) * tb_divider) / 2);
+    if (k == 0) return 0;
+    r -= uint32_t(k);
+    tick(uint32_t(k * 2));
+    return uint32_t(k);
 }
 
 void Cpu::exception(uint32_t vector, uint32_t srr1_bits, uint32_t return_pc) {
@@ -76,6 +97,7 @@ void Cpu::run(uint64_t target) {
         }
         uint32_t pc = s.pc;
         uint32_t op = bus->r32(pc);
+        if (!trace && skip_loops && (op >> 26) == 13 && skip_delay_loop(pc, op, target)) continue;
         if (trace) trace(*this, pc, op, trace_user);
         s.pc = pc + 4;
         step(op);

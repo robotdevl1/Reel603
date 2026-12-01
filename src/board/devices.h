@@ -208,6 +208,7 @@ struct Io5649 {
     uint8_t in_port[7];
     uint8_t analog[8];
     uint8_t (*port_in_cb)(void*, int) = nullptr;
+    const uint8_t* analog_src = nullptr; // the board's live analog inputs (else `analog`)
     void (*port_out_cb)(void*, int, uint8_t) = nullptr;
     void* user = nullptr;
 
@@ -225,7 +226,7 @@ struct Io5649 {
             if ((port_config >> off) & 1) return port_in_cb ? port_in_cb(user, off) : in_port[off];
             return port_value[off];
         case 0x0d: return 0x0c; // RS-422 status: nothing connected
-        case 0x0f: { uint8_t v = analog[analog_channel]; analog_channel = (analog_channel + 1) & 7; return v; }
+        case 0x0f: { uint8_t v = (analog_src ? analog_src : analog)[analog_channel]; analog_channel = (analog_channel + 1) & 7; return v; }
         default: return 0xff;
         }
     }

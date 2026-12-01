@@ -4,6 +4,7 @@
 // physical addresses (Model 3 games map 1:1 with BATs; checked in the trace).
 #pragma once
 #include <cstdint>
+#include <cstdlib>
 #include <cstring>
 
 namespace ppc {
@@ -144,6 +145,8 @@ private:
     void mtspr(uint32_t spr, uint32_t v);
     void unknown(uint32_t op);
     void tick(uint32_t n);
+    uint32_t skip_delay_loop(uint32_t pc, uint32_t op, uint64_t target);
+    bool skip_loops = getenv("BASS_NO_LOOP_SKIP") == nullptr; // the delay-loop fast path (on)
     inline void set_cr0(uint32_t v) {
         uint32_t c = (int32_t)v < 0 ? 8 : (v ? 4 : 2);
         s.cr = (s.cr & 0x0fffffff) | ((c | s.xer_so) << 28);

@@ -1,5 +1,6 @@
 // The player's settings, kept in save/settings.ini (key = value lines).
 #pragma once
+#include "bindings.h"
 #include <string>
 
 namespace ui {
@@ -20,6 +21,7 @@ struct Settings {
     int continue_time = 2;    // 0-17: the same
     bool attract_sound = true;
     int coin_setting = 1;     // kept for when free play is turned off
+    Bindings bind;            // the controls (key_<action> and pad_<action> lines)
 
     bool load(const std::string& path);
     bool save(const std::string& path) const;

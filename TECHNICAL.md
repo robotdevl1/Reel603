@@ -100,7 +100,19 @@ port B reads (0: IN0, 1: IN1), bits 5/6/7 EEPROM DI/CS/CLK. Port B: IN0
 0x20) or IN1 (EEPROM DO 0x20, service B 0x40, test B 0x80). Port C: IN2
 (cast 0x01, select 0x02). Port G: DIP switches. All active low. Analog
 (register 0x0F, auto-increment over 8 channels): 0 rod Y, 1 rod X,
-3 reel, 4 stick Y, 5 stick X (centre 0x80).
+3 reel, 4 stick Y, 5 stick X (centre 0x80; the reel rests at 0x00).
+
+**The analog inputs were never connected (fixed 2026-12-01).** The board
+kept `inputs.analog[]` but the 315-5649 read its own array, filled with
+0x80 at start: the game saw every channel at 0x80 whatever the player did,
+so the rod and the stick never moved and **the reel turned at half speed
+all the time** (the test menu's INPUT TEST showed REEL SPEED 80H). Now
+`Io5649::analog_src` points at the board's live values. Checked: INPUT
+TEST shows 00H for the reel at rest and FFH/01H with `--press
+...:right,...:reel,...:stickleft`; on the area select, rod left moves the
+cursor Lodge -> Inlet, rod right Lodge -> Cape. With no input at all the
+area cursor and the lure carousel still step on by themselves: MAME does
+the same (its own idle behaviour, not a stuck input).
 
 **The Upright starts a game with the cast button** (IN2 bit 0), not
 START (checked in MAME: start alone stays in attract). Input routine:
@@ -205,7 +217,17 @@ Our interpreter of the PowerPC 603e. Reset: MSR IP set, pc 0xFFF00100.
 PVR 0x00060103 (as MAME). Time base and decrementer tick every 4
 instructions (bus clock / 4 with one instruction per cycle, a guess at
 the real speed). No address translation: the game's BATs are stored and
-ignored (to check: that they map 1:1). Memory: 64 KB pages of host
+ignored (to check: that they map 1:1).
+
+**Delay loops** (2026-12-01): the boot waits in two count-down loops at
+0x89978 (`lis r2,0x0500; addic. r2,r2,-1; bne- .-4`, ~168 M instructions,
+~2.5 s each; frames ~120-180 and ~300-420). `Cpu::skip_delay_loop` runs
+any `addic. rN,rN,-1; bne- .-4` in one step: the same cycles, time base
+and decrementer, the last two turns left to run normally (CR0, XER[CA]),
+never past the decrementer going negative with interrupts on, never past
+the run's target. Checked: work RAM and the sound output at frame 1500
+are byte-identical with it off (`BASS_NO_LOOP_SKIP=1`). 560 boot frames:
+10.1 s -> 2.7 s on this laptop. Memory: 64 KB pages of host
 pointers (RAM, CROM, banked CROM, backup SRAM), everything else through
 the board's 64-bit handlers with masks like MAME's.
 
@@ -213,8 +235,9 @@ the board's 64-bit handlers with masks like MAME's.
 
 `--frames N`, `--shot-every K` / `--shot F,F` (2D layers to PNG in
 `--out`), `--trace FROM:COUNT` (instruction index; lines `r3 r4 r5 lr pc: op`
-like `tools/mame/trace.lua`'s), `--press FRAME[-UNTIL]:coin|start|test|service|cast|select`,
-`--log-io`. Prints the pc and Real3D counters every 60 frames.
+like `tools/mame/trace.lua`'s), `--press FRAME[-UNTIL]:coin|start|test|service|cast|select`, or the
+analog inputs held full: `left|right|up|down` (rod), `reel`,
+`stickleft|stickright`; `--log-io`. Prints the pc and Real3D counters every 60 frames.
 
 ## 7. MAME as the reference
 
@@ -293,11 +316,28 @@ Runs from its folder (SDL's base path): `data/` (romtool output), `save/`
 dropped beyond 0.25 s behind); each loop draws the latest scene and 2D
 layers and presents with FIFO (the screen's rate). The picture is drawn
 at the window's pixel size (4:3 inside it, or widescreen); the swapchain
-gets it by a blit. Controls: keys arrows = rod (and the cabinet stick),
-Space reel, Z cast, X select, 1 start, 5 coin, F2 test, F3 service, M
-mouse rod (left button cast, right reel); gamepad left stick rod, right
-stick / d-pad stick, right trigger reel, A cast, B select, Start, Back
-coin. Which analog channels the upright reads is not checked yet.
+gets it by a blit.
+
+**The boot is fast-forwarded**: the game draws nothing until frame ~440
+(the delay loops above and its self-tests; the first picture, PRESS START
+/ FREE PLAY, at 440). While `board.frame < BOOT_FRAMES` (435) `SegaBass`
+runs as many frames as fit in ~12 ms per screen frame, drops their
+(silent) sound and shows a progress bar. Play -> the SEGA logo: 2.9 s on
+this laptop (it was ~7.6 s at arcade speed); a first boot with a blank
+EEPROM runs twice (3c) and takes ~5.5 s.
+
+**Controls** come from the player's bindings (`ui/bindings.*`, 13): one
+key and one gamepad input per cabinet input (rod left/right/up/down,
+reel, cast, select, lure stick x4, start, coin, test, service), stored as
+SDL names (`Left`, `Left Shift`; `a`, `leftx-`, `righttrigger`) and
+resolved to scancodes / pad reads. The keyboard is read from
+`SDL_GetKeyboardState` each frame (no stuck keys after the pause menu);
+sticks and triggers count from 0.15 out, rescaled to 0..1; the rod is
+right minus left. Defaults: arrows rod and lure stick, Space reel, Z cast,
+X select, 1 start, 5 coin, F2 test, F3 service; pad left stick rod, right
+stick lure stick, RT reel, A cast, B select, Back coin. Fixed (not
+bindable): Esc / pad Start pause, F9, F11, M mouse rod (left button cast,
+right reel).
 
 ## 10. The portable package (`tools/build_ubuntu24.sh`)
 
@@ -399,6 +439,16 @@ Quit game). Keyboard, gamepad (stick with repeat) and mouse (hover,
 click, slider drag-to-point). `--no-menu` (and `--frames`) go straight to
 the game.
 
+- **Controls screen** (2026-12-01): a scrolling list of every cabinet
+  input with its key and pad input (two columns of key caps). Accept on a
+  row waits up to 8 s for a key, a pad button, or a stick/trigger pushed
+  past 0.6 (an edge, so a resting stick does not count); Esc or pad Start
+  cancels, Delete unbinds both; Escape, F9, F11, M and pad Start are
+  refused. "Reset to defaults" restores them. Saved as `key_<action>` /
+  `pad_<action>` lines in `settings.ini` (`none` = unbound; names may hold
+  spaces). The same key may drive two inputs (the arrows move the rod and
+  the lure stick by default). Long lists scroll in any panel (rows fade
+  at its edges, a thin bar shows where).
 - **Drawing**: `ui::Canvas` builds `m3::UiFrame` triangles: mode 0 atlas
   texture (text, logo), mode 1 rounded rectangle from a signed distance
   (soft shadows = a wide feather, outlines = `border`), mode 2 the

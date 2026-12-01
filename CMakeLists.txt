@@ -122,6 +122,7 @@ add_library(bass_ui STATIC
   src/ui/canvas.cpp
   src/ui/frontend.cpp
   src/ui/settings.cpp
+  src/ui/bindings.cpp
   src/ui/logo.cpp
   ${FONT_SRCS}
 )

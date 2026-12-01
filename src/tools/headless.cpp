@@ -3,7 +3,8 @@
 //
 //   bass_headless [--data DIR] [--frames N] [--shot-every K] [--shot F,F,..]
 //                 [--out DIR] [--trace FROM:COUNT] [--log-io]
-//                 [--press FRAME-UNTIL:NAME,...]
+//                 [--press FRAME-UNTIL:NAME,...]   (coin start cast select test service,
+//                  left right up down reel stickleft stickright: analog held full)
 #include "../board/model3.h"
 #include "../video/tilegen.h"
 #include "../video/scene.h"
@@ -14,6 +15,7 @@
 #include "../ui/frontend.h"
 #include "../ui/settings.h"
 #include <cstdio>
+#include <cstring>
 #include <cstdlib>
 #include <cstring>
 #include <string>
@@ -41,6 +43,8 @@ void pcs_fn(ppc::Cpu&, uint32_t pc, uint32_t, void*) { g_pcs->insert(pc); }
 struct Press { uint64_t from, until; std::string name; };
 void apply_inputs(m3::Model3& b, const std::vector<Press>& presses) {
     b.inputs.in0 = 0xff; b.inputs.in1 = 0xff; b.inputs.in2 = 0xff;
+    static const uint8_t rest[8] = {0x80, 0x80, 0xff, 0x00, 0x80, 0x80, 0xff, 0xff};
+    memcpy(b.inputs.analog, rest, 8);
     for (auto& p : presses) {
         if (b.frame < p.from || b.frame > p.until) continue;
         if (p.name == "coin") b.inputs.in0 &= ~0x01;
@@ -49,6 +53,14 @@ void apply_inputs(m3::Model3& b, const std::vector<Press>& presses) {
         else if (p.name == "start") b.inputs.in0 &= ~0x10;
         else if (p.name == "cast") b.inputs.in2 &= ~0x01;
         else if (p.name == "select") b.inputs.in2 &= ~0x02;
+        // analog: rod (AN1 X, AN0 Y), reel (AN3), stick (AN5 X, AN4 Y)
+        else if (p.name == "left") b.inputs.analog[1] = 0x01;
+        else if (p.name == "right") b.inputs.analog[1] = 0xff;
+        else if (p.name == "up") b.inputs.analog[0] = 0x01;
+        else if (p.name == "down") b.inputs.analog[0] = 0xff;
+        else if (p.name == "reel") b.inputs.analog[3] = 0xff;
+        else if (p.name == "stickleft") b.inputs.analog[5] = 0x01;
+        else if (p.name == "stickright") b.inputs.analog[5] = 0xff;
     }
 }
 }
@@ -84,7 +96,7 @@ static int run_menu_shots(m3::Model3& board, const std::string& data, const std:
     ui::FrontEnd fe;
     fe.init(&st);
     struct Step { float t; int what; const char* shot; }; // what: 0 none, 1 any, 2.. nav
-    enum { NONE, ANY, UP, DOWN, LEFT, RIGHT, ACCEPT, BACK };
+    enum { NONE, ANY, UP, DOWN, LEFT, RIGHT, ACCEPT, BACK, KEY_Q };
     std::vector<Step> script;
     m3::Scene scene;
     bool over_game = false;
@@ -112,8 +124,13 @@ static int run_menu_shots(m3::Model3& board, const std::string& data, const std:
                   {6.4f, DOWN, nullptr}, {6.5f, DOWN, nullptr}, {6.6f, DOWN, nullptr}, {6.7f, DOWN, nullptr}, {7.3f, NONE, "settings-music"},
                   {7.5f, BACK, nullptr}, {7.7f, DOWN, nullptr}, {7.8f, ACCEPT, nullptr},
                   {8.1f, DOWN, nullptr}, {8.2f, DOWN, nullptr}, {8.9f, NONE, "arcade"},
-                  {9.1f, BACK, nullptr}, {9.3f, DOWN, nullptr}, {9.4f, ACCEPT, nullptr}, {10.2f, NONE, "controls"},
-                  {10.4f, BACK, nullptr}, {10.6f, DOWN, nullptr}, {10.7f, ACCEPT, nullptr}, {11.5f, NONE, "credits"}};
+                  {9.1f, BACK, nullptr}, {9.3f, DOWN, nullptr}, {9.4f, ACCEPT, nullptr}, {10.2f, NONE, "controls"}};
+        // down the Controls list to "Insert a coin", change its key to Q
+        for (int i = 0; i < 12; i++) script.push_back({10.4f + 0.05f * float(i), DOWN, nullptr});
+        std::vector<Step> rest = {{11.6f, NONE, "controls-scrolled"}, {11.7f, ACCEPT, nullptr}, {12.2f, NONE, "controls-capture"},
+                  {12.4f, KEY_Q, nullptr}, {12.9f, NONE, "controls-bound"},
+                  {13.1f, BACK, nullptr}, {13.3f, DOWN, nullptr}, {13.4f, ACCEPT, nullptr}, {14.2f, NONE, "credits"}};
+        script.insert(script.end(), rest.begin(), rest.end());
     }
     const float dt = 1.0f / 60.0f;
     size_t k = 0;
@@ -131,6 +148,7 @@ static int run_menu_shots(m3::Model3& board, const std::string& data, const std:
             case RIGHT: in.nav.push_back(ui::Nav::Right); break;
             case ACCEPT: in.nav.push_back(ui::Nav::Accept); break;
             case BACK: in.nav.push_back(ui::Nav::Back); break;
+            case KEY_Q: in.key_name = "Q"; break;
             }
             if (script[k].shot) shots.push_back(script[k].shot);
             k++;

@@ -35,11 +35,15 @@ boots the arcade board; **Game options** has the arcade board's own
 settings: region (English or Japanese text), free play, difficulty and
 the game and continue times; **Settings** has fullscreen, widescreen, a frame
 counter, the volume and the menu's music (saved in `save/settings.ini`);
-**Controls** lists every key and button. In the game, **Esc** (or the
+**Controls** lists every input with its key and gamepad button: select
+one and press the key or button you want (Esc cancels, Delete unbinds,
+"Reset to defaults" puts them back). In the game, **Esc** (or the
 pad's Start) opens the pause menu: resume, settings, back to the menu or
-quit. `--no-menu` goes straight to the game.
+quit. `--no-menu` goes straight to the game. After **Play** the arcade
+board's boot (a black screen on the cabinet) runs fast behind a progress
+bar.
 
-## Controls (first version)
+## Controls (the defaults; change them in the menu)
 
 | | Keyboard | Gamepad |
 |---|---|---|
@@ -47,6 +51,7 @@ quit. `--no-menu` goes straight to the game.
 | Reel | Space (or right mouse button) | right trigger |
 | Cast | Z (or left mouse button) | A |
 | Select | X | B |
+| Lure stick | arrow keys | right stick |
 | Start (= cast) / coin | 1 / 5 | A / Back |
 | Test / service | F2 / F3 | |
 | Widescreen on/off | F9 | |

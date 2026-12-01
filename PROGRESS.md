@@ -180,19 +180,47 @@ start keys now press cast as well. Found on the way and fixed:
   fix. **Not checked**: by hand in the window; USA's weight units; event
   and tournament modes (left out of the menu).
 
+**Controls fixed, rebinding, fast boot (2026-12-01).** (TECHNICAL.md 3a, 5, 9, 13)
+- The user's report from Bazzite: "the controls seem to be pressing RIGHT
+  constantly", and a long wait after Play. Found: **the analog inputs
+  never reached the I/O chip**: the game saw 0x80 on every channel (rod
+  and stick frozen, the reel turning at half speed all the time). Fixed.
+- Every cabinet input can be bound to a key and a gamepad input in the
+  Controls screen (now a scrolling list); saved in `settings.ini`.
+- The boot (nothing on screen until frame ~440, two 2.5 s delay loops) is
+  fast-forwarded with a progress bar: Play -> SEGA logo 2.9 s here (was
+  ~7.6 s); the CPU runs count-down delay loops in one step (exact).
+- **Checked**: INPUT TEST values; the rod moves the area-select cursor
+  both ways; RAM and sound identical with the loop skip off; the Controls
+  screen (scroll, capture, bound) in menu shots; bindings with spaces and
+  refused keys survive save/load; SDL resolves every default name. **Not
+  checked**: by hand with a gamepad (the Bazzite PC), stick capture with a
+  real pad.
+
 ## Next
 
 1. The user tries it by hand (`./SegaBass`, or the package on the
-   Bazzite PC / SER8): the menus, the menu music by ear (pick the
-   default track), sound, controls, widescreen.
-2. Sound level against MAME's (`-wavwrite`).
-3. Compare play with MAME frame by frame.
-4. Stage 7: which analog inputs the upright reads (rod, reel, stick).
-5. Speed: idle-loop skipping, then the recompiler (stage 8).
-6. Front end: real background art to replace the shader placeholder;
-   key rebinding; per-player game options (free play) if wanted.
+   Bazzite PC / SER8): the controls now, the menus, the menu music by ear,
+   sound, widescreen.
+2. A shareable package: the program imports the player's zip itself
+   (romtool in C++, logo extraction at first run), so the package holds
+   none of the game; see Decisions.
+3. Sound level against MAME's (`-wavwrite`).
+4. Compare play with MAME frame by frame.
+5. Front end: real background art to replace the shader placeholder.
 
 ## Decisions and why
+
+- **Sharing** (2026-12-01, the user asked): the program itself holds no
+  part of the game (the interpreter reads the ROMs at run time, as MAME
+  does); only `data/` and `logo.png` in today's package come from the
+  ROMs. Moving the ROM import into the program makes a package that can
+  be shared, the player adding only their zip. A build-time static
+  recompiler would put translated Sega code in the binary (not
+  shareable), and the interpreter already runs at full speed here, so the
+  recompiler (stage 8) looks unnecessary (our recommendation; the user
+  decides); if a slow machine ever needs more speed, a run-time JIT keeps
+  sharing possible.
 
 - **Own code only, no snicolast lineage** (user): `../Daytona2Native` and
   `../ScudRaceNative` (snicolast-based) are not used, not even as layout.

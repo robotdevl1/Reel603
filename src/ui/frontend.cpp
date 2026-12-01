@@ -19,7 +19,7 @@ const std::vector<FrontEnd::Item>& FrontEnd::items() const {
         {"Play", "Boot the arcade board, then cast to start fishing.", BUTTON, PLAY},
         {"Settings", "Display, sound and the menu's music.", BUTTON, OPEN_SETTINGS},
         {"Game options", "The arcade board's own settings: language, free play, difficulty, time.", BUTTON, OPEN_ARCADE},
-        {"Controls", "Keyboard, gamepad and mouse.", BUTTON, OPEN_CONTROLS},
+        {"Controls", "See and change the keys and gamepad buttons.", BUTTON, OPEN_CONTROLS},
         {"Credits", "Who made what, and the licences.", BUTTON, OPEN_CREDITS},
         {"Quit", "Back to the desktop.", BUTTON, QUIT},
     };
@@ -27,7 +27,7 @@ const std::vector<FrontEnd::Item>& FrontEnd::items() const {
         {"Resume", "Back to the lake.", BUTTON, RESUME},
         {"Settings", "Display, sound and the menu's music.", BUTTON, OPEN_SETTINGS},
         {"Game options", "The arcade board's own settings (they apply when the game next starts).", BUTTON, OPEN_ARCADE},
-        {"Controls", "Keyboard, gamepad and mouse.", BUTTON, OPEN_CONTROLS},
+        {"Controls", "See and change the keys and gamepad buttons.", BUTTON, OPEN_CONTROLS},
         {"Quit to menu", "End this game and go back to the main menu.", BUTTON, QUIT_TO_MENU},
         {"Quit game", "Back to the desktop.", BUTTON, QUIT},
     };
@@ -53,12 +53,29 @@ const std::vector<FrontEnd::Item>& FrontEnd::items() const {
         {"Attract sound", "Sound in the attract mode, between games.", TOGGLE, ATTRACT_SOUND},
         {"Back", "Kept in the board's EEPROM, as on the cabinet; they apply when the game starts.", BUTTON, BACK},
     };
+    static const std::vector<Item> controls_items = [] {
+        const char* bind_hint = "Select, then press the key or the gamepad button (or move a stick) to use. Esc cancels, Delete unbinds.";
+        std::vector<Item> v;
+        auto sec = [&](const char* name) { v.push_back({name, "", SECTION, NONE}); };
+        auto bind = [&](int a) { v.push_back({action_label(a), bind_hint, BIND, BIND_ACTION, a}); };
+        sec("Rod and reel");
+        for (int a : {ROD_LEFT, ROD_RIGHT, ROD_UP, ROD_DOWN, REEL, CAST, SELECT}) bind(a);
+        sec("Lure stick");
+        for (int a : {LURE_LEFT, LURE_RIGHT, LURE_UP, LURE_DOWN}) bind(a);
+        sec("Cabinet");
+        for (int a : {START, COIN, TEST, SERVICE}) bind(a);
+        sec("");
+        v.push_back({"Reset to defaults", "Every key and button back to how it came.", BUTTON, RESET_BINDS});
+        v.push_back({"Back", "Esc or the pad's Start: pause menu. F9 widescreen, F11 fullscreen, M: the rod with the mouse.", BUTTON, BACK});
+        return v;
+    }();
     static const std::vector<Item> back_only = {{"Back", "", BUTTON, BACK}};
     switch (screen) {
     case MAIN: return main_items;
     case PAUSE: return pause_items;
     case SETTINGS: return settings_items;
     case ARCADE: return arcade_items;
+    case CONTROLS: return controls_items;
     default: return back_only;
     }
 }
@@ -101,6 +118,8 @@ void FrontEnd::go(Screen s, bool push) {
     item_anim.assign(items().size(), 0.0f);
     knob_anim.assign(items().size(), -1.0f);
     hits.clear();
+    capture = -1;
+    scroll = scroll_target = 0;
 }
 
 void FrontEnd::back() {
@@ -179,6 +198,12 @@ Request FrontEnd::activate(const Item& it, int dir, float mx) {
     case OPEN_CONTROLS: go(CONTROLS); return Request::None;
     case OPEN_CREDITS: go(CREDITS); return Request::None;
     case OPEN_ARCADE: go(ARCADE); return Request::None;
+    case BIND_ACTION:
+        for (size_t i = 0; i < items().size(); i++)
+            if (items()[i].id == BIND_ACTION && items()[i].action == it.action) capture = int(i);
+        capture_t = 0;
+        return Request::None;
+    case RESET_BINDS: settings->bind = Bindings(); return Request::ControlsChanged;
     case FREE_PLAY: settings->free_play = !settings->free_play; return Request::ArcadeChanged;
     case ATTRACT_SOUND: settings->attract_sound = !settings->attract_sound; return Request::ArcadeChanged;
     case REGION: case DIFFICULTY: case GAME_TIME: case CONTINUE_TIME: {
@@ -242,6 +267,17 @@ Request FrontEnd::update(float dt, const Input& in) {
             go(MAIN, false);
             title_out = 0;
         }
+        return Request::None;
+    }
+
+    // waiting for the key or button for a control
+    if (capture >= 0) {
+        capture_t += frame_dt;
+        Binding& b = settings->bind[items()[size_t(capture)].action];
+        if (in.cancel || in.mouse_click || capture_t > 8.0f) { capture = -1; return Request::None; }
+        if (in.clear) { b.key.clear(); b.pad.clear(); capture = -1; return Request::ControlsChanged; }
+        if (!in.key_name.empty() && !key_reserved(in.key_name)) { b.key = in.key_name; capture = -1; return Request::ControlsChanged; }
+        if (!in.pad_name.empty() && !pad_reserved(in.pad_name)) { b.pad = in.pad_name; capture = -1; return Request::ControlsChanged; }
         return Request::None;
     }
 
@@ -350,41 +386,75 @@ void FrontEnd::draw_list(Canvas& c, float x0, float y0, float alpha) {
 void FrontEnd::draw_panel_rows(Canvas& c, float x, float y, float w, float alpha) {
     float s = c.s(), dt = frame_dt;
     const auto& it = items();
-    float row_h = 64 * s, sec_h = 54 * s;
-    float total = 24 * s;
-    for (const Item& i : it) total += i.kind == SECTION ? sec_h : row_h;
-    total += 16 * s;
+    bool binds = screen == CONTROLS;
+    float row_h = (binds ? 56 : 64) * s, sec_h = (binds ? 48 : 54) * s;
+    auto height = [&](const Item& i) { return i.kind == SECTION ? (i.label.empty() ? sec_h * 0.4f : sec_h) : row_h; };
+    float content = 20 * s;
+    for (const Item& i : it) content += height(i);
+    content += 16 * s;
+    // a long list scrolls inside a panel that fits the window
+    float view = std::min(content, c.H() - y - 150 * s);
+    float sel_top = 20 * s, sel_hh = row_h;
+    for (size_t i = 0; i < it.size(); i++) {
+        if (int(i) == sel) { sel_hh = height(it[i]); break; }
+        sel_top += height(it[i]);
+    }
+    if (content > view) {
+        float margin = row_h * 1.5f;
+        if (sel_top - scroll_target < margin) scroll_target = sel_top - margin;
+        if (sel_top + sel_hh - scroll_target > view - margin) scroll_target = sel_top + sel_hh - view + margin;
+        scroll_target = std::clamp(scroll_target, 0.0f, content - view);
+    } else {
+        scroll_target = 0;
+    }
+    scroll = approach(scroll, scroll_target, 18.0f, dt);
+    float total = view;
     c.shadow(x, y + 14 * s, w, total, 26 * s, 46 * s, Color(0, 0, 0, 0.45f * alpha));
     c.rect(x, y, w, total, PANEL.alpha(alpha), 26 * s);
     c.rect(x, y, w, total, Color(1, 1, 1, 0.08f * alpha), 26 * s, 1.2f * s);
     hits.clear();
-    float yy = y + 20 * s;
-    float sel_y = -1;
-    for (size_t i = 0; i < it.size(); i++) {
-        if (int(i) == sel) sel_y = yy;
-        yy += it[i].kind == SECTION ? sec_h : row_h;
-    }
+    // rows show inside the panel, fading out at its edges
+    float top = y + 6 * s, bottom = y + total - 6 * s;
+    auto vis = [&](float ry, float rh) {
+        float inside = std::min(ry + rh - top, bottom - ry) / rh; // 1: wholly inside
+        return std::clamp((inside - 0.6f) / 0.4f, 0.0f, 1.0f);
+    };
+    float sel_y = y + sel_top - scroll;
     if (hl_y < 0) hl_y = sel_y;
     hl_y = approach(hl_y, sel_y, 22.0f, dt);
-    c.rect_h(x + 14 * s, hl_y + 4 * s, w - 28 * s, row_h - 8 * s, Color(1, 1, 1, 0.13f * alpha), Color(1, 1, 1, 0.05f * alpha), 16 * s);
-    c.rect(x + 22 * s, hl_y + row_h * 0.5f - 12 * s, 4.5f * s, 24 * s, ACCENT.alpha(alpha), 2.25f * s);
+    float hv = vis(hl_y, row_h) * alpha;
+    if (hv > 0) {
+        c.rect_h(x + 14 * s, hl_y + 4 * s, w - 28 * s, row_h - 8 * s, Color(1, 1, 1, 0.13f * hv), Color(1, 1, 1, 0.05f * hv), 16 * s);
+        c.rect(x + 22 * s, hl_y + row_h * 0.5f - 12 * s, 4.5f * s, 24 * s, ACCENT.alpha(hv), 2.25f * s);
+    }
 
-    yy = y + 20 * s;
+    float yy = y + 20 * s - scroll;
     float right = x + w - 40 * s;
     float wid = 290 * s;
+    float key_x = right - 470 * s, pad_x = right - 230 * s; // the Controls screen's two columns
+    if (binds) {
+        float hy = y - c.line_h(CAPTION) - 12 * s;
+        c.text(CAPTION, key_x, hy, "KEYBOARD", ACCENT.alpha(0.9f * alpha), LEFT, 3.5f);
+        c.text(CAPTION, pad_x, hy, "GAMEPAD", ACCENT.alpha(0.9f * alpha), LEFT, 3.5f);
+    }
     for (size_t i = 0; i < it.size(); i++) {
         const Item& item = it[i];
+        float h = height(item);
+        float va = vis(yy, h) * alpha;
         if (item.kind == SECTION) {
-            std::string up;
-            for (char ch : item.label) up += char(toupper(ch));
-            c.text(CAPTION, x + 40 * s, yy + sec_h - c.line_h(CAPTION) - 10 * s, up, ACCENT.alpha(0.9f * alpha), LEFT, 3.5f);
-            yy += sec_h;
+            if (va > 0 && !item.label.empty()) {
+                std::string up;
+                for (char ch : item.label) up += char(toupper(ch));
+                c.text(CAPTION, x + 40 * s, yy + sec_h - c.line_h(CAPTION) - 10 * s, up, ACCENT.alpha(0.9f * va), LEFT, 3.5f);
+            }
+            yy += h;
             continue;
         }
         float& a = item_anim[i];
         a = approach(a, int(i) == sel ? 1.0f : 0.0f, 14.0f, dt);
+        if (va <= 0) { yy += h; continue; }
         float cy = yy + row_h * 0.5f;
-        Color lab = INK.alpha((0.66f + 0.34f * a) * alpha);
+        Color lab = INK.alpha((0.66f + 0.34f * a) * va);
         c.text(BODY, x + 40 * s + a * 6 * s, cy - c.line_h(BODY) * 0.5f, item.label, lab);
         float& k = knob_anim[i];
         switch (item.kind) {
@@ -394,12 +464,12 @@ void FrontEnd::draw_panel_rows(Canvas& c, float x, float y, float w, float alpha
             k = approach(k, on ? 1.0f : 0.0f, 16.0f, dt);
             float tw = 62 * s, th = 34 * s, tx = right - tw, ty = cy - th / 2;
             Color off = Color(1, 1, 1, 0.16f);
-            Color mix = Color(off.r + (ACCENT.r - off.r) * k, off.g + (ACCENT.g - off.g) * k, off.b + (ACCENT.b - off.b) * k, (0.16f + 0.84f * k) * alpha);
+            Color mix = Color(off.r + (ACCENT.r - off.r) * k, off.g + (ACCENT.g - off.g) * k, off.b + (ACCENT.b - off.b) * k, (0.16f + 0.84f * k) * va);
             c.rect(tx, ty, tw, th, mix, th / 2);
             float kx = tx + th / 2 + k * (tw - th);
-            c.shadow(kx - 12 * s, cy - 12 * s + 2 * s, 24 * s, 24 * s, 12 * s, 4 * s, Color(0, 0, 0, 0.35f * alpha));
-            c.circle(kx, cy, 12.5f * s, Color(1, 1, 1, alpha));
-            c.text(SMALL, tx - 16 * s, cy - c.line_h(SMALL) * 0.5f, on ? "On" : "Off", INK.alpha(0.55f * alpha), RIGHT);
+            c.shadow(kx - 12 * s, cy - 12 * s + 2 * s, 24 * s, 24 * s, 12 * s, 4 * s, Color(0, 0, 0, 0.35f * va));
+            c.circle(kx, cy, 12.5f * s, Color(1, 1, 1, va));
+            c.text(SMALL, tx - 16 * s, cy - c.line_h(SMALL) * 0.5f, on ? "On" : "Off", INK.alpha(0.55f * va), RIGHT);
             break;
         }
         case SLIDER: {
@@ -409,67 +479,51 @@ void FrontEnd::draw_panel_rows(Canvas& c, float x, float y, float w, float alpha
             k = approach(k, target, 18.0f, dt);
             float sw = wid - 70 * s, sx = right - sw;
             slider_x = sx; slider_w = sw;
-            c.rect(sx, cy - 3 * s, sw, 6 * s, Color(1, 1, 1, 0.16f * alpha), 3 * s);
-            c.rect_h(sx, cy - 3 * s, std::max(sw * k, 6 * s), 6 * s, ACCENT.alpha(0.75f * alpha), ACCENT.alpha(alpha), 3 * s);
-            c.shadow(sx + sw * k - 11 * s, cy - 9 * s, 22 * s, 22 * s, 11 * s, 4 * s, Color(0, 0, 0, 0.35f * alpha));
-            c.circle(sx + sw * k, cy, (10.0f + 2.0f * a) * s, Color(1, 1, 1, alpha));
-            c.text(SMALL, sx - 22 * s, cy - c.line_h(SMALL) * 0.5f, value_text(item), INK.alpha(0.8f * alpha), RIGHT);
+            c.rect(sx, cy - 3 * s, sw, 6 * s, Color(1, 1, 1, 0.16f * va), 3 * s);
+            c.rect_h(sx, cy - 3 * s, std::max(sw * k, 6 * s), 6 * s, ACCENT.alpha(0.75f * va), ACCENT.alpha(va), 3 * s);
+            c.shadow(sx + sw * k - 11 * s, cy - 9 * s, 22 * s, 22 * s, 11 * s, 4 * s, Color(0, 0, 0, 0.35f * va));
+            c.circle(sx + sw * k, cy, (10.0f + 2.0f * a) * s, Color(1, 1, 1, va));
+            c.text(SMALL, sx - 22 * s, cy - c.line_h(SMALL) * 0.5f, value_text(item), INK.alpha(0.8f * va), RIGHT);
             break;
         }
         case CHOICE: {
             float cx0 = right - wid;
             choice_x = cx0; choice_w = wid;
-            c.rect(cx0, cy - 20 * s, wid, 40 * s, Color(1, 1, 1, (0.05f + 0.05f * a) * alpha), 20 * s);
-            c.text(HEADING, cx0 + 18 * s, cy - c.line_h(HEADING) * 0.5f - 2 * s, "‹", INK.alpha((0.35f + 0.5f * a) * alpha));
-            c.text(HEADING, right - 18 * s, cy - c.line_h(HEADING) * 0.5f - 2 * s, "›", INK.alpha((0.35f + 0.5f * a) * alpha), RIGHT);
-            c.text(BODY, cx0 + wid * 0.5f, cy - c.line_h(BODY) * 0.5f, value_text(item), INK.alpha(alpha), CENTER);
+            c.rect(cx0, cy - 20 * s, wid, 40 * s, Color(1, 1, 1, (0.05f + 0.05f * a) * va), 20 * s);
+            c.text(HEADING, cx0 + 18 * s, cy - c.line_h(HEADING) * 0.5f - 2 * s, "‹", INK.alpha((0.35f + 0.5f * a) * va));
+            c.text(HEADING, right - 18 * s, cy - c.line_h(HEADING) * 0.5f - 2 * s, "›", INK.alpha((0.35f + 0.5f * a) * va), RIGHT);
+            c.text(BODY, cx0 + wid * 0.5f, cy - c.line_h(BODY) * 0.5f, value_text(item), INK.alpha(va), CENTER);
+            break;
+        }
+        case BIND: {
+            const Binding& b = settings->bind[item.action];
+            if (capture == int(i)) {
+                float pulse = 0.55f + 0.45f * std::sin(t_total * 5.0f);
+                c.rect(key_x - 12 * s, cy - 21 * s, right - key_x + 24 * s, 42 * s, ACCENT.alpha(0.16f * va), 21 * s);
+                c.rect(key_x - 12 * s, cy - 21 * s, right - key_x + 24 * s, 42 * s, ACCENT.alpha(0.7f * pulse * va), 21 * s, 1.5f * s);
+                c.text(SMALL, key_x + 8 * s, cy - c.line_h(SMALL) * 0.5f, "Press a key or a gamepad button…", INK.alpha(va));
+            } else {
+                Color kc = INK.alpha((b.key.empty() ? 0.35f : 0.95f) * va);
+                if (b.key.empty()) c.text(BODY, key_x, cy - c.line_h(BODY) * 0.5f, "—", kc);
+                else c.keycap(key_x, cy - 17 * s, key_label(b.key), kc);
+                Color pc = INK.alpha((b.pad.empty() ? 0.35f : 0.95f) * va);
+                if (b.pad.empty()) c.text(BODY, pad_x, cy - c.line_h(BODY) * 0.5f, "—", pc);
+                else c.keycap(pad_x, cy - 17 * s, pad_label(b.pad), pc);
+            }
             break;
         }
         default: break;
         }
-        hits.push_back(Hit{x + 14 * s, yy, w - 28 * s, row_h, int(i)});
-        yy += row_h;
+        if (va > 0.5f) hits.push_back(Hit{x + 14 * s, yy, w - 28 * s, row_h, int(i)});
+        yy += h;
+    }
+    // where the list stands, when it scrolls
+    if (content > view + 1) {
+        float th = view * view / content, ty = y + (view - th) * (scroll / (content - view));
+        c.rect(x + w - 12 * s, ty + 14 * s, 4 * s, th - 28 * s, Color(1, 1, 1, 0.22f * alpha), 2 * s);
     }
     if (sel < int(it.size()) && !it[size_t(sel)].hint.empty())
         c.text(SMALL, x + 8 * s, y + total + 22 * s, it[size_t(sel)].hint, INK.alpha(0.62f * alpha));
-}
-
-void FrontEnd::draw_controls(Canvas& c, float x, float y, float w, float alpha) {
-    float s = c.s();
-    struct Row { const char* action; std::vector<const char*> keys; const char* pad; };
-    static const Row rows[] = {
-        {"Move the rod", {"←", "↑", "→", "↓"}, "Left stick"},
-        {"Cast  ·  start a game", {"Z", "1"}, "A"},
-        {"Reel in", {"Space"}, "Right trigger"},
-        {"Choose a lure", {"X"}, "B"},
-        {"Lure stick", {"←", "↑", "→", "↓"}, "Right stick  ·  D-pad"},
-        {"Insert a coin", {"5"}, "Back / View"},
-        {"Rod with the mouse", {"M"}, "—"},
-        {"Pause menu", {"Esc"}, "Start"},
-        {"Widescreen  ·  fullscreen", {"F9", "F11"}, "—"},
-        {"Test  ·  service", {"F2", "F3"}, "—"},
-    };
-    float row_h = 56 * s;
-    float total = 80 * s + row_h * float(sizeof rows / sizeof rows[0]) + 80 * s;
-    c.shadow(x, y + 14 * s, w, total, 26 * s, 46 * s, Color(0, 0, 0, 0.45f * alpha));
-    c.rect(x, y, w, total, PANEL.alpha(alpha), 26 * s);
-    c.rect(x, y, w, total, Color(1, 1, 1, 0.08f * alpha), 26 * s, 1.2f * s);
-    float c1 = x + 40 * s, c2 = x + w * 0.42f, c3 = x + w * 0.72f;
-    float yy = y + 30 * s;
-    c.text(CAPTION, c1, yy, "ACTION", ACCENT.alpha(0.9f * alpha), LEFT, 3.5f);
-    c.text(CAPTION, c2, yy, "KEYBOARD", ACCENT.alpha(0.9f * alpha), LEFT, 3.5f);
-    c.text(CAPTION, c3, yy, "GAMEPAD", ACCENT.alpha(0.9f * alpha), LEFT, 3.5f);
-    yy += 50 * s;
-    for (const Row& r : rows) {
-        float cy = yy + row_h * 0.5f;
-        c.rect(c1 - 16 * s, yy + row_h - 1 * s, w - 48 * s, 1 * s, Color(1, 1, 1, 0.05f * alpha));
-        c.text(BODY, c1, cy - c.line_h(BODY) * 0.5f, r.action, INK.alpha(0.9f * alpha));
-        float kx = c2;
-        for (const char* k : r.keys) kx += c.keycap(kx, cy - 17 * s, k, INK.alpha(alpha)) + 8 * s;
-        c.text(SMALL, c3, cy - c.line_h(SMALL) * 0.5f, r.pad, INK.alpha(0.75f * alpha));
-        yy += row_h;
-    }
-    c.text(SMALL, c1, yy + 26 * s, "On this upright cabinet the cast button starts a game: insert a coin, then cast.", INK.alpha(0.6f * alpha));
 }
 
 void FrontEnd::draw_credits(Canvas& c, float x, float y, float w, float alpha) {
@@ -516,8 +570,11 @@ void FrontEnd::draw_hints(Canvas& c, float alpha) {
     std::vector<H> hs;
     const auto& it = items();
     bool adjust = (screen == SETTINGS || screen == ARCADE) && sel < int(it.size()) && (it[size_t(sel)].kind == SLIDER || it[size_t(sel)].kind == CHOICE || it[size_t(sel)].kind == TOGGLE);
-    bool only_back = screen == CONTROLS || screen == CREDITS;
-    if (only_back) {
+    bool only_back = screen == CREDITS;
+    if (capture >= 0) {
+        hs.push_back({"Del", "Unbind"});
+        hs.push_back({pad_hints ? "Start" : "Esc", "Cancel"});
+    } else if (only_back) {
         hs.push_back({pad_hints ? "B" : "Esc", "Back"});
     } else if (pad_hints) {
         if (screen != TITLE) hs.push_back({"B", "Back"});
@@ -590,9 +647,9 @@ void FrontEnd::draw(Canvas& c, float time, bool over_game) {
         c.text(ui::TITLE, x0 - 10 * s + slide, 70 * s, title, INK.alpha(enter));
         float py = 70 * s + c.line_h(ui::TITLE) + 30 * s;
         if (screen == SETTINGS || screen == ARCADE) draw_panel_rows(c, x0 - 30 * s + slide, py, 860 * s, enter);
-        else if (screen == CONTROLS) draw_controls(c, x0 - 30 * s + slide, py, std::min(1240 * s, c.W() - 2 * x0 + 60 * s), enter);
+        else if (screen == CONTROLS) draw_panel_rows(c, x0 - 30 * s + slide, py + 10 * s, 1040 * s, enter);
         else draw_credits(c, x0 - 30 * s + slide, py, std::min(1240 * s, c.W() - 2 * x0 + 60 * s), enter);
-        if (screen != SETTINGS && screen != ARCADE) {
+        if (screen == CREDITS) {
             // Back is the only item: the whole screen is its target
             hits.clear();
             hits.push_back(Hit{0, 0, c.W(), c.H(), 0});

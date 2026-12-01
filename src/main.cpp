@@ -13,6 +13,8 @@
 #include <SDL3/SDL.h>
 #include <SDL3/SDL_vulkan.h>
 #include <algorithm>
+#include <array>
+#include <map>
 #include <cmath>
 #include <cstdio>
 #include <cstring>
@@ -27,6 +29,58 @@ struct Controls {
     float rod_x = 0, rod_y = 0, stick_x = 0, stick_y = 0, reel = 0;
     bool cast = false, select = false, start = false, coin = false, test = false, service = false;
 };
+
+// the player's bindings (ui/bindings.h) turned into SDL scancodes and pad reads
+struct PadInput { int button = -1, axis = -1; float sign = 1; };
+struct ResolvedBindings {
+    SDL_Scancode key[ui::ACTION_COUNT];
+    PadInput pad[ui::ACTION_COUNT];
+};
+
+ResolvedBindings resolve(const ui::Bindings& b) {
+    ResolvedBindings r;
+    for (int a = 0; a < ui::ACTION_COUNT; a++) {
+        r.key[a] = SDL_SCANCODE_UNKNOWN;
+        if (!b[a].key.empty()) {
+            SDL_Keycode k = SDL_GetKeyFromName(b[a].key.c_str());
+            if (k != SDLK_UNKNOWN) r.key[a] = SDL_GetScancodeFromKey(k, nullptr);
+        }
+        PadInput p;
+        std::string s = b[a].pad;
+        if (!s.empty()) {
+            char last = s.back();
+            if (last == '+' || last == '-') {
+                p.axis = SDL_GetGamepadAxisFromString(s.substr(0, s.size() - 1).c_str());
+                p.sign = last == '-' ? -1.0f : 1.0f;
+            } else {
+                p.button = SDL_GetGamepadButtonFromString(s.c_str());
+                if (p.button < 0) p.axis = SDL_GetGamepadAxisFromString(s.c_str()); // a trigger
+            }
+        }
+        r.pad[a] = p;
+    }
+    return r;
+}
+
+// how far an action is pressed, 0..1: keys are all or nothing, sticks and
+// triggers count from outside a dead zone
+float action_value(const ResolvedBindings& rb, int a, const bool* kb, const std::vector<SDL_Gamepad*>& pads) {
+    float v = 0;
+    if (rb.key[a] != SDL_SCANCODE_UNKNOWN && kb[rb.key[a]]) v = 1;
+    const PadInput& p = rb.pad[a];
+    for (SDL_Gamepad* g : pads) {
+        if (p.button >= 0 && SDL_GetGamepadButton(g, SDL_GamepadButton(p.button))) v = 1;
+        if (p.axis >= 0) {
+            float x = float(SDL_GetGamepadAxis(g, SDL_GamepadAxis(p.axis))) / 32767.0f * p.sign;
+            v = std::max(v, std::clamp((x - 0.15f) / 0.85f, 0.0f, 1.0f));
+        }
+    }
+    return v;
+}
+
+// the game's boot draws nothing until about frame 440 (two ~2.5 s delay
+// loops and its self-tests; TECHNICAL.md 9): run it as fast as we can
+constexpr uint64_t BOOT_FRAMES = 435;
 
 uint8_t to_axis(float v) { return uint8_t(std::clamp(int(std::lround(128 + v * 127)), 0, 255)); }
 
@@ -55,8 +109,9 @@ std::string exe_dir() {
 
 void usage() {
     printf("SegaBass [--data DIR] [--save DIR] [--windowed] [--size WxH] [--4:3] [--no-menu] [--frames N]\n"
-           "  keys: arrows rod, Z cast, X select, Space reel, 1 start, 5 coin, F2 test, F3 service,\n"
-           "        M mouse rod, F9 widescreen on/off, F11 fullscreen, Esc pause menu\n");
+           "  default keys (change them in the menu's Controls): arrows rod, Z cast, X select, Space reel,\n"
+           "        1 start, 5 coin, F2 test, F3 service; fixed: M mouse rod, F9 widescreen on/off,\n"
+           "        F11 fullscreen, Esc pause menu\n");
 }
 
 // the menu music is quiet next to the game (its own level); lifted to sit well
@@ -174,7 +229,8 @@ int main(int argc, char** argv) {
 
     m3::Scene scene;
     std::vector<uint32_t> below, above;
-    Controls keys, pad;
+    ResolvedBindings bindings = resolve(settings.bind);
+    std::map<SDL_JoystickID, std::array<float, SDL_GAMEPAD_AXIS_COUNT>> axis_prev;
     bool mouse_rod = false;
     float mouse_x = 0, mouse_y = 0;
     std::vector<SDL_Gamepad*> pads;
@@ -198,6 +254,9 @@ int main(int argc, char** argv) {
     // ours are written into it when the game starts, and read back after
     // (so changes made in the game's test menu are kept)
     bool arcade_pending = false;
+    double boot_started = 0, boot_done_at = -1;
+    uint64_t boot_frames = 0, boot_this = 0; // all boots (not play), this boot
+    int boot_resets = 0;
     bool arcade_edited = false; // changed in our menu during this game: ours win over the EEPROM's
     auto arcade_to_board = [&]() -> bool {
         m3::GameSettings g;
@@ -232,9 +291,12 @@ int main(int argc, char** argv) {
         board.audio.clear();
         if (audio) SDL_ClearAudioStream(audio);
         scene = m3::Scene{};
-        keys = Controls{};
         game_time = double(SDL_GetPerformanceCounter() - t0) / double(freq);
         board_running = true;
+        boot_started = double(SDL_GetPerformanceCounter() - t0) / double(freq);
+        boot_done_at = -1;
+        boot_this = 0;
+        boot_resets = 0;
         mode = Mode::GAME;
         SDL_HideCursor();
     };
@@ -250,7 +312,6 @@ int main(int argc, char** argv) {
         mode = Mode::PAUSED;
         if (audio) SDL_ClearAudioStream(audio);
         if (mouse_rod) { mouse_rod = false; SDL_SetWindowRelativeMouseMode(win, false); }
-        keys = Controls{};
         fe.show_pause();
         SDL_ShowCursor();
     };
@@ -297,6 +358,8 @@ int main(int argc, char** argv) {
                 if (menu) {
                     in.pad = true;
                     in.any_press = true;
+                    if (e.gbutton.button == SDL_GAMEPAD_BUTTON_START) in.cancel = true;
+                    else if (const char* name = SDL_GetGamepadStringForButton(SDL_GamepadButton(e.gbutton.button))) in.pad_name = name;
                     switch (e.gbutton.button) {
                     case SDL_GAMEPAD_BUTTON_DPAD_UP: in.nav.push_back(ui::Nav::Up); break;
                     case SDL_GAMEPAD_BUTTON_DPAD_DOWN: in.nav.push_back(ui::Nav::Down); break;
@@ -343,7 +406,12 @@ int main(int argc, char** argv) {
                 }
                 if (menu) {
                     if (!down) break;
-                    if (!e.key.repeat) in.any_press = true;
+                    if (!e.key.repeat) {
+                        in.any_press = true;
+                        if (k == SDLK_ESCAPE) in.cancel = true;
+                        else if (k == SDLK_DELETE) in.clear = true;
+                        else if (const char* name = SDL_GetKeyName(k); name && *name) in.key_name = name;
+                    }
                     in.pad = false;
                     switch (k) {
                     case SDLK_UP: case SDLK_W: in.nav.push_back(ui::Nav::Up); break;
@@ -360,19 +428,9 @@ int main(int argc, char** argv) {
                     }
                     break;
                 }
+                // the game's own inputs are read from the keyboard state (bindings)
                 switch (k) {
                 case SDLK_ESCAPE: if (down && !e.key.repeat) open_pause(); break;
-                case SDLK_Z: keys.cast = down; break;
-                case SDLK_X: keys.select = down; break;
-                case SDLK_1: keys.start = down; break;
-                case SDLK_5: keys.coin = down; break;
-                case SDLK_F2: keys.test = down; break;
-                case SDLK_F3: keys.service = down; break;
-                case SDLK_SPACE: keys.reel = down ? 1.0f : 0.0f; break;
-                case SDLK_LEFT: keys.rod_x = down ? -1.0f : (keys.rod_x < 0 ? 0 : keys.rod_x); break;
-                case SDLK_RIGHT: keys.rod_x = down ? 1.0f : (keys.rod_x > 0 ? 0 : keys.rod_x); break;
-                case SDLK_UP: keys.rod_y = down ? -1.0f : (keys.rod_y < 0 ? 0 : keys.rod_y); break;
-                case SDLK_DOWN: keys.rod_y = down ? 1.0f : (keys.rod_y > 0 ? 0 : keys.rod_y); break;
                 case SDLK_M:
                     if (down && !e.key.repeat) { mouse_rod = !mouse_rod; SDL_SetWindowRelativeMouseMode(win, mouse_rod); mouse_x = mouse_y = 0; }
                     break;
@@ -403,6 +461,18 @@ int main(int argc, char** argv) {
                 }
                 break; // the first pad is enough for menus
             }
+            // a stick or trigger pushed far (for changing the controls)
+            for (SDL_Gamepad* g : pads) {
+                auto& prev = axis_prev[SDL_GetGamepadID(g)];
+                for (int a = 0; a < SDL_GAMEPAD_AXIS_COUNT; a++) {
+                    float v = float(SDL_GetGamepadAxis(g, SDL_GamepadAxis(a))) / 32767.0f;
+                    const char* name = SDL_GetGamepadStringForAxis(SDL_GamepadAxis(a));
+                    bool trigger = a == SDL_GAMEPAD_AXIS_LEFT_TRIGGER || a == SDL_GAMEPAD_AXIS_RIGHT_TRIGGER;
+                    if (name && v > 0.6f && prev[size_t(a)] <= 0.6f) { in.pad_name = std::string(name) + (trigger ? "" : "+"); in.pad = true; }
+                    if (name && !trigger && v < -0.6f && prev[size_t(a)] >= -0.6f) { in.pad_name = std::string(name) + "-"; in.pad = true; }
+                    prev[size_t(a)] = v;
+                }
+            }
             ui::Request rq = fe.update(dt, in);
             switch (rq) {
             case ui::Request::Play: start_game(); break;
@@ -428,6 +498,10 @@ int main(int argc, char** argv) {
                 break;
             case ui::Request::ArcadeChanged:
                 if (board_running) arcade_edited = true;
+                save_settings();
+                break;
+            case ui::Request::ControlsChanged:
+                bindings = resolve(settings.bind);
                 save_settings();
                 break;
             case ui::Request::MusicChanged:
@@ -463,36 +537,60 @@ int main(int argc, char** argv) {
         }
 
         // ---- the game
-        game_secs += dt;
-        pad = Controls{};
-        for (SDL_Gamepad* g : pads) {
-            auto ax = [&](SDL_GamepadAxis a) { float v = SDL_GetGamepadAxis(g, a) / 32767.0f; return std::fabs(v) < 0.12f ? 0.0f : v; };
-            pad.rod_x += ax(SDL_GAMEPAD_AXIS_LEFTX);
-            pad.rod_y += ax(SDL_GAMEPAD_AXIS_LEFTY);
-            pad.stick_x += ax(SDL_GAMEPAD_AXIS_RIGHTX);
-            pad.stick_y += ax(SDL_GAMEPAD_AXIS_RIGHTY);
-            pad.reel = std::max(pad.reel, std::max(0.0f, ax(SDL_GAMEPAD_AXIS_RIGHT_TRIGGER)));
-            pad.cast |= SDL_GetGamepadButton(g, SDL_GAMEPAD_BUTTON_SOUTH);
-            pad.select |= SDL_GetGamepadButton(g, SDL_GAMEPAD_BUTTON_EAST);
-            pad.coin |= SDL_GetGamepadButton(g, SDL_GAMEPAD_BUTTON_BACK);
-            if (SDL_GetGamepadButton(g, SDL_GAMEPAD_BUTTON_DPAD_LEFT)) pad.stick_x = -1;
-            if (SDL_GetGamepadButton(g, SDL_GAMEPAD_BUTTON_DPAD_RIGHT)) pad.stick_x = 1;
-            if (SDL_GetGamepadButton(g, SDL_GAMEPAD_BUTTON_DPAD_UP)) pad.stick_y = -1;
-            if (SDL_GetGamepadButton(g, SDL_GAMEPAD_BUTTON_DPAD_DOWN)) pad.stick_y = 1;
-        }
-        Controls c = keys;
-        c.rod_x = std::clamp(keys.rod_x + pad.rod_x + mouse_x, -1.0f, 1.0f);
-        c.rod_y = std::clamp(keys.rod_y + pad.rod_y + mouse_y, -1.0f, 1.0f);
-        c.stick_x = std::clamp(keys.rod_x + pad.stick_x, -1.0f, 1.0f);
-        c.stick_y = std::clamp(keys.rod_y + pad.stick_y, -1.0f, 1.0f);
-        c.reel = std::max(keys.reel, pad.reel);
-        c.cast |= pad.cast; c.select |= pad.select; c.start |= pad.start; c.coin |= pad.coin;
+        const bool* kb = SDL_GetKeyboardState(nullptr);
+        auto val = [&](int a) { return action_value(bindings, a, kb, pads); };
+        Controls c;
+        c.rod_x = std::clamp(val(ui::ROD_RIGHT) - val(ui::ROD_LEFT) + mouse_x, -1.0f, 1.0f);
+        c.rod_y = std::clamp(val(ui::ROD_DOWN) - val(ui::ROD_UP) + mouse_y, -1.0f, 1.0f);
+        c.stick_x = std::clamp(val(ui::LURE_RIGHT) - val(ui::LURE_LEFT), -1.0f, 1.0f);
+        c.stick_y = std::clamp(val(ui::LURE_DOWN) - val(ui::LURE_UP), -1.0f, 1.0f);
+        c.reel = val(ui::REEL);
+        c.cast = val(ui::CAST) > 0.5f;
+        c.select = val(ui::SELECT) > 0.5f;
+        c.start = val(ui::START) > 0.5f;
+        c.coin = val(ui::COIN) > 0.5f;
+        c.test = val(ui::TEST) > 0.5f;
+        c.service = val(ui::SERVICE) > 0.5f;
         if (mouse_rod) {
             SDL_MouseButtonFlags mb = SDL_GetMouseState(nullptr, nullptr);
             c.cast |= (mb & SDL_BUTTON_LMASK) != 0;
             if (mb & SDL_BUTTON_RMASK) c.reel = 1.0f;
         }
         apply(board, c);
+
+        if (board.frame < BOOT_FRAMES) {
+            // the boot shows nothing: run it as fast as we can (~12 ms of
+            // work per screen frame, its silence dropped), with a progress bar
+            Uint64 until = SDL_GetPerformanceCounter() + freq * 12 / 1000;
+            while (board.frame < BOOT_FRAMES && SDL_GetPerformanceCounter() < until) {
+                board.run_frame();
+                frames_run++;
+                boot_frames++;
+                boot_this++;
+                if (board.frame_3d_ready) { scene.build(board.real3d); board.frame_3d_ready = false; }
+                if (arcade_pending && arcade_to_board()) { arcade_pending = false; board.reset(); scene = m3::Scene{}; boot_resets++; }
+            }
+            board.audio.clear();
+            game_time = double(SDL_GetPerformanceCounter() - t0) / double(freq);
+            canvas.begin(float(now));
+            float s = canvas.s();
+            float p = (float(boot_resets) + float(board.frame) / float(BOOT_FRAMES)) / float(boot_resets + 1);
+            if (boot_resets == 0 && arcade_pending) p *= 0.5f; // a first boot runs twice
+            float bw = 360 * s, bx = (canvas.W() - bw) * 0.5f, by = canvas.H() * 0.5f;
+            canvas.rect(0, 0, canvas.W(), canvas.H(), ui::Color(0, 0, 0, 1));
+            canvas.rect(bx, by, bw, 4 * s, ui::Color(1, 1, 1, 0.12f), 2 * s);
+            canvas.rect(bx, by, std::max(bw * std::clamp(p, 0.0f, 1.0f), 4 * s), 4 * s, ui::Color::hex(0xFFB454, 0.9f), 2 * s);
+            canvas.text(ui::CAPTION, canvas.W() * 0.5f, by + 22 * s, "STARTING THE ARCADE BOARD", ui::Color(1, 1, 1, 0.45f), ui::CENTER, 4);
+            gpu.draw(nullptr, nullptr, &canvas.frame());
+            gpu.present();
+            if (max_frames >= 0 && (long long)frames_run >= max_frames) running = false;
+            continue;
+        }
+        if (boot_done_at < 0) {
+            boot_done_at = now - boot_started;
+            printf("boot: %llu frames in %.2f s\n", (unsigned long long)boot_this, boot_done_at);
+        }
+        game_secs += dt;
 
         // game frames at the arcade's 57.52 Hz, the screen shown at its own rate
         int steps = 0;
@@ -548,8 +646,9 @@ int main(int argc, char** argv) {
         gpu.present();
     }
     if (frames_run) {
-        printf("%llu game frames in %.1f s of play (%.1f%% of arcade speed)\n", (unsigned long long)frames_run, game_secs,
-               100.0 * double(frames_run) / (std::max(game_secs, 1e-6) * m3::Model3::FRAME_HZ));
+        uint64_t played = frames_run - boot_frames;
+        printf("%llu game frames in %.1f s of play (%.1f%% of arcade speed)\n", (unsigned long long)played, game_secs,
+               100.0 * double(played) / (std::max(game_secs, 1e-6) * m3::Model3::FRAME_HZ));
     }
     if (menu_frames > 30) printf("menus: %.1f frames per second\n", double(menu_frames) / std::max(menu_secs, 1e-6));
     stop_game();

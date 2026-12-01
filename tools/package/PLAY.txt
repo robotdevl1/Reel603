@@ -7,14 +7,17 @@ first; off: insert a coin with 5 or Back), difficulty and times. Esc or Start op
 menu; Settings has the display, the volume and the menu's music.
 Needs a Vulkan 1.3 driver (Mesa or the GPU maker's) and glibc 2.39+.
 
-Controls
+Controls (the defaults: change any of them in the menu's Controls screen)
   Rod: arrow keys, left stick, or M then the mouse
   Reel: Space, right trigger, right mouse button
   Cast: Z, A, left mouse button       Select: X, B
+  Lure stick: arrow keys, right stick
   Start: 1 (or cast)                  Coin: 5, Back
   Test / service: F2 / F3
   Widescreen on/off: F9               Fullscreen: F11 or Alt+Enter
   Pause menu: Esc, Start
+The arcade's own INPUT TEST (F2, then F3 to move, F2 to choose) shows
+what the game reads from each control.
 
 Saves (high scores, settings of the game's test menu) and the menu's
 settings (settings.ini) are kept in save/. The menu's text is set in

@@ -17,6 +17,11 @@ struct Input {
     float mouse_x = -1, mouse_y = -1;
     bool mouse_moved = false, mouse_click = false;
     bool pad = false;              // the last input came from a gamepad (button hints)
+    // for changing the controls: what was pressed this frame, by SDL's names
+    std::string key_name;          // a key went down ("Z", "Left Shift")
+    std::string pad_name;          // a pad button went down or a stick/trigger moved far ("a", "leftx-")
+    bool cancel = false;           // Esc or the pad's Start: stop waiting for a press
+    bool clear = false;            // Delete: unbind
 };
 
 enum class Request {
@@ -28,6 +33,7 @@ enum class Request {
     SettingsChanged,  // apply and save (display, sound)
     MusicChanged,     // the menu's music changed: start the new piece
     ArcadeChanged,    // the arcade board's settings changed (saved; used when the game starts)
+    ControlsChanged,  // a key or pad binding changed (saved; used at once)
 };
 
 class FrontEnd {
@@ -38,6 +44,7 @@ public:
     void show_pause();
     bool in_pause() const { return pause_mode; }
     bool closing() const { return out_t >= 0; }
+    bool capturing() const { return capture >= 0; }
 
     Request update(float dt, const Input& in);
     // over_game: the game's picture is under the menu (pause)
@@ -47,11 +54,12 @@ public:
 
 private:
     enum Screen { TITLE, MAIN, SETTINGS, CONTROLS, CREDITS, PAUSE, ARCADE };
-    enum Kind { BUTTON, TOGGLE, SLIDER, CHOICE, SECTION };
+    enum Kind { BUTTON, TOGGLE, SLIDER, CHOICE, SECTION, BIND };
     enum Id { PLAY, OPEN_SETTINGS, OPEN_CONTROLS, OPEN_CREDITS, OPEN_ARCADE, QUIT, RESUME, QUIT_TO_MENU,
               FULLSCREEN, WIDESCREEN, SHOW_FPS, VOLUME, MENU_MUSIC, MUSIC_VOLUME,
-              REGION, FREE_PLAY, DIFFICULTY, GAME_TIME, CONTINUE_TIME, ATTRACT_SOUND, BACK, NONE };
-    struct Item { std::string label, hint; Kind kind; Id id; };
+              REGION, FREE_PLAY, DIFFICULTY, GAME_TIME, CONTINUE_TIME, ATTRACT_SOUND,
+              BIND_ACTION, RESET_BINDS, BACK, NONE };
+    struct Item { std::string label, hint; Kind kind; Id id; int action = -1; };
     struct Hit { float x, y, w, h; int index; };
 
     void go(Screen s, bool push = true);
@@ -67,7 +75,6 @@ private:
     void draw_list(Canvas& c, float x0, float y0, float alpha);
     void draw_panel_rows(Canvas& c, float x, float y, float w, float alpha);
     void draw_hints(Canvas& c, float alpha);
-    void draw_controls(Canvas& c, float x, float y, float w, float alpha);
     void draw_credits(Canvas& c, float x, float y, float w, float alpha);
     float content_x(const Canvas& c) const;
 
@@ -89,6 +96,9 @@ private:
     float music_fade = 0;
     float frame_dt = 0;
     float slider_x = 0, slider_w = 0, choice_x = 0, choice_w = 0; // last frame's widgets (mouse)
+    int capture = -1;               // the Controls row waiting for a key or button
+    float capture_t = 0;
+    float scroll = 0, scroll_target = 0; // the panel's scroll (long lists)
 };
 
 } // namespace ui

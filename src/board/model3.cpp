@@ -160,6 +160,7 @@ void Model3::reset() {
             b->io.in_port[1] = (v & 1) ? 1 : 0; // remember the bank (bit 0)
         }
     };
+    io.analog_src = inputs.analog;
     io.port_in_cb = [](void* u, int port) -> uint8_t {
         auto* b = static_cast<Model3*>(u);
         switch (port) {
