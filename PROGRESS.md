@@ -33,10 +33,13 @@ and a portable build made in the Ubuntu 24.04 container
    **= a booting game.**
 6. **Sound**: 68000 (Musashi from upstream, MIT) + 2 SCSPs (our code after
    MAME's `scsp.cpp`, BSD-3) with DSP; MIDI link from the main board.
-7. **Controls**: the rod (reel, rod sway X/Y, cast), buttons, coin/start/
-   test/service, mapped to gamepad, mouse and keyboard; settings saved.
+7. **Controls** (done 2026-12-01, to try by hand): the rod (reel, rod sway
+   X/Y, cast), buttons, coin/start/test/service, mapped to gamepad, mouse
+   and keyboard, rebindable in the menu; settings saved.
 8. **Speed**: a static recompiler PPC -> C++ for the program's code, the
-   interpreter kept as the fallback (as in SmashTVNative).
+   interpreter kept as the fallback (as in SmashTVNative). **On hold**: the
+   interpreter runs at full speed and a build-time translation could not
+   be shared (see Decisions); the user decides.
 9. **Package**: `tools/build_ubuntu24.sh` -> `dist/SegaBass/` + tar.gz; an Esc
    menu (video, audio, controls), widescreen HUD placement.
 
@@ -199,15 +202,30 @@ start keys now press cast as well. Found on the way and fixed:
 
 ## Next
 
-1. The user tries it by hand (`./SegaBass`, or the package on the
-   Bazzite PC / SER8): the controls now, the menus, the menu music by ear,
-   sound, widescreen.
-2. A shareable package: the program imports the player's zip itself
-   (romtool in C++, logo extraction at first run), so the package holds
-   none of the game; see Decisions.
-3. Sound level against MAME's (`-wavwrite`).
-4. Compare play with MAME frame by frame.
-5. Front end: real background art to replace the shader placeholder.
+Where it stands (2026-12-01, `cd4e2d7` pushed): the game boots fast from
+the menu, plays at full speed with sound, English text and free play; the
+user is away and comes back to this list.
+
+1. **The user tries it by hand** on the Bazzite PC / SER8 (the package in
+   `dist/` was rebuilt with the controls fix): play with a gamepad (the
+   analog fix), rebinding with a pad (stick capture), the menus by hand.
+2. **A shareable package** (~a day): the program imports the player's zip
+   itself (romtool in C++ with an inflate library such as miniz, CRC
+   checks, a `roms/` folder or SDL's file dialog), takes the logo at first
+   run behind a wait screen, and the package then holds none of the game;
+   see Decisions. Waiting for the user's go.
+3. **Stage 8 (recompiler)**: the user decides; our recommendation is to
+   drop it (Decisions).
+4. **Sound**: the level against MAME's (`-wavwrite`); the user picks the
+   menu's default music by ear (track 18 now).
+5. **Compare play with MAME** frame by frame, past the attract mode and
+   the first screens.
+6. **Game options unchecked in play**: USA's weight units; event and
+   tournament modes (left out of the menu).
+7. **Front end**: real background art for the shader placeholder; the
+   menus' speed on the SER8 (~33 fps at 1080p on this laptop's HD 620).
+8. **Small**: a first boot with an empty save takes ~5.5 s (once); see
+   Open problems.
 
 ## Decisions and why
 
@@ -236,4 +254,9 @@ start keys now press cast as well. Found on the way and fixed:
 
 ## Open problems
 
-- None yet.
+- The arcade's INPUT TEST screen draws its lines squashed together (rows
+  ~8 px apart; the TEST MENU itself is spaced normally). Not compared with
+  MAME yet: may be ours (tile generator) or the game's.
+- A first boot with a blank EEPROM takes ~5.5 s against 2.9 s for a
+  normal one: 67 frames before the reboot do not explain it; not looked
+  into.
