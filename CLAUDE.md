@@ -57,8 +57,10 @@ Builds are for the player's own machines.
 
 Commits go as `robotdevl1 <360178232+robotdevl1@users.noreply.github.com>`
 (this repo's local git config; check `git config user.email` before
-committing). Commit after each stage of the plan (user's instruction). For
-now **local only: no remote, no push** (user, 2026-11-30). Never commit
+committing). Commit after each stage of the plan (user's instruction). The
+remote is the **private** GitHub repo `robotdevl1/SegaBassNative` (created
+2026-12-01, `origin` = `git@github-robotdevl1:...`, the SSH alias for the
+robotdevl1 key); push only when the user asks. Never commit
 anything naming the user (real name, e-mail, home paths in docs), and never a
 `PROMPT.md`. Our code is MIT (`LICENSE`, holder "robotdevl1"), as the sibling
 SmashTVNative.
