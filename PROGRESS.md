@@ -111,7 +111,7 @@ and a portable build made in the Ubuntu 24.04 container
 - `tools/build_ubuntu24.sh`: Ubuntu 24.04 image `segabass-build:ubuntu24.04`
   (docker here), SDL3 fetched and linked statically, C++ runtime static,
   -> `dist/SegaBass/` (program, `data/`, `sega-bass.sh`, `PLAY.txt`) and
-  `dist/SegaBass.tar.gz` (38 MB). Needs glibc 2.38+ and a Vulkan 1.3
+  `dist/SegaBass.tar.gz` (38 MB; 40 MB on 2026-12-02). Needs glibc 2.38+ and a Vulkan 1.3
   driver. Checked: the package runs here from its folder at full speed.
   Not yet tried on the Bazzite PC.
 
@@ -227,7 +227,6 @@ start keys now press cast as well. Found on the way and fixed:
   WEIGHT 910 g), TIME IS UP !!, Fish!!, the lure banner all whole and in
   place; attract unchanged; the logo the same. **Not checked**: by hand;
   the stencil mask's bit order (every mask seen is all ones).
-- `cf22ebf` and this are not pushed yet.
 
 **Water you can see into; lighting and fog (2026-12-01).** (TECHNICAL.md 8)
 - The user: the water surface is opaque, so with a surface lure the camera
@@ -251,13 +250,15 @@ start keys now press cast as well. Found on the way and fixed:
 
 ## Next
 
-Where it stands (2026-12-01, `cd4e2d7` pushed): the game boots fast from
+Where it stands (2026-12-02, `72c3319` pushed): the game boots fast from
 the menu, plays at full speed with sound, English text and free play; the
-user is away and comes back to this list.
+water can be seen into, the 3D is lit and fogged as the game asks; the
+package in `dist/` is built from `72c3319`.
 
 1. **The user tries it by hand** on the Bazzite PC / SER8 (the package in
-   `dist/` rebuilt with the calibration and first-boot fixes): play with a
-   gamepad, a first boot from an empty save, rebinding with a pad.
+   `dist/`, built from `72c3319`): play with a gamepad, a first boot from an
+   empty save, rebinding with a pad; the castle stage and underwater by
+   eye (fog strength, darkness), the catch screen's text.
 2. **A shareable package** (~a day): the program imports the player's zip
    itself (romtool in C++ with an inflate library such as miniz, CRC
    checks, a `roms/` folder or SDL's file dialog), takes the logo at first
