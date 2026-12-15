@@ -226,7 +226,9 @@ start keys now press cast as well. Found on the way and fixed:
 - **Checked** in GPU shots, 4:3 and 16:9: the catch screen (AVERAGE /
   WEIGHT 910 g), TIME IS UP !!, Fish!!, the lure banner all whole and in
   place; attract unchanged; the logo the same. **Not checked**: by hand;
-  the stencil mask's bit order (every mask seen is all ones).
+  the stencil mask's bit order (every mask seen is all ones): since
+  2026-12-15 bit 15 = the leftmost column, as Cab603 found on Daytona 2 and
+  Scud (still never visible on Bass; TECHNICAL.md 4).
 
 **Water you can see into; lighting and fog (2026-12-01).** (TECHNICAL.md 8)
 - The user: the water surface is opaque, so with a surface lure the camera

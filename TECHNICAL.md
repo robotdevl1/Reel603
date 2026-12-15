@@ -262,10 +262,26 @@ on the catch screen at frame 6000; `BASS_DUMP_TILEGEN`, `BASS_WATCH_LINESCROLL`)
   right edge. Replace it is.
 - Checked: catch screen, TIME IS UP, Fish!!, banner in GPU shots 4:3 and
   16:9; the attract mode unchanged; `--extract-logo` gives the same PNG.
-- **Not checked**: the stencil mask's details (bit order: Supermodel's notes
-  have the leftmost 32 pixels in bit 15, MAME's in bit 0; fixed to the
-  screen or scrolled with the layer). Every mask seen in these runs is
-  0xFFFFFFFF, so it does not show; we keep MAME's.
+- **Not checked**: whether the stencil's columns are fixed to the screen
+  or scroll with the layer (below).
+
+**The tile stencil's bit order (2026-12-15): bit 15 is the leftmost
+32-pixel column.** MAME reads bit 0 as the leftmost; Cab603 (Daytona USA 2,
+Step 2.1, and Scud Race Plus, Step 1.5) found that reversed: Daytona 2's
+hint panels and COURSE SELECT, and Scud's AM2 badge, are whole only with
+bit 15 on the left (Cab603 TECHNICAL 5, "The tile generator's stencil").
+Supermodel's notes have bit 15 on the left too, with one 2D model for
+every step. So `tilegen.cpp` now reads `15 - column`; `BASS_MASK_MAME=1`
+keeps MAME's order for comparison.
+- Bass itself never shows the difference: `BASS_PRINT_MASK=1` (each mask
+  word that is not all one layer, printed once) printed nothing over
+  20000 frames (attract, coin, start, into play), and 24 shots (every 300
+  frames to 7200, coin and starts) are pixel-equal before and after. So
+  the order is taken from the later steps, not seen on Bass.
+- Still open, also unseen on Bass: Cab603 takes the mask's column from the
+  register's X scroll but not from the line scroll (its HUD shaken by the
+  register keeps its digits whole; a banner slid by the line table is
+  masked where it is on the screen). Ours uses the scrolled x of either.
 
 ## 5. The CPU (`src/cpu/ppc.*`)
 
@@ -304,8 +320,15 @@ value `aN=HEX` (channel N); `--log-io`. Prints the pc and Real3D counters every 
 
 - `ref/roms/getbassur.zip` -> `../../roms/bass.zip`; `ref/roms/segabill.zip`
   holds a zero-filled `epr-18022.ic2` (MAME warns, runs). Not in git.
+- `tools/mame/shots.lua` (2026-12-15, from Cab603): several presses of one
+  input are OR-ed and set once a frame. Before, each press set the field in
+  turn, so an idle press undid an active one and only the last press of an
+  input worked (a Lua stand-in for MAME, `PRESS="10-12:IN0:Coin 1,
+  20-22:IN0:Coin 1"`: old held frames 20-22 only, new 10-12 and 20-22).
+  `PORT:FIELD=N` holds an analog field at N. (Coins cannot show it on the
+  screen: Bass shows CREDITS 9 even from an empty NVRAM.)
 - Runs at ~30-55% speed on this PC. 60 s with a snapshot every 240 frames
-  (`tools/mame/shots.lua`, env `SHOT_EVERY`, `SHOT_FROM`): frame 480 the
+  (`tools/mame/shots.lua`, env `SHOT_EVERY`, `SHOT_FROM`, `SHOTS`, `PRESS`): frame 480 the
   Japanese WARNING text (white on black, tile layer), 1200 the SEGA logo over
   animated water, then a lake with a jetty, a bass swimming, a lure on the
   water with "PRESS START BUTTON", "CREDITS 9" (MAME's default coins).
@@ -537,7 +560,9 @@ x3 (`MENU_MUSIC_GAIN`).
   texture pages as PNG (ARGB1555 view). `BASS_SHOW_TILEGEN=1`: layer
   registers and per-layer pictures. `BASS_DUMP_TILEGEN=1`: scroll
   registers, line tables and stencil masks (runs of equal lines) of the
-  shot frames -> `OUT/tilegen_fN.txt`. `BASS_WATCH_LINESCROLL=1`: the
+  shot frames -> `OUT/tilegen_fN.txt`. `BASS_PRINT_MASK=1`: each stencil
+  word that is not all one layer, once, over a whole run. `BASS_MASK_MAME=1`:
+  the stencil in MAME's bit order. `BASS_WATCH_LINESCROLL=1`: the
   frames where a layer's line-scroll bit changes or a table is written.
 - 3D debugging (`bass_headless`, also `SegaBass`): `BASS_ONLY_VP=N` draws
   only the Nth viewport that has polygons; `BASS_SKIP_TEX=hex,hex` leaves

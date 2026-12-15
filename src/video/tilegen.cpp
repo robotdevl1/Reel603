@@ -14,10 +14,14 @@
 //     scroll on: then line y's X scroll is le16 at char_ram + 0xF6000 + 2 (0x200 L + y)
 //     instead of the register's (plain pixels, wrapping at 512; TECHNICAL.md 4)
 //   row stencil: le32 at char_ram + 0xF7000 + 4 y: layers 0/1 use the high
-//     half, 2/3 the low half; layer 1 and 3 take the inverse; one bit per 32 pixels
+//     half, 2/3 the low half; layer 1 and 3 take the inverse; one bit per 32 pixels,
+//     bit 15 = the leftmost column (MAME: bit 0; TECHNICAL.md 4)
 #include "tilegen.h"
 #include "../board/model3.h"
 #include <cstring>
+#include <cstdlib>
+#include <cstdio>
+#include <set>
 
 namespace m3 {
 
@@ -37,12 +41,18 @@ void draw_layer(const Model3& b, int layer, uint32_t* rgba, int width, int debug
     const uint8_t* chars = b.char_ram.data();
     const uint8_t* pal = b.palette_ram.data();
 
+    static const bool mask_mame = getenv("BASS_MASK_MAME") != nullptr;   // MAME's bit order, for comparison
+    static const bool print_mask = getenv("BASS_PRINT_MASK") != nullptr;
     for (int y = 0; y < TileGen::H; y++) {
         int ty = (sy + y) & 0x1ff;
         // bit 15 of the scroll register: this line's X scroll comes from the line table
         // (in place of the register's; the table keeps stale values once it is off)
         int lsx = (data & 0x8000) ? le16(chars + 0xf6000 + 2 * (layer * 0x200 + y)) : sx;
         uint32_t m = le32(chars + 0xf7000 + 4 * (y & 0x1ff));
+        if (print_mask && layer == 0 && m != 0xffffffffu && m != 0 && m != 0xffff0000u && m != 0x0000ffffu) {
+            static std::set<uint32_t> seen;   // BASS_PRINT_MASK: each mask word that is not all one layer, once
+            if (seen.insert(m).second) fprintf(stderr, "mask %08x (line %d)\n", m, y);
+        }
         uint16_t rowmask = uint16_t((layer & 2) ? m : (m >> 16));
         if (layer & 1) rowmask ^= 0xffff;
         uint32_t* dst = rgba + y * width;
@@ -50,7 +60,7 @@ void draw_layer(const Model3& b, int layer, uint32_t* rgba, int width, int debug
         for (int dx = 0; dx < width; dx++) {
             int x = dx - xoff;
             int srcx = (lsx + x) & 0x1ff;
-            if (!(rowmask & (1 << (srcx >> 5))) && !(debug & 2)) continue;
+            if (!(rowmask & (1 << (mask_mame ? (srcx >> 5) : 15 - (srcx >> 5)))) && !(debug & 2)) continue;
             int tile_index = (ty >> 3) * 64 + (srcx >> 3);
             uint32_t w = le32(tiles + (tile_index & ~1) * 2);
             uint16_t t = (tile_index & 1) ? uint16_t(w) : uint16_t(w >> 16);
