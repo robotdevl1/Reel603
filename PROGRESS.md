@@ -11,6 +11,31 @@ of every task rewrite the Hand-over block (CLAUDE.md "How to work" 1); the
 old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
+**Hand-over (2026-12-20, second): start here.**
+Branch `main`. Just done: the user chose a shared core (ROADMAP 0,
+option 3): Cab603's game-independent half becomes its own repo, Cab603
+keeps the racing games, this project the fishing game; Android with a
+game controller only. The plan: `docs/plans/CORE_SPLIT.md` (phases 0-5).
+**Waits on the user**: the core's name and this project's new name
+(working names core603 / Reel603), CORE_SPLIT phase 0 items 1-2.
+**Next** (once named): CORE_SPLIT phase 0 (baselines: Cab603's
+`tools/dev/regress.sh` current; this project's `bass_headless` kept as
+`build-old/` with its attract and a scripted game recorded), then phase 1
+in `../Cab603` on a branch `core-split`, a step per session.
+**Not before phase 3**: ROADMAP 3.1 (Water setting) would be redone on
+the core. **Open, small**: Supermodel does not start a game from our pad
+presses (TECHNICAL 14); the area card repeated at the sides in 16:9.
+
+## Goal/p' PROGRESS.md`. Finished work:
+`docs/HISTORY.md`. Plans for big work: `docs/plans/`. Findings: TECHNICAL.md.
+
+## Current stage
+
+Keep this section under ~3 KB: one hand-over, open bugs, next. At the end
+of every task rewrite the Hand-over block (CLAUDE.md "How to work" 1); the
+old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
+means: do its **Next**.
+
 **Hand-over (2026-12-20): start here.**
 Branch `main`. Just done: the docs restructured after Cab603's (short
 CLAUDE.md, `.claude/rules/` per area, `.claude/skills/`, this block,

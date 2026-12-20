@@ -26,7 +26,10 @@ already runs two Model 3 games (Step 2.1 and Step 1.5) on one core.
   This project keeps its own name, docs and Bass-only code (controls,
   water, menus).
 
-The user decides. Everything below holds either way; the order assumes B.
+**Decided (user, 2026-12-20): option B as a separate shared core** (not
+Bass inside Cab603: a fishing game would confuse a racing project), each
+game its own project; a cartridge-shelf collection app possibly later.
+The plan: `docs/plans/CORE_SPLIT.md`.
 
 ## 1. Shareable and multi-platform (Cab603's, adapted)
 

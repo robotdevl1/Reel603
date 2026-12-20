@@ -236,3 +236,8 @@ package in `dist/` is built from `72c3319`.
 7. **Front end**: real background art for the shader placeholder; the
    menus' speed on the SER8 (~33 fps at 1080p on this laptop's HD 620).
 8. **Small**: see Open problems.
+
+## Hand-over 2026-12-20 (first, superseded the same day)
+Docs restructured after Cab603's; the look compared with Supermodel, MAME
+and the PC port (TECHNICAL 14); ROADMAP written; asked the user: one core
+or two, and a new name. Answer: a shared core (CORE_SPLIT.md).
