@@ -41,10 +41,9 @@ The user decides. Everything below holds either way; the order assumes B.
    120 / 144 Hz screens.
 5. Android: SDL's activity, `tools/build_android.sh`, the Vulkan 1.1 path,
    volk, Settings > GPU driver (libadrenotools: Turnip on Adreno, Mali
-   drivers too), speed and heat settings. **Bass's own**: touch controls
-   made for fishing (a cast button, the reel as a drag wheel or a held
-   button, the rod by the phone's tilt via SDL's sensors or a stick) and
-   pads.
+   drivers too), speed and heat settings. **Controls: a game controller only** (user,
+   2026-12-20: no touch-screen buttons for now); the rod on a stick, the
+   reel on a trigger or stick, cast on a button, as on the desktop.
 6. Tests (`ctest`), game-level regression runs, release CI with release
    notes.
 
