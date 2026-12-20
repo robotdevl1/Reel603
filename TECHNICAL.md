@@ -428,7 +428,7 @@ or gets them wrong; Supermodel's New3D (read only) has them; what we do now:
   house sunlit; underwater fog-blue with the pilings fading; models solid
   (no inside-out faces, so the culling's sign is right).
 - **Not checked**: against a reference picture (MAME has none of this,
-  Supermodel's window cannot be captured here); the castle stage (needs
+  Supermodel can be captured headless since 2026-12-20: TECHNICAL 14); the castle stage (needs
   the earlier stages cleared); how strong the fog should look. Open: for
   ~0.6 s after the cut from underwater to the boat (frames 5712-5748 of
   the catch script) the water surface is drawn over the boat's deck,
@@ -641,3 +641,53 @@ the game.
   walks the screens with scripted input and writes PNGs; `--pause-at 3000`
   shows the pause menu over that game frame. `SegaBass` prints the menus'
   frame rate at exit.
+
+## 14. The look compared: Supermodel, MAME, the PC port (2026-12-20)
+
+### Supermodel captured headless
+- `tools/dev/vpad.py` (ours, from Cab603, MIT): Supermodel runs inside
+  `gamescope --backend headless`, pictures by `gamescopectl screenshot`,
+  inputs from a uinput pad (never keys). Our copy: `ref/supermodel/`
+  (binary, Config, Assets from the build named in CLAUDE.md; `ROMs/getbassur.zip`
+  -> `roms/bass.zip`; not in git). Run it **from that folder** (it reads
+  `Config/` from the working folder; otherwise "No complete games found"),
+  with `--sync ''` (Bass prints no "Extra Hardware:" line):
+  `cd ref/supermodel && python3 ../../tools/dev/vpad.py --sync '' --shots 40,52,64 --shot-dir ../../out/sm --size 992x768 --end 70 -- ./supermodel ROMs/getbassur.zip -no-sound -true-hz -res=992,768`.
+  The PNGs carry alpha (`magick -alpha off`); ffmpeg's tile of them came
+  out grey: make sheets with `magick montage`.
+- Coin (pad button 10) gives CREDIT 1; presses of buttons 1 (Supermodel's
+  InputFishingCast) and 9 (Start) at 40-62 s did **not** start a game.
+  Not yet found why (timing, or the upright's start = cast mapping).
+- Supermodel's attract from power on: SEGA logo, the GetBass title
+  (~40 s), HOW TO PLAY (the cast view at the lodge, ~44-80 s), the
+  underwater lure demos. Ours (fixed RTC) runs the demos in another order:
+  the title at frames ~8150-8300, HOW TO PLAY from ~8450.
+
+### The same scene, ours and Supermodel's
+- HOW TO PLAY's cast view (ours frame 8600, Supermodel ~64 s, 992x768):
+  alike; our water lower third is mean RGB 105,135,143, Supermodel's
+  84,114,120: ours ~20 levels brighter, the jetty's reflection weaker.
+- In our game (coin 2000, cast 2100/2400/2700, cast 3600, frame 4200, LODGE)
+  the picture is hazed lavender. The viewports' fog then: the world's
+  viewport colour 0.88,0.88,1.00, start 0.282, density 0.00005
+  (`BASS_VP_LIGHT=1`): the game's own setting. Supermodel's fog formula is
+  ours (start + depth x density, clamped, x the polygon's light modifier).
+  With `BASS_NO_FOG=1` the scene looks like Supermodel's HOW TO PLAY. Not
+  yet seen: Supermodel's in-game LODGE (no game started there).
+- MAME (software, ref/mame-snap) draws the attract's water opaque cyan
+  (it has no translucency for it); not a reference for the water.
+
+### What is under the water in the cast view
+- The surface is `tex0 009230` (flags 1031, colour alpha 0x8f, four shades,
+  ~170 polygons) in the world's viewport. Left out (`BASS_SKIP_TEX=009230`)
+  only the mirrored world shows: **no lake bed and no bass models are
+  sent** in that view; small dark-blue fish shapes near the jetty are drawn
+  over it. To see fish while casting needs more than a clearer surface
+  (docs/plans/ROADMAP.md 3.2).
+
+### The linked footage
+- youtube NPwK7-k8Q64 is "Sega Bass Fishing (PC) Playthrough", 4 h 20 min:
+  the PC port of the Dreamcast conversion ("DC STAFF" in the credits; LINE
+  TENSION bar, feet and pounds). Its water is darker, more opaque teal with
+  a ripple texture; its HUD differs. Not the arcade's look: a picture of
+  the port, not a target.

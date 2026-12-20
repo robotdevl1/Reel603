@@ -1,0 +1,103 @@
+# ROADMAP.md: what comes next (written 2026-12-20)
+
+The user asked (2026-12-20): what to improve, what Cab603 has that Bass
+could use, title and menus from the game's own assets, a better renderer
+and water, a comparison with gameplay footage, an Android version with
+the same improvements and GPU driver options, and a new name. This is the
+answer as a plan. Findings behind it: TECHNICAL.md 14.
+
+## 0. The decision that comes first: one core or two
+
+`../Cab603` started as a copy of this project (2026-12-02) and has grown
+past it: an in-program ROM import, a recompiler (MIR JIT, code cache kept
+on the player's machine), game / scene / sound threads, motion smoothing,
+MSAA, texture filtering, enhanced light, bloom, a Vulkan 1.1 path, menus
+in the arcade look made from the game's own font and attract, Windows,
+Android with custom GPU drivers, tests, release CI and a guide. It
+already runs two Model 3 games (Step 2.1 and Step 1.5) on one core.
+
+- **A. Port piece by piece** into SegaBassNative. Each piece adapted to
+  our older core; every later fix made twice. Weeks of work, two cores.
+- **B. One core for both** (recommended): Bass becomes a game on Cab603's
+  core (as Scud did), or the core moves into a library both use. The
+  Step 1.0 differences are small and known (66 MHz, MPC106 layout, the
+  53C810 at `0xF9000000`, SCSP only, no DSB, analog rod / reel inputs,
+  TECHNICAL 2-3, 3a); everything below comes with it, Android included.
+  This project keeps its own name, docs and Bass-only code (controls,
+  water, menus).
+
+The user decides. Everything below holds either way; the order assumes B.
+
+## 1. Shareable and multi-platform (Cab603's, adapted)
+
+1. ROM import in the program (Cab603 `src/board/romset_import.*`, miniz;
+   `roms/`, the window, EmuDeck / RetroDECK / MAME folders); the logo and
+   pictures made at first start (PREPARE screen); `check_sharing.py`; the
+   package then holds no game data.
+2. `src/platform/` (files, threads, env, console, mapped ROMs, GPU
+   driver), the Windows build (MinGW), version from git.
+3. The recompiler (`src/recomp/`): needed on phones, not on the PC.
+4. Threads (game / scene / sound), triple buffer; motion smoothing for
+   120 / 144 Hz screens.
+5. Android: SDL's activity, `tools/build_android.sh`, the Vulkan 1.1 path,
+   volk, Settings > GPU driver (libadrenotools: Turnip on Adreno, Mali
+   drivers too), speed and heat settings. **Bass's own**: touch controls
+   made for fishing (a cast button, the reel as a drag wheel or a held
+   button, the rod by the phone's tilt via SDL's sensors or a stick) and
+   pads.
+6. Tests (`ctest`), game-level regression runs, release CI with release
+   notes.
+
+## 2. Title screen and menus from the game's own assets
+
+Done already: the logo cut from the attract's title screen (tile layers 1
+and 2, `data/logo.png`). To do, as Cab603 10c did for Daytona:
+1. A `.pic` dump of a frame (all memories) and `--from-3d` to draw it
+   again at any size; the tile-map and font tools (`pic_tilemap.py`,
+   `pic_font.py`, ours in Cab603).
+2. Map the game's fonts in tile RAM: the outlined "PRESS START BUTTON"
+   letters, the HUD's "LINE OUT" / "TOTAL WEIGHT" letters, the HOW TO PLAY
+   captions' font.
+3. The title picture: the attract's GetBass title (the lake and the boat
+   behind the logo, frames ~8150-8300 of ours from a new save) drawn at the window's size, wide,
+   without the 2D; or another attract moment (the bass jumping, the
+   jetty at dawn) chosen by the user.
+4. Menus in that look (font, colours from the HUD's blue bars, the yellow
+   HOW TO PLAY panels), our own background shader retired.
+
+## 3. Picture: renderer and water
+
+What the comparison found (TECHNICAL 14): the same scene in ours and in
+Supermodel is close (our water ~20 levels brighter, the jetty's
+reflection weaker); the pale haze in our fishing shots is the game's own
+LODGE fog (start 0.28, lavender), not a fault of ours; the footage the
+user linked is the **PC port** (Dreamcast conversion: "DC STAFF" in its
+credits), whose darker, more opaque teal water is not the arcade's look.
+
+1. **Settings > Water: Arcade / Clear** (small). Clear: the surface mesh
+   (`tex0 009230`, translucent 18/32, facing up) drawn more transparent,
+   the game's lake fog lighter on what is below it.
+2. **Fish seen while casting** (study first). In the cast view the game
+   sends only the mirrored world (the reflection), the surface and small
+   dark-blue fish shapes: no lake bed, no bass models. Find out (a) what
+   the blue shapes are and whether they follow the real bass, (b) whether
+   the underwater models stay in culling RAM / VROM during the cast so we
+   could draw them under the surface, (c) else make the shapes stronger.
+   With a surface lure the view already shows the bass below (checked
+   2026-12-01); check again with Clear water.
+3. **A modern water shader** (Enhanced, the arcade's kept as default):
+   the surface drawn by our own shader: animated normals from the game's
+   microtexture, Fresnel between the game's reflection viewport (drawn to
+   a texture) and what is under the surface, depth tint, sun glints.
+4. From Cab603's renderer: MSAA with alpha to coverage, Smooth / Sharp
+   texture filtering, enhanced light with the Real3D's specular, bloom.
+5. Widescreen: the area card ("AREA 1 LODGE") is repeated at both sides
+   in 16:9; marquees drawn whole (Cab603 "Only marquees are drawn whole").
+
+## 4. A new name
+
+The repo name holds Sega's name; a shared project is safer without the
+game's or the company's marks (as Cab603: a cabinet, a CPU). Candidates:
+**Reel603** (recommended: the reel + the 603e, Cab603's sibling), Lure603,
+Cast603, Lakeside3. The user chooses; then the repo, binary (`SegaBass`),
+package, docs and the Android app id are renamed in one commit.
