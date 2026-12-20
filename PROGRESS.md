@@ -11,6 +11,29 @@ of every task rewrite the Hand-over block (CLAUDE.md "How to work" 1); the
 old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
+**Hand-over (2026-12-20, third): start here.**
+Branch `main`. The user chose a shared core: Cab603's game-independent
+half becomes **core603**, this project becomes **Reel603** on it (the
+rename itself in CORE_SPLIT phase 3); Android controller-only. Plan:
+`docs/plans/CORE_SPLIT.md`. Phase 0's Bass part done: `build-old/` and
+`ref/baseline/` (CORE_SPLIT phase 0 item 4).
+**Next: the work moves to `../Cab603`** (its `local/HANDOVER.md` hand-over
+says what): phase 0's regress check there, then phase 1, a step per
+session. **This folder is next used in phase 3** (Bass on the core);
+nothing to do here until then, unless the user asks.
+**Open, small**: Supermodel does not start a game from our pad presses
+(TECHNICAL 14); the area card repeated at the sides in 16:9.
+
+## Goal/p' PROGRESS.md`. Finished work:
+`docs/HISTORY.md`. Plans for big work: `docs/plans/`. Findings: TECHNICAL.md.
+
+## Current stage
+
+Keep this section under ~3 KB: one hand-over, open bugs, next. At the end
+of every task rewrite the Hand-over block (CLAUDE.md "How to work" 1); the
+old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
+means: do its **Next**.
+
 **Hand-over (2026-12-20, second): start here.**
 Branch `main`. Just done: the user chose a shared core (ROADMAP 0,
 option 3): Cab603's game-independent half becomes its own repo, Cab603

@@ -241,3 +241,7 @@ package in `dist/` is built from `72c3319`.
 Docs restructured after Cab603's; the look compared with Supermodel, MAME
 and the PC port (TECHNICAL 14); ROADMAP written; asked the user: one core
 or two, and a new name. Answer: a shared core (CORE_SPLIT.md).
+
+## Hand-over 2026-12-20 (second, superseded the same day)
+The shared core chosen and planned (CORE_SPLIT.md); waited on names.
+Names given: core603, Reel603.

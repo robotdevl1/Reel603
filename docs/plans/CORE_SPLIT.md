@@ -7,8 +7,8 @@ its own name, menus, releases and Android app. A "cartridge shelf"
 collection app (Mario All-Stars style) may follow on top (phase 5).
 Android: a game controller only, no touch buttons (user, 2026-12-20).
 
-Working names below: **core603** for the core, **Reel603** for this
-project. Both are the user's to change before phase 2.
+Names (user, 2026-12-20): **core603** for the core, **Reel603** for this
+project.
 
 ## What is core and what is a game's (Cab603 as of caddbdb, v0.1.16)
 
@@ -47,15 +47,19 @@ phase 1 moves behind interfaces.
 
 ## Phase 0: decisions and baselines (small)
 
-1. The user names the core and confirms Reel603 (or another name).
+1. Names: core603 and Reel603 (done, 2026-12-20).
 2. The core's repo: **public** (`robotdevl1/core603`), MIT, as Cab603.
 3. Sharing by **git submodule** at `core/` in each game repo (a pinned
    commit; CI checks out with submodules); a CMake option
    `-DCORE_DIR=../core603` to build against a working checkout while
    developing both. (Subtree rejected: changes flow back by hand.)
-4. Baselines: Cab603's `regress.sh` recordings current; for Bass, the old
-   `bass_headless` kept as `build-old/` and its attract / a game recorded
-   (frames 1500-9000 pictures, RAM at 4200) to compare phase 3 against.
+4. Baselines: Cab603's `regress.sh` recordings current (to do, in
+   Cab603). For Bass (**done 2026-12-20**, from c0e7511): the old build
+   kept as `build-old/` (not in git); `ref/baseline/attract/` = frames
+   500-9000 every 500, `--gpu 496x384`, no sound, new save;
+   `ref/baseline/game/` = `--press 2000:coin,2100:cast,2400:cast,2700:cast,3600-3630:cast,4000-4600:reel`,
+   frames 2600, 3300, 3700, 4200, 4800, 5400, 6000; `game_ram6000.bin` =
+   `--dump-ram` at the end of that run (frame 6000).
 
 ## Phase 1: draw the line inside Cab603 (large; most of the work)
 
@@ -115,8 +119,8 @@ In this repo (renamed when the user decides; history kept). The old
    single step (the core has it), the tile line scroll only with bit 15,
    the stencil's bit order, the boot's delay loops, the EEPROM model.
 2. **Gate**: the core's Bass against `build-old/`: the attract and a
-   scripted game (coin 2000, cast 2100 / 2400 / 2700, cast 3600) frame for
-   frame (pictures equal or differences explained), RAM at 4200 equal;
+   scripted game (`ref/baseline/`, phase 0 item 4) frame for frame
+   (pictures equal or differences explained), RAM at 6000 equal;
    `check-exact` on Bass (poll skip, recompiler).
 3. **Bass's module**: inputs (IN2 bit 0 cast; analog rod / reel / stick
    on the calibration), bindings, Game options in the EEPROM (TECHNICAL

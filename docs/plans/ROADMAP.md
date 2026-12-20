@@ -100,6 +100,6 @@ credits), whose darker, more opaque teal water is not the arcade's look.
 
 The repo name holds Sega's name; a shared project is safer without the
 game's or the company's marks (as Cab603: a cabinet, a CPU). Candidates:
-**Reel603** (recommended: the reel + the 603e, Cab603's sibling), Lure603,
-Cast603, Lakeside3. The user chooses; then the repo, binary (`SegaBass`),
+**Reel603** (the reel + the 603e, Cab603's sibling); **chosen by the user
+2026-12-20**, with **core603** for the shared core. In CORE_SPLIT phase 3 the repo, binary (`SegaBass`),
 package, docs and the Android app id are renamed in one commit.
