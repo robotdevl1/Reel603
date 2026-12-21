@@ -122,7 +122,9 @@ In this repo (renamed when the user decides; history kept). The old
    the stencil's bit order, the boot's delay loops, the EEPROM model.
 2. **Gate** (RAM and 2D **done 2026-12-21**, TECHNICAL 15b: RAM equal
    with the old clock, `--rtc 1764590400`; the 2D differs only where the
-   old build is wrong; the 3D look still to explain): the core's Bass against `build-old/`: the attract and a
+   old build is wrong; the 3D look **done** the same day, TECHNICAL 15c:
+   the core right or kept everywhere, nothing ported; `check-exact`
+   **exact**, TECHNICAL 15d: **the gate is passed**): the core's Bass against `build-old/`: the attract and a
    scripted game (`ref/baseline/`, phase 0 item 4) frame for frame
    (pictures equal or differences explained), RAM at 6000 equal;
    `check-exact` on Bass (poll skip, recompiler).

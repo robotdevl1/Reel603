@@ -773,3 +773,62 @@ differ 2-70 % of pixels, no shift between them (best match at 0,0):
   texture filtering (`M3_NO_SMOOTH`, `M3_NO_SPREAD`, `M3_TEX_FILTER`
   leave it as it is). Open: which one MAME / Supermodel agree with
   (TECHNICAL 8, 14).
+
+### 15c. Step 2: the gate, the 3D look (2026-12-21)
+
+Every 3D difference between the old build and the core, with the same
+state (`--rtc 1764590400`; the attract's RAM checked equal at 1500 too),
+decided against MAME / Supermodel. **None is to be ported to the core.**
+
+**The game's far shore (3300-6000): the core is right.** The "mountains"
+the old build shows behind the lodge are what is left when the forest is
+missing: with `BASS_NO_FOG=1` the old build draws bare mountains there; the
+core draws a forested hillside in front of them. The forest is made of
+billboard trees: translucent textured polygons (tex0 0e9808, 0ed828,
+0ed830, flags 1061; 5000-8000 units away; found with the core's
+`M3_PICK=400,100` on a `--dump-3d` `.pic`). The old walk sends them too
+(`BASS_SCENE_STATS=1`: 46-160 of each) but draws them black at 3300 and
+not at all at 4200. In the attract's HOW TO PLAY (8500, the same lodge) the
+old build, the core and Supermodel all show that forest. Why the old build
+loses it in the game is not known: a guess is its texture cache keeping a
+stale copy when the game loads new textures. The fog formula is the
+same in both renderers (`model.frag`), so the "haze" was these trees.
+MAME (`ref/mame-snap/game3`, its own clock: an evening sky) shows the
+mountains and billboard trees too, but its camera drifts (the rod at 0x80
+reads as held right) and its lighting is dark: no use frame for frame.
+
+**The attract's water swirl (SEGA screen, 1500-4000): the core is kept.**
+One opaque mesh (tex0 009230, flags 7011) with moving texture
+coordinates; the same effect in all three. The core's highlights are
+whiter: pixels above 90 % grey in the top 150 rows: old 10 %, core 21 %,
+Supermodel 16 % (another phase of the swirl); means old 114,193,213, core
+128,205,223, Supermodel 115,211,210. Between the two, nothing to change.
+
+**The water in HOW TO PLAY (8500-9000): both are too bright.** The
+lower third's mean: old 108,143,158, core 117,157,173, Supermodel
+84,114,123. Neither `--mame-tint` nor `M3_LIGHTING=0` moves the core's.
+Left for ROADMAP 3.1 (the Water setting), to be done on the core.
+
+Smaller differences (5000-7000, under 1 % of pixels) are in the same
+scenes; not looked at one by one.
+
+### 15d. Step 2: the gate, exactness (`check-exact`, 2026-12-21)
+
+All with `build-core/reel603_headless --rtc 1764590400 --no-sound`, each
+run a new `--save` folder; the PC files (`M3_PC_FILE`, `--pc-hist 0`) and
+the RAM (`--dump-ram`) compared with `cmp`:
+- **Poll-loop skip**: 3000 frames (coin 2000, cast 2100/2400/2700), the
+  interpreter, with and without `M3_NO_POLL_SKIP=1`: **exact** (78 % of
+  the CPU's cycles skipped).
+- **Recompiler against the interpreter**: 5000 frames of the scripted game
+  (`...,3600-3630:cast,4000-4600:reel`): **exact** (74 % translated).
+  Block by block (`M3_JIT_CHECK=1 M3_NO_JIT_CACHE=1`, 2800 frames): 4944
+  blocks checked, 0 failed. Across a power on (`M3_REBOOT_AT=1500`, 3200
+  frames): **exact**.
+- `core/tools/dev/jit_exact.sh` does not run here as it is: it takes the
+  tool from `build/` (ours is in `build-core/` until the old build goes) and
+  `JIT_RACE` from `core603.conf` (ours has `RACE`). The commands above
+  are its steps by hand.
+
+**The gate (CORE_SPLIT phase 3 item 2) is passed**: RAM, 2D, 3D
+(15b, 15c) and exactness.

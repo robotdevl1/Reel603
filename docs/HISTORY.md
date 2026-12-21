@@ -275,3 +275,22 @@ two RAM bytes (0x12E1E3, 0x12E4DB: find the first frame they part,
 writes them), then the 3D look (haze, the far mountains; old renderer's
 Bass work in TECHNICAL 8 / 14 against the core's `vk_renderer`). Compare
 commands in TECHNICAL 15a.
+
+## Hand-over 2026-12-21 (second)
+
+Branch **`core-split`** (not pushed). Phase 3 **step 2, the gate: state
+and 2D done** (TECHNICAL 15b). The two RAM bytes were the headless clocks
+(old 2025-12-01, core 2000-01-01; the game's year and month); with
+`--rtc 1764590400` the core's RAM at 6000 equals the baseline byte for
+byte. The 2D: the only difference is the lure banner, which the old build
+cuts to "SHA" (its stencil column; the core is right, TECHNICAL 4).
+**Next**: the gate's **3D look** (CORE_SPLIT phase 3 item 2): game frames
+3300-6000 (old darker, saturated, mountains; core hazier, trees) and the
+attract's water swirl (1500-4000, 8500-9000). Decide per difference which
+one MAME / Supermodel back (skills `mame-reference`, `supermodel-reference`;
+TECHNICAL 8, 14 for the old renderer's Bass work), then port what is
+right into core603 (`core/src/core/video/`) or accept the core's.
+Commands in TECHNICAL 15b (always `--rtc 1764590400` on the core).
+Then `check-exact` (poll skip, recompiler) closes the gate.
+**Open, small**: Supermodel does not start a game from our pad presses
+(TECHNICAL 14); the area card repeated at the sides in 16:9.

@@ -11,23 +11,24 @@ of every task rewrite the Hand-over block (CLAUDE.md "How to work" 1); the
 old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
-**Hand-over (2026-12-21, second): start here.**
-Branch **`core-split`** (not pushed). Phase 3 **step 2, the gate: state
-and 2D done** (TECHNICAL 15b). The two RAM bytes were the headless clocks
-(old 2025-12-01, core 2000-01-01; the game's year and month); with
-`--rtc 1764590400` the core's RAM at 6000 equals the baseline byte for
-byte. The 2D: the only difference is the lure banner, which the old build
-cuts to "SHA" (its stencil column; the core is right, TECHNICAL 4).
-**Next**: the gate's **3D look** (CORE_SPLIT phase 3 item 2): game frames
-3300-6000 (old darker, saturated, mountains; core hazier, trees) and the
-attract's water swirl (1500-4000, 8500-9000). Decide per difference which
-one MAME / Supermodel back (skills `mame-reference`, `supermodel-reference`;
-TECHNICAL 8, 14 for the old renderer's Bass work), then port what is
-right into core603 (`core/src/core/video/`) or accept the core's.
-Commands in TECHNICAL 15b (always `--rtc 1764590400` on the core).
-Then `check-exact` (poll skip, recompiler) closes the gate.
-**Open, small**: Supermodel does not start a game from our pad presses
-(TECHNICAL 14); the area card repeated at the sides in 16:9.
+**Hand-over (2026-12-21, third): start here.**
+Branch **`core-split`** (not pushed). Phase 3 **step 2, the gate, is
+passed** (TECHNICAL 15b-15d). The 3D: the old build's "mountains" behind
+the lodge were the billboard forest it loses in the game (the core,
+Supermodel and the old build's own attract show it): the core is right;
+the attract's swirl kept; nothing ported. HOW TO PLAY's water is too
+bright in both (core 117,157,173, Supermodel 84,114,123): ROADMAP 3.1.
+`check-exact`: poll skip, recompiler (whole run, block by block, across a
+power on) all exact.
+**Next**: CORE_SPLIT phase 3 item 3, **Bass's module** for the window
+program: inputs (cast IN2 bit 0; rod / reel / stick on the calibration),
+bindings, Game options in the EEPROM (TECHNICAL 3c), fast boot, logo,
+the SCSP jukebox. Start from `src/reel/` (`reel::Module`, its window
+hooks empty) and Cab603's `GameModule` (`../Cab603/src/`); the old
+program's parts in `src/ui/`, `src/main.cpp`. Plan it first (plan mode).
+**Open, small**: `core/tools/dev/jit_exact.sh` wants `build/` and
+`JIT_RACE` (TECHNICAL 15d); Supermodel does not start a game from our pad
+presses (TECHNICAL 14); the area card repeated at the sides in 16:9.
 
 ## Goal/p' PROGRESS.md`. Finished work:
 `docs/HISTORY.md`. Plans for big work: `docs/plans/`. Findings: TECHNICAL.md.
