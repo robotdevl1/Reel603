@@ -11,23 +11,25 @@ of every task rewrite the Hand-over block (CLAUDE.md "How to work" 1); the
 old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
-**Hand-over (2026-12-21, thirteenth): start here.**
+**Hand-over (2026-12-21, fourteenth): start here.**
 Branch **`main`** (not pushed; core603 `7bf0cba` in `core/`, not pushed,
-Cab603's `core/` not bumped). **Font, ROADMAP 2 step 2**: the user chose
-(B) the BIG BASS RANKING's big initials. Found (TECHNICAL 13 "The
-ranking's letters made to show the whole set"): the ranking is in backup
-SRAM; written there at frame 7000 (core's new debug `M3_BACKUP_POKE`),
-the attract's scroll (~7400-7800) shows all 41 characters (A-Z, 0-9,
-& # ! . space), the same on every machine. Nothing built yet.
-**Next, waits on the user**: agree the plan in ROADMAP 2 step 2 (a-d:
-core `ArcadeLook` gains `font_step` / `font_cut` and a font with its own
-cell size and full colour; Reel603 cuts the rows and adds the missing
-characters in the same style) and decide: the game's yellow-red ramp
-kept or a tinted white; lower case as capitals. Then build it (plan mode
-first, CLAUDE.md 6). Proof run: the poke string as in TECHNICAL 13
-(entry i the triple i mod 14), `--frames 7850 --shot 7480,7600,7720,7800`.
+Cab603's `core/` not bumped). **Font, ROADMAP 2 step 2**: the BIG BASS
+RANKING's big letters (user's choice), all 41 shown by writing the
+ranking in backup SRAM at frame 7000 (TECHNICAL 13 "The ranking's letters
+made to show the whole set"). The plan (ROADMAP 2 step 2, a-d) is
+**agreed**: the game's yellow-to-red letters kept, menu colours to go
+with them (mock-ups first); our own glyphs only for what is needed
+(paths, sliders, `?`), lower case as small capitals.
+**Next**: build step a (core `ArcadeLook` `font_step` / `font_cut`) and
+b (a font with its own cell size, full colour) in plan mode first
+(CLAUDE.md 6), in `core/` (`src/core/ui/arcade_look.h`, `game_font.*`,
+`logo.cpp` `run_to_logo`, `canvas.cpp`, `run.cpp`, `prepare.cpp`), with
+Cab603's fonts byte-equal (`cd ../Cab603`, build against `-DCORE_DIR`
+this core, its regress). First commands: `grep -n 'GAME_GLYPH\|GAME_FONT'
+core/src/core/ui/canvas.cpp`; the proof run in TECHNICAL 13 to measure a
+letter's cell. Then c (Reel603's cut and glyphs), the colour mock-ups.
 Also: lure strip idea (ROADMAP 2 step 3) from the ranking's lure icons.
-**Waits on the user** also: Android with a pad (`adb install -r build-android-app/reel603.apk`, a
+**Waits on the user**: Android with a pad (`adb install -r build-android-app/reel603.apk`, a
 game, the recompiler's speed; the log by Wi-Fi debugging, `adb pair` /
 `adb connect`, while the pad holds the USB port); the MIR "out of range"
 warnings in the app's `log.txt` (the PC's too?) can be looked at then;

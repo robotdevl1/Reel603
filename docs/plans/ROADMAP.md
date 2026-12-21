@@ -68,7 +68,7 @@ and 2, `data/logo.png`). To do, as Cab603 10c did for Daytona:
    show the whole set"): written into the ranking in backup SRAM at frame
    7000 of the logo run, the scroll at ~7400-7800 shows all 41 characters
    (A-Z, 0-9, & # ! . space) in the game's look.
-   **Plan (proposed, not agreed; an architecture change in core603):**
+   **Plan (agreed 2026-12-21; an architecture change in core603):**
    a. Core, `ArcadeLook` (`arcade_look.h`) gains a game's own font run:
       `font_step(Model3&, f)` called each frame of `run_to_logo` (Bass:
       the backup poke at 7000) and `font_cut(const Model3&, f, GameFont&)`
@@ -88,16 +88,25 @@ and 2, `data/logo.png`). To do, as Cab603 10c did for Daytona:
       need a smaller `game_k` or the font drawn narrower (to see in
       pictures).
    c. Reel603 (`src/reel/reel_look.cpp`, a new `reel_font.*`): the codes
-      map (lower case drawn as capitals); the characters the game lacks
-      (`: - / ? % ( ) ' ,` and the arrows) made by our code in the same
-      style (black outline, the yellow-orange-red ramp taken from a cut
-      letter), as `OWN` does for the 8x16 fonts; written as
-      `data/getbassur/font.png` with its cell size; `logo_version` raised.
+      map; the characters the game lacks made by our code in the same
+      style (a black outline, the yellow-orange-red ramp taken from a cut
+      letter), as core's `OWN` row does for Cab603's 8x16 fonts. Only what
+      is needed (user, 2026-12-21): for file names and folder paths
+      `/ \ : - _ ( ) ' , ~` and lower case; for sliders and choices the
+      arrows `◀ ▶` (and `↑ ↓`), `%`, `+`, `·`; `?` for questions. Lower
+      case proposed as **small capitals** (a capital drawn ~75% high on
+      the baseline), so a path keeps its case without a second alphabet.
+      Written as `data/getbassur/font.png` with its cell size;
+      `logo_version` raised.
    d. Checks: Cab603 against this core (fonts, titles byte-equal; its
       regress), Reel603's PREPARE, main menu, pause and Game options
       pages in pictures (16:9 and 4:3), Android and Windows builds.
-   To decide with the user: the colours kept (the game's ramp) or a
-   tinted white; lower case as capitals.
+   **Agreed** (user, 2026-12-21): the plan; the letters keep the game's
+   yellow-to-red ramp ("fun, the style of the game"), so the menus'
+   colours are to be chosen to go with it (e.g. the ranking's own: its
+   blue-to-purple-to-red title bar, the teal column heads, the black
+   outline; the selected row by a bar behind it, not a tint): mock-ups
+   in pictures for the user before step b's colours are fixed.
 3. The title picture: the attract's GetBass title (frames ~8150-8300 from
    a new save) is a 2D bitmap (layer 2, 496x384): it can only be scaled,
    4:3. For a picture at the window's size, wide, an attract moment in 3D
