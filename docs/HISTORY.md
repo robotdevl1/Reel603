@@ -585,3 +585,25 @@ this core, its regress). First commands: `grep -n 'GAME_GLYPH\|GAME_FONT'
 core/src/core/ui/canvas.cpp`; the proof run in TECHNICAL 13 to measure a
 letter's cell. Then c (Reel603's cut and glyphs), the colour mock-ups.
 Also: lure strip idea (ROADMAP 2 step 3) from the ranking's lure icons.
+
+**Hand-over (2026-12-21, fifteenth): start here.**
+Branch **`main`** (not pushed; core603 bumped to `7157b78`, the font hook, in
+`core/`, not pushed; Cab603's `core/` not bumped). **Font, ROADMAP 2 step
+2 a + b built**: core603's `ArcadeLook` takes a game's own font
+(`font_step` / `font_cut` on the logo's run; its cell, full colour,
+letters of their own widths, the user's choice; core docs/TECHNICAL 2j),
+Cab603 byte-equal (pieces, menus, tests, regress). Reel603's
+`src/reel/reel_font.*` pokes the ranking at 7000 and cuts the 14 rows at
+7372 + 8n from tile layer 1 (TECHNICAL 13 "The ranking's letters cut on
+the logo's run"); the menus now draw in the game's letters.
+**Next**: step c in `src/reel/reel_font.cpp`: our own glyphs in the
+ranking's style (black outline, the yellow-orange-red ramp sampled from a
+cut letter) for `[ = ]` (sliders), `◀ ▶ ↑ ↓ ·` (codes 0x8E 0x8F 0x81-0x83),
+`- : / \ ( ) ' , ? % + _ ~` and lower case as small capitals (~75% high
+on the baseline), `GAME_MISSING` 0x84; then `logo_version` raised so
+players' fonts are made again; then the colour mock-ups (TECHNICAL 13's
+"Left" list: 4:3 labels cut, Controls' label into its key, every text
+yellow-red). First commands: `build-core/reel603_headless --arcade-pieces
+out/arc --gpu 960x540 --no-sound`, `magick out/arc/font.png -background
+'#3060a0' -flatten -scale 200% out/font_view.png`; menu shots as in
+TECHNICAL 13. Also: lure strip idea (ROADMAP 2 step 3).

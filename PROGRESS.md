@@ -11,27 +11,24 @@ of every task rewrite the Hand-over block (CLAUDE.md "How to work" 1); the
 old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
-**Hand-over (2026-12-21, fifteenth): start here.**
-Branch **`main`** (not pushed; core603 bumped to `7157b78`, the font hook, in
-`core/`, not pushed; Cab603's `core/` not bumped). **Font, ROADMAP 2 step
-2 a + b built**: core603's `ArcadeLook` takes a game's own font
-(`font_step` / `font_cut` on the logo's run; its cell, full colour,
-letters of their own widths, the user's choice; core docs/TECHNICAL 2j),
-Cab603 byte-equal (pieces, menus, tests, regress). Reel603's
-`src/reel/reel_font.*` pokes the ranking at 7000 and cuts the 14 rows at
-7372 + 8n from tile layer 1 (TECHNICAL 13 "The ranking's letters cut on
-the logo's run"); the menus now draw in the game's letters.
-**Next**: step c in `src/reel/reel_font.cpp`: our own glyphs in the
-ranking's style (black outline, the yellow-orange-red ramp sampled from a
-cut letter) for `[ = ]` (sliders), `◀ ▶ ↑ ↓ ·` (codes 0x8E 0x8F 0x81-0x83),
-`- : / \ ( ) ' , ? % + _ ~` and lower case as small capitals (~75% high
-on the baseline), `GAME_MISSING` 0x84; then `logo_version` raised so
-players' fonts are made again; then the colour mock-ups (TECHNICAL 13's
-"Left" list: 4:3 labels cut, Controls' label into its key, every text
-yellow-red). First commands: `build-core/reel603_headless --arcade-pieces
-out/arc --gpu 960x540 --no-sound`, `magick out/arc/font.png -background
-'#3060a0' -flatten -scale 200% out/font_view.png`; menu shots as in
-TECHNICAL 13. Also: lure strip idea (ROADMAP 2 step 3).
+**Hand-over (2026-12-21, sixteenth): start here.**
+Branch **`main`** (not pushed; core603 at `7157b78` in `core/`, not
+pushed; no core change this time). **Font step 2c built**
+(`src/reel/reel_font.cpp` `finish_font`; TECHNICAL 13 "Our glyphs in the
+ranking's style"): lower case as small capitals cut from the capitals,
+our signs `[ ] | = - _ + : ; , ' " / \ ( ) < > ? % ~ *`, arrows, `·`,
+`GAME_MISSING`, painted with the ramp read from the cut 'I';
+`logo_version` 2 (the window remade its font). Checked in the window at
+16:9 (menus, Settings slider, Controls, Credits); not at 4:3 or in pause.
+**Next**: the menus' colour and layout mock-ups for the user (TECHNICAL
+13 "The ranking's letters cut", **Left**: 4:3 labels cut, Controls'
+"CAST - START A GAME" into its key, every text yellow-red, the selected
+row only by its bar; colours to go with the ranking's: ROADMAP 2 step 2
+"Agreed"). Mock-ups as pictures first, nothing built until the user
+chooses. First commands: menu shots with `M3_UI_SCRIPT="4:Return,6:Down,7:Return"
+M3_UI_SHOTS=8.5 timeout 20 build-core/reel603 --size 1920x1080
+--unthrottled --shot-dir out/ui/c` (and `--size 1440x1080` for 4:3).
+Also: lure strip idea (ROADMAP 2 step 3).
 **Waits on the user**: Android with a pad (`adb install -r build-android-app/reel603.apk`, a
 game, the recompiler's speed; the log by Wi-Fi debugging, `adb pair` /
 `adb connect`, while the pad holds the USB port); the MIR "out of range"

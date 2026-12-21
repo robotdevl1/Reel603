@@ -830,11 +830,42 @@ ours `src/reel/reel_font.*`, registered by `reel_look.cpp`):
   characters right, seen); the window takes the font when it is made
   (Outfit before); title, main menu, Settings, Game options, Controls at
   16:9 and 4:3, pause over the game.
-- **Left** (step c): the signs the game lacks (`[ = ]` of the sliders,
-  `◀ ▶`, `- : / ( ) ' , ? %`, lower case as small capitals); at 4:3 some
-  Settings labels drop to the small size and are cut ("PICTURE WID");
-  on Controls "CAST - START A GAME" runs into its key; the menus' colours
-  (every text now yellow-to-red: the selected row only by its bar).
+- **Left**: at 4:3 some Settings labels drop to the small size and are
+  cut ("PICTURE WID"); on Controls "CAST - START A GAME" runs into its
+  key; the menus' colours (every text now yellow-to-red: the selected
+  row only by its bar). The signs and lower case: next heading.
+
+### Our glyphs in the ranking's style (2026-12-21)
+
+Built (ROADMAP 2 step 2c; `src/reel/reel_font.cpp`, `finish_font`, run
+when the last row is cut):
+- **The game's letters measured** on the cut sheet: the body of a
+  capital rows 3-28 of its 32x32 cell, strokes ~8 pixels thick; the
+  colour by row only (red at the top, orange, yellow, pale yellow at the
+  bottom; where it changes the even and odd columns differ, a dither);
+  the body's bottom row and every other row of its left edge (light half)
+  grey RGB 107,107,99; a black outline 2 pixels wide round it (every
+  pixel within a distance of sqrt 5 of the body); its lowest row under
+  the body dithered dark brown (90,82,41 / 49,24,24).
+- **Ours drawn that way**: each sign a body made of rectangles,
+  triangles and ellipses (4x4 samples a pixel, more than half in), then
+  painted as above with the colours read from the cut 'I' (columns 4, 5;
+  nothing of the game kept in the program). Made: `[ ] | = - _ + : ; ,
+  ' " / \ ( ) < > ? % ~ *`, the arrows (0x81 up, 0x82 down, 0x8E 0x8F
+  left, right), the middle dot 0x83 and `GAME_MISSING` 0x84 (a block
+  with a '?' cut out). '.', '!', '#', '&' stay the game's.
+- **Lower case as small capitals**: each capital's body taken from the
+  cut sheet (what its black outline closes in, without the dark
+  colours), its enclosed holes widened by a pixel (else B, D, O, R close
+  up once outlined again), drawn 0.8 as wide and 0.75 as high on the
+  baseline, its ramp stretched over its own rows so it keeps the red top.
+- `logo_version` 2 (`font_look`): a window with an older font makes it
+  again (seen: `logo.version` 1 -> 2, the new `font.png` the same as
+  `reel603_headless --arcade-pieces`'s).
+- **Checked** (window, 960x540 and 1920x1080): title, main menu, Game
+  options, Settings (the volume's `[ = = ]` slider, `◀ ▶`), Controls
+  (`↑ ↓ ◀ ▶`, `·`), Credits (commas, colons, brackets, mixed case). Not
+  checked: 4:3, pause over a game, Android.
 
 ## 14. The look compared: Supermodel, MAME, the PC port (2026-12-20)
 

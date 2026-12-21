@@ -71,7 +71,9 @@ and 2, `data/logo.png`). To do, as Cab603 10c did for Daytona:
    **a and b built** (2026-12-21; TECHNICAL 13 "The ranking's letters
    cut on the logo's run", core603 docs/TECHNICAL 2j): the run, the form,
    letters of their own widths (user's choice), Cab603 byte-equal. **c
-   next.**
+   built** (2026-12-21; TECHNICAL 13 "Our glyphs in the ranking's
+   style"): lower case as small capitals, the signs, `logo_version` 2.
+   Left: the menus' colours and layout (mock-ups for the user).
    **Plan (agreed 2026-12-21; an architecture change in core603):**
    a. Core, `ArcadeLook` (`arcade_look.h`) gains a game's own font run:
       `font_step(Model3&, f)` called each frame of `run_to_logo` (Bass:

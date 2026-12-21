@@ -6,6 +6,7 @@
 #include "core/video/tilegen.h"
 #include <algorithm>
 #include <cstdio>
+#include <cmath>
 #include <cstdlib>
 #include <string>
 
@@ -91,14 +92,251 @@ bool put_glyph(const std::vector<uint32_t>& l1, int x, int y, ui::GameFont& font
     return true;
 }
 
-// a glyph copied from another code's cell (lower case as the capitals for now)
-void copy_glyph(ui::GameFont& font, uint8_t from, uint8_t to) {
-    const int fi = from - 0x20, ti = to - 0x20;
-    for (int yy = 0; yy < CELL; yy++)
-        for (int xx = 0; xx < CELL; xx++)
-            font.rgba[size_t((ti / ui::GAME_FONT_COLS) * CELL + yy) * size_t(font.sheet_w()) + size_t((ti % ui::GAME_FONT_COLS) * CELL + xx)] =
-                font.rgba[size_t((fi / ui::GAME_FONT_COLS) * CELL + yy) * size_t(font.sheet_w()) + size_t((fi % ui::GAME_FONT_COLS) * CELL + xx)];
-    font.adv[size_t(ti)] = font.adv[size_t(fi)];
+// ---- our own glyphs in the ranking's style (ROADMAP 2 step 2c) ----
+// The game's letters, measured on the cut sheet (TECHNICAL 13 "Our glyphs in
+// the ranking's style"): a body 8 pixels thick, rows 3-28 for a capital,
+// coloured by its row (red at the top to pale yellow at the bottom, two
+// columns dithered where the shades change), its bottom row and every other
+// pixel of its left edge a grey shade; round it a black outline 2 pixels
+// wide (all within a distance of sqrt 5), its lowest row under the body
+// dithered dark brown. The colours are read from the cut 'I', not kept here.
+using Mask = std::vector<uint8_t>;   // CELL x CELL, 1: body
+
+struct Style {
+    uint32_t ramp[2][CELL] = {};      // the body's colour by row, for even and odd columns ('I' x 4, 5)
+    uint32_t shade = 0, fringe[2] = {};
+    int top = 3, bottom = 28;         // the capitals' body rows
+};
+
+uint32_t at(const ui::GameFont& f, uint8_t code, int x, int y) {
+    const int i = code - 0x20;
+    return f.rgba[size_t((i / ui::GAME_FONT_COLS) * CELL + y) * size_t(f.sheet_w()) + size_t((i % ui::GAME_FONT_COLS) * CELL + x)];
+}
+
+Style style_from(const ui::GameFont& f) {
+    Style s;
+    for (int y = 0; y < CELL; y++) {
+        const int yy = std::clamp(y, s.top, s.bottom - 1);
+        s.ramp[0][y] = at(f, 'I', 4, yy);
+        s.ramp[1][y] = at(f, 'I', 5, yy);
+    }
+    s.shade = at(f, 'I', 5, s.bottom);
+    s.fringe[0] = at(f, 'I', 1, 30);
+    s.fringe[1] = at(f, 'I', 2, 30);
+    return s;
+}
+
+// a body drawn from a shape: inside(x, y) at 4 x 4 points in each pixel, more than half in
+template <class F> Mask body(F inside) {
+    Mask m(size_t(CELL) * CELL, 0);
+    for (int y = 0; y < CELL; y++)
+        for (int x = 0; x < CELL; x++) {
+            int n = 0;
+            for (int j = 0; j < 4; j++)
+                for (int i = 0; i < 4; i++) n += inside(x + (i + 0.5f) / 4, y + (j + 0.5f) / 4);
+            m[size_t(y) * CELL + x] = n > 8;
+        }
+    return m;
+}
+
+// shapes, in the cell's pixels (x right, y down; a pixel's middle at +0.5)
+bool rect(float x, float y, float x0, float y0, float x1, float y1) { return x >= x0 && x < x1 && y >= y0 && y < y1; }
+bool disc(float x, float y, float cx, float cy, float rx, float ry) {
+    const float dx = (x - cx) / rx, dy = (y - cy) / ry;
+    return dx * dx + dy * dy <= 1;
+}
+// inside the triangle or quad (corners in order)
+bool poly(float x, float y, std::initializer_list<std::pair<float, float>> p) {
+    const auto* v = p.begin();
+    const size_t n = p.size();
+    bool pos = false, neg = false;
+    for (size_t i = 0; i < n; i++) {
+        const auto [ax, ay] = v[i];
+        const auto [bx, by] = v[(i + 1) % n];
+        const float c = (bx - ax) * (y - ay) - (by - ay) * (x - ax);
+        pos |= c > 0;
+        neg |= c < 0;
+    }
+    return !(pos && neg);
+}
+
+// the cell drawn from a body: rows coloured as the capitals' (rows top..bottom
+// of the body stretched to the capitals' when `stretch`: small capitals)
+std::vector<uint32_t> paint(const Mask& m, const Style& s, bool stretch) {
+    auto in = [&](int x, int y) { return x >= 0 && y >= 0 && x < CELL && y < CELL && m[size_t(y) * CELL + x]; };
+    int top = CELL, bottom = -1;
+    for (int y = 0; y < CELL; y++)
+        for (int x = 0; x < CELL; x++)
+            if (in(x, y)) { top = std::min(top, y); bottom = std::max(bottom, y); }
+    std::vector<uint32_t> c(size_t(CELL) * CELL, 0);
+    for (int y = 0; y < CELL; y++)
+        for (int x = 0; x < CELL; x++) {
+            uint32_t& p = c[size_t(y) * CELL + x];
+            if (in(x, y)) {
+                int ry = y;
+                if (stretch && bottom > top)
+                    ry = s.top + int(float(y - top) * float(s.bottom - 1 - s.top) / float(std::max(1, bottom - 1 - top)) + 0.5f);
+                p = s.ramp[x & 1][std::clamp(ry, 0, CELL - 1)];
+                // the shade: the bottom row, and the left edge's every other row in the light half
+                if (!in(x, y + 1) || (!in(x - 1, y) && (y & 1) == 0 && ry > (s.top + s.bottom) / 2)) p = s.shade;
+                continue;
+            }
+            bool near = false;
+            for (int dy = -2; dy <= 2 && !near; dy++)
+                for (int dx = -2; dx <= 2; dx++)
+                    if (dx * dx + dy * dy <= 5 && in(x + dx, y + dy)) { near = true; break; }
+            if (!near) continue;
+            // the outline; its lowest row under the body dithered
+            p = (in(x, y - 2) && !in(x, y - 1)) ? s.fringe[x & 1] : 0xff000000u;
+        }
+    return c;
+}
+
+// a cell put in the sheet at `code`: its ink moved to the left, the advance its width and GAP
+void put_cell(const std::vector<uint32_t>& c, ui::GameFont& font, uint8_t code) {
+    int x0 = CELL, x1 = -1;
+    for (int y = 0; y < CELL; y++)
+        for (int x = 0; x < CELL; x++)
+            if (c[size_t(y) * CELL + x] >> 24) { x0 = std::min(x0, x); x1 = std::max(x1, x); }
+    if (x1 < 0) return;
+    const int gi = code - 0x20, gx = (gi % ui::GAME_FONT_COLS) * CELL, gy = (gi / ui::GAME_FONT_COLS) * CELL;
+    for (int y = 0; y < CELL; y++)
+        for (int x = 0; x < CELL; x++)
+            font.rgba[size_t(gy + y) * size_t(font.sheet_w()) + size_t(gx + x)] = x + x0 <= x1 ? c[size_t(y) * CELL + x + x0] : 0;
+    font.adv[size_t(gi)] = uint8_t(x1 - x0 + 1 + GAP);
+}
+
+// a cut capital's body: what the black outline closes in (not reached from the
+// cell's edge without crossing it), not the outline's dark colours
+Mask capital_body(const ui::GameFont& f, uint8_t code) {
+    auto dark = [&](int x, int y) {
+        const uint32_t p = at(f, code, x, y);
+        return (p >> 24) && (p & 0xff) + (p >> 8 & 0xff) + (p >> 16 & 0xff) < 60;
+    };
+    std::vector<uint8_t> out(size_t(CELL) * CELL, 0);
+    std::vector<std::pair<int, int>> todo;
+    for (int i = 0; i < CELL; i++) todo.insert(todo.end(), {{i, 0}, {i, CELL - 1}, {0, i}, {CELL - 1, i}});
+    while (!todo.empty()) {
+        const auto [x, y] = todo.back();
+        todo.pop_back();
+        if (x < 0 || y < 0 || x >= CELL || y >= CELL || out[size_t(y) * CELL + x] || dark(x, y)) continue;
+        out[size_t(y) * CELL + x] = 1;
+        todo.insert(todo.end(), {{x + 1, y}, {x - 1, y}, {x, y + 1}, {x, y - 1}});
+    }
+    Mask m(size_t(CELL) * CELL, 0);
+    for (int y = 0; y < CELL; y++)
+        for (int x = 0; x < CELL; x++) {
+            const uint32_t p = at(f, code, x, y);
+            m[size_t(y) * CELL + x] = !out[size_t(y) * CELL + x] && (p >> 24) &&
+                                      (p & 0xff) + (p >> 8 & 0xff) + (p >> 16 & 0xff) >= 250;
+        }
+    return m;
+}
+
+// the body's holes (what it closes in: A's, B's, O's) a pixel wider, so they
+// stay open once the body is made smaller and outlined again
+Mask open_holes(const Mask& m) {
+    std::vector<uint8_t> out(size_t(CELL) * CELL, 0);
+    std::vector<std::pair<int, int>> todo;
+    for (int i = 0; i < CELL; i++) todo.insert(todo.end(), {{i, 0}, {i, CELL - 1}, {0, i}, {CELL - 1, i}});
+    while (!todo.empty()) {
+        const auto [x, y] = todo.back();
+        todo.pop_back();
+        if (x < 0 || y < 0 || x >= CELL || y >= CELL || out[size_t(y) * CELL + x] || m[size_t(y) * CELL + x]) continue;
+        out[size_t(y) * CELL + x] = 1;
+        todo.insert(todo.end(), {{x + 1, y}, {x - 1, y}, {x, y + 1}, {x, y - 1}});
+    }
+    auto hole = [&](int x, int y) {
+        return x >= 0 && y >= 0 && x < CELL && y < CELL && !m[size_t(y) * CELL + x] && !out[size_t(y) * CELL + x];
+    };
+    Mask r = m;
+    for (int y = 0; y < CELL; y++)
+        for (int x = 0; x < CELL; x++)
+            if (hole(x - 1, y) || hole(x + 1, y) || hole(x, y - 1) || hole(x, y + 1)) r[size_t(y) * CELL + x] = 0;
+    return r;
+}
+
+// a capital's body made smaller (sx across, sy high), on the baseline at the cell's left
+Mask small_body(const Mask& m, float sx, float sy, const Style& s) {
+    int x0 = CELL, y0 = CELL, x1 = -1, y1 = -1;
+    for (int y = 0; y < CELL; y++)
+        for (int x = 0; x < CELL; x++)
+            if (m[size_t(y) * CELL + x]) { x0 = std::min(x0, x); x1 = std::max(x1, x); y0 = std::min(y0, y); y1 = std::max(y1, y); }
+    if (x1 < 0) return m;
+    const float h = float(y1 - y0 + 1) * sy, bottom = float(s.bottom + 1);
+    return body([&](float x, float y) {
+        const float u = x0 + (x - 2) / sx, v = y0 + (y - (bottom - h)) / sy;
+        const int iu = int(std::floor(u)), iv = int(std::floor(v));
+        return iu >= x0 && iu <= x1 && iv >= y0 && iv <= y1 && m[size_t(iv) * CELL + size_t(iu)];
+    });
+}
+
+constexpr float SMALL_W = 0.8f, SMALL_H = 0.75f;   // lower case: the capitals this much across and high
+
+// the signs the ranking lacks, as bodies (the capitals' rows 3-28, a stroke 6-8 thick)
+void own_glyphs(ui::GameFont& font, const Style& s) {
+    auto put = [&](uint8_t code, auto inside) { put_cell(paint(body(inside), s, false), font, code); };
+    const float T = 3, B = 29, MID = 16;   // the body's top, its bottom (past the last row), its middle
+    auto dot = [&](float x, float y, float cy) { return rect(x, y, 2, cy - 3.5f, 9, cy + 3.5f); };
+    auto comma = [&](float x, float y, float cy) {
+        return dot(x, y, cy) || poly(x, y, {{5, cy + 3.5f}, {9, cy + 3.5f}, {5, cy + 9.f}, {2, cy + 9.f}});
+    };
+    auto question = [&](float x, float y, float cx) {
+        const float cy = 10.5f;
+        const bool ring = disc(x, y, cx, cy, 9, 8) && !disc(x, y, cx, cy, 3, 2.5f) && !(x < cx && y > cy);
+        return ring || rect(x, y, cx - 3, cy, cx + 3, 20) || rect(x, y, cx - 3, 22, cx + 3, B);
+    };
+    put('[', [&](float x, float y) { return rect(x, y, 2, T, 8, B) || rect(x, y, 2, T, 13, T + 5) || rect(x, y, 2, B - 5, 13, B); });
+    put(']', [&](float x, float y) { return rect(x, y, 7, T, 13, B) || rect(x, y, 2, T, 13, T + 5) || rect(x, y, 2, B - 5, 13, B); });
+    put('|', [&](float x, float y) { return rect(x, y, 2, T, 8, B); });
+    put('=', [&](float x, float y) { return rect(x, y, 2, 9, 18, 14) || rect(x, y, 2, 19, 18, 24); });
+    put('-', [&](float x, float y) { return rect(x, y, 2, MID - 3, 13, MID + 3); });
+    put('_', [&](float x, float y) { return rect(x, y, 2, B - 5, 20, B); });
+    put('+', [&](float x, float y) { return rect(x, y, 2, MID - 3, 20, MID + 3) || rect(x, y, 8, MID - 9, 14, MID + 9); });
+    put(':', [&](float x, float y) { return dot(x, y, 25) || dot(x, y, 12); });
+    put(';', [&](float x, float y) { return comma(x, y, 18.5f) || dot(x, y, 7); });
+    put(',', [&](float x, float y) { return comma(x, y, 20.5f); });
+    put('\'', [&](float x, float y) { return poly(x, y, {{2, T}, {9, T}, {7, 12}, {4, 12}}); });
+    put('"', [&](float x, float y) {
+        return poly(x, y, {{2, T}, {9, T}, {7, 12}, {4, 12}}) || poly(x, y, {{12, T}, {19, T}, {17, 12}, {14, 12}});
+    });
+    put('/', [&](float x, float y) { return poly(x, y, {{2, B}, {9, B}, {19, T}, {12, T}}); });
+    put('\\', [&](float x, float y) { return poly(x, y, {{2, T}, {9, T}, {19, B}, {12, B}}); });
+    put('(', [&](float x, float y) { return x < 13 && disc(x, y, 13, MID, 11, 13.5f) && !disc(x, y, 13, MID, 5, 9); });
+    put(')', [&](float x, float y) { return x > 4 && disc(x, y, 4, MID, 11, 13.5f) && !disc(x, y, 4, MID, 5, 9); });
+    put('<', [&](float x, float y) { return poly(x, y, {{2, MID}, {16, 7}, {16, 13}, {8, MID}}) || poly(x, y, {{2, MID}, {8, MID}, {16, 19}, {16, 25}}); });
+    put('>', [&](float x, float y) { return poly(x, y, {{2, 7}, {16, MID}, {10, MID}, {2, 13}}) || poly(x, y, {{10, MID}, {16, MID}, {2, 25}, {2, 19}}); });
+    put('?', [&](float x, float y) { return question(x, y, 11); });
+    put('%', [&](float x, float y) {
+        const bool o1 = disc(x, y, 7, 9, 5, 5.5f) && !disc(x, y, 7, 9, 1.5f, 2);
+        const bool o2 = disc(x, y, 21, 23, 5, 5.5f) && !disc(x, y, 21, 23, 1.5f, 2);
+        return o1 || o2 || poly(x, y, {{3, B}, {9, B}, {25, T}, {19, T}});
+    });
+    put('~', [&](float x, float y) {
+        const float c = MID + 3.5f * std::sin((x - 2) / 18.f * 6.2832f);
+        return x >= 2 && x < 21 && std::fabs(y - c) < 3;
+    });
+    put('*', [&](float x, float y) {
+        return poly(x, y, {{2, 9}, {5, 6}, {19, 20}, {16, 23}}) || poly(x, y, {{16, 6}, {19, 9}, {5, 23}, {2, 20}}) || rect(x, y, 8, 5, 13, 24);
+    });
+    put(ui::GAME_LEFT, [&](float x, float y) { return poly(x, y, {{2, MID}, {17, 5}, {17, 27}}); });
+    put(ui::GAME_RIGHT, [&](float x, float y) { return poly(x, y, {{2, 5}, {17, MID}, {2, 27}}); });
+    put(0x81, [&](float x, float y) { return poly(x, y, {{2, 15}, {11, 4}, {20, 15}}) || rect(x, y, 8, 14, 14, B); });     // up
+    put(0x82, [&](float x, float y) { return poly(x, y, {{2, 17}, {20, 17}, {11, 28}}) || rect(x, y, 8, T, 14, 18); });    // down
+    put(0x83, [&](float x, float y) { return dot(x, y, MID); });                                                           // middle dot
+    put(ui::GAME_MISSING, [&](float x, float y) {   // a block with a '?' cut out
+        return rect(x, y, 2, T, 22, B) && !(question(x, y, 12) && rect(x, y, 4, 5, 20, 27));
+    });
+}
+
+// lower case as small capitals, and our own signs (after the 41 cut characters)
+void finish_font(ui::GameFont& font) {
+    const Style s = style_from(font);
+    for (char ch = 'a'; ch <= 'z'; ch++) {
+        const Mask m = small_body(open_holes(capital_body(font, uint8_t(ch - 'a' + 'A'))), SMALL_W, SMALL_H, s);
+        put_cell(paint(m, s, true), font, uint8_t(ch));
+    }
+    own_glyphs(font, s);
 }
 
 bool font_cut(const m3::Model3& b, uint64_t f, ui::GameFont& font) {
@@ -133,9 +371,9 @@ bool font_cut(const m3::Model3& b, uint64_t f, ui::GameFont& font) {
     }
     got |= 1 << t;
     if (got != (1 << TRIPLES) - 1) return false;
-    // all cut: the space, and (for now; ROADMAP 2 step 2c) lower case as the capitals
+    // all cut: the space, lower case as small capitals, our own signs (ROADMAP 2 step 2c)
     font.adv[' ' - 0x20] = SPACE_ADV;
-    for (char ch = 'a'; ch <= 'z'; ch++) copy_glyph(font, uint8_t(ch - 'a' + 'A'), uint8_t(ch));
+    finish_font(font);
     return true;
 }
 } // namespace
@@ -150,6 +388,7 @@ void font_look(ui::ArcadeLook& look) {
     look.font_ascii = true;
     look.font_full_colour = true;
     look.font_line = 0.75f;
+    look.logo_version = 2;   // 2: lower case and our signs added to the font (step 2c)
 }
 
 } // namespace reel
