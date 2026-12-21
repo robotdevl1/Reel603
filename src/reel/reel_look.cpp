@@ -26,13 +26,22 @@ void register_looks() {
     bass.logo_frame = 4680;
     bass.tile_logo = make_logo;
     // the title picture: the tutorial's bite scene (the bass with the lure in
-    // its mouth, full-screen 3D), mirrored so it faces the menu on the left,
-    // its plain blue backdrop painted over (reel_backdrop.h; ROADMAP 2 step 3)
+    // its mouth, full-screen 3D), as the game draws it (its body on the left,
+    // its head on the right: the user's choice, 2026-12-21, over the mirrored
+    // one), its plain blue backdrop painted over (reel_backdrop.h; ROADMAP 2 step 3)
     bass.title_frame = 10816;
-    bass.title_mirror = true;
+    bass.title_mirror = false;
     bass.title_finish = title_backdrop;
     // the menus' font: the BIG BASS RANKING's letters (reel_font.h; ROADMAP 2 step 2)
     font_look(bass);
+    // the menus' colours, the BIG BASS RANKING's (user's choice C, 2026-12-21;
+    // TECHNICAL 13): its title bar's blue-purple-red under a page's name,
+    // gold lines (its backdrop), a purple bar; every label at one size
+    bass.menu_band = {0x0000FF, 0x2100DE, 0x4200BD, 0x73008C, 0x73084A, 0xC60039, 0xE70018, 0xFF0000};
+    bass.menu_edge = 0xEFA510;
+    bass.menu_bar_l = 0x4200BD;
+    bass.menu_bar_r = 0x73008C;
+    bass.menu_labels_small = true;
     ui::set_arcade_look("getbassur", bass);
 }
 

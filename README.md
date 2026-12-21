@@ -56,7 +56,8 @@ music played by its sound board. The menus are written in the game's own
 big yellow-to-red letters, those of its BIG BASS RANKING (also made from
 your ROMs at the first start; lower case as smaller capitals, and the
 signs it lacks, such as arrows, brackets and `- : / ?`, drawn in its
-style). **Play**
+style), in the ranking's colours too (its blue-to-red title bar, its gold).
+**Play**
 boots the arcade board; **Game options** has the arcade board's own
 settings: region (English or Japanese text), free play, difficulty and
 the game and continue times; **Settings** has fullscreen, widescreen, a frame

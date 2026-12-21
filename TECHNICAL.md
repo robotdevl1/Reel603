@@ -719,7 +719,8 @@ the game.
   39% of frame 10816 (a polygon: `M3_CLEAR_MAGENTA` leaves none).
 - **The title picture built** (2026-12-21; `src/reel/reel_look.cpp`,
   `reel_backdrop.*`; core TECHNICAL 2i): `ArcadeLook` title frame 10816,
-  mirrored, `title_finish` = `reel::title_backdrop` (mock-up J2 of
+  mirrored (**not mirrored** since 2026-12-21, the user's choice: the
+  fish's body on the left, behind the menu's list), `title_finish` = `reel::title_backdrop` (mock-up J2 of
   `tools/dev/title_backdrop_mock.py` in C++). The backdrop is found as the
   picture's commonest colour (blue, over 15% of it; a soft mask within 60
   of it, summed channels), so the player's look settings do not matter;
@@ -895,7 +896,18 @@ For ROADMAP 2 step 2's "Agreed" (colours to go with the letters' ramp):
   Controls at the hints' size with the columns at 0.56 / 0.76 of the
   panel ("CAST · START A GAME" and "TEST (THE ARCADE'S MENU)" whole).
   Controls at the rows' size does not fit (the keys pushed off).
-- Waiting on the user's choice; nothing built.
+- **Chosen and built** (user, 2026-12-21): **C** and every label at the
+  smaller size, the Menu colour row removed. Built as core's
+  `ArcadeLook::menu_band` / `menu_edge` / `menu_bar_l` / `menu_bar_r` /
+  `menu_labels_small` (core docs/TECHNICAL 2k; Cab603 sets none),
+  `src/reel/reel_look.cpp`: the band the ranking's 8 colours, the edges
+  gold EFA510, the bar 4200BD to 73008C (half alpha at the right), labels
+  at the hints' size, Controls' keys at 0.54 and pad at 0.73 of the
+  panel. Checked in the window at 1920x1080 and 1440x1080: title, main
+  menu, Settings (no Menu colour row), Game options, Controls (every
+  label whole, "PAD OR WHEEL" inside the panel). Not checked: the pause
+  over a game, Android. The title's chequered strip stays (ROADMAP 2
+  step 3: the lure strip).
 
 ## 14. The look compared: Supermodel, MAME, the PC port (2026-12-20)
 

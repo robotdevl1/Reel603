@@ -73,7 +73,7 @@ and 2, `data/logo.png`). To do, as Cab603 10c did for Daytona:
    letters of their own widths (user's choice), Cab603 byte-equal. **c
    built** (2026-12-21; TECHNICAL 13 "Our glyphs in the ranking's
    style"): lower case as small capitals, the signs, `logo_version` 2.
-   Left: the menus' colours and layout (mock-ups made, the user to choose).
+   Left: the menus' colours and layout (chosen and built 2026-12-21: C).
    **Plan (agreed 2026-12-21; an architecture change in core603):**
    a. Core, `ArcadeLook` (`arcade_look.h`) gains a game's own font run:
       `font_step(Model3&, f)` called each frame of `run_to_logo` (Bass:
@@ -116,8 +116,9 @@ and 2, `data/logo.png`). To do, as Cab603 10c did for Daytona:
    **Mock-ups made** (2026-12-21; TECHNICAL 13 "The menus' colour and
    layout mock-ups", `out/ui/menu_mockups.png`): A / B / C (the ranking's
    blue-purple-red band; teal edges with a blue-purple or green bar; gold
-   edges with a purple bar) and layout L (one label size a page): the
-   user to choose.
+   edges with a purple bar) and layout L (one label size a page).
+   **Chosen and built** (user, 2026-12-21): C, every label at the smaller
+   size, no Menu colour row (core's `ArcadeLook::menu_*`).
 3. The title picture: the attract's GetBass title (frames ~8150-8300 from
    a new save) is a 2D bitmap (layer 2, 496x384): it can only be scaled,
    4:3. For a picture at the window's size, wide, an attract moment in 3D
@@ -125,7 +126,8 @@ and 2, `data/logo.png`). To do, as Cab603 10c did for Daytona:
    `ArcadeLook::title_frame` then names it (`src/reel/reel_look.cpp`).
    **Chosen** (user, 2026-12-21): the tutorial's bite scene, frame
    **10816** (the bass with the lure in its mouth, full-screen 3D),
-   **mirrored** so the fish faces the menu on the left, its plain blue
+   **mirrored** so the fish faces the menu on the left (since 2026-12-21
+   **not mirrored**, the user's choice: its body on the left), its plain blue
    backdrop (one flat colour, RGB 37,140,255, 39% of the picture) replaced
    by a gradient, soft light shafts, a faint shimmer at the top and a few
    motes (user: mock-up E "a good start", its shimmer to look more real

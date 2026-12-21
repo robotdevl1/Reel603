@@ -11,23 +11,22 @@ of every task rewrite the Hand-over block (CLAUDE.md "How to work" 1); the
 old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
-**Hand-over (2026-12-21, seventeenth): start here.**
-Branch **`main`** (not pushed; core603 at `7157b78` in `core/`, not
-pushed; no core change: the mock-ups' patch was reverted). **Menu
-mock-ups made** (TECHNICAL 13 "The menus' colour and layout mock-ups";
-the sheet `out/ui/menu_mockups.png`, the patch `out/ui/menu_mock.patch`
-with `M3_MOCK=1..3`, `M3_MOCK_LAYOUT=1`): the ranking's colours measured
-(band 0000FF..FF0000, teal 39FFCE..08A531, gold EFA510); A teal edges +
-blue-purple bar, B teal + green bar, C gold edges + purple bar, all with
-the ranking's band in place of the chequered strip; layout L: one label
-size a page (Settings the rows' size, Controls the hints' size, wider
-label room).
-**Next** (waits on the user's choice of A / B / C and L): build it in
-core's `frontend.cpp` (`AMBER` edges, `BARS`, the band in
-`draw_arcade_menu`, label sizes in `draw_game_rows`) as a game's choice
-through `ui::ArcadeLook` (core names no game; Cab603 keeps its chequered
-look byte-equal: its regress), then bump `core/`. Does the "Menu colour"
-setting stay? (ask). Also: lure strip idea (ROADMAP 2 step 3).
+**Hand-over (2026-12-21, eighteenth): start here.**
+Branch **`main`** (not pushed; core603 at `af70bc8` in `core/`, not
+pushed). **The menus' colours built** (user's choice C; TECHNICAL 13
+"The menus' colour and layout mock-ups"; core docs/TECHNICAL 2k): core's
+`ArcadeLook::menu_band` / `menu_edge` / `menu_bar_l` / `menu_bar_r` /
+`menu_labels_small`; Reel603 the ranking's blue-purple-red band, gold
+lines, a purple bar, every label at the smaller size, no Menu colour
+row, the page name's black box a pill. The title picture **not
+mirrored** now (user). Checked in the window at 16:9 and 4:3 (title,
+main menu, Settings, Game options, Controls); core603_tests pass; not
+checked: the pause over a game, Android, Cab603 against this core (it
+sets no `menu_*`: its paths unchanged by reading; its regress not run).
+**Next**: the title screen's chequered strip -> a strip of the game's
+lures (ROADMAP 2 step 3, the user's idea): find the ranking's lure
+icons (tile layers at frame ~7850 from a new save: `reel603_headless
+--shot 7850 --gpu 992x768`), mock-ups first.
 **Waits on the user**: Android with a pad (`adb install -r build-android-app/reel603.apk`, a
 game, the recompiler's speed; the log by Wi-Fi debugging, `adb pair` /
 `adb connect`, while the pad holds the USB port); the MIR "out of range"
