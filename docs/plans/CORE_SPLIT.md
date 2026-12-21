@@ -130,7 +130,47 @@ In this repo (renamed when the user decides; history kept). The old
    `check-exact` on Bass (poll skip, recompiler).
 3. **Bass's module**: inputs (IN2 bit 0 cast; analog rod / reel / stick
    on the calibration), bindings, Game options in the EEPROM (TECHNICAL
-   3c), fast boot, logo, the SCSP jukebox for menu music.
+   3c), fast boot, logo, the SCSP jukebox for menu music. Planned
+   2026-12-21. **The core's controls are racing only**: `ui::Action`
+   (core `ui/bindings.h`) is a fixed enum (steer, gears, views...),
+   `ui::Controls::update` writes steering / gas / brake and keeps a gear
+   lever and a view, the Controls page's sections are fixed in core
+   `ui/frontend.cpp`. So a core change comes first. One step a session:
+   - **3a (core603, branch `core-split`)**: a game's own actions. A table
+     the game registers at start-up (as `set_arcade_look`): key, label,
+     default key and pad, section; `Bindings` sized by it. `Controls` keeps
+     the generic reads (keys, pads, joysticks, dead zones,
+     `joystick_moved`, script keys) and gives each action a value 0..1 and
+     its "went down"; a new hook `GameModule::cabinet(val, down, dt,
+     Inputs&)` turns them into the cabinet's bytes. The racing mapping
+     (eased key steering, H gate, view, START pulse / hold, wheel range)
+     becomes a core helper `ui::RacingControls` that Cab603's `cabinet`
+     calls: its behaviour unchanged. The Controls page built from the
+     table's sections; the wheel / force rows only for a game that has
+     them. Gate: core `ctest`; Cab603 against the branch (`-DCORE_DIR`)
+     `tools/dev/regress.sh` exact and a window run (steering, gears, views,
+     START hold, the Controls page); then core pushed, `core/` bumped here
+     and in Cab603.
+   - **3b**: Bass's table (old `src/ui/bindings.cpp`: rod 4, reel, cast,
+     select, lure 4, start, coin, test, service; old defaults) and its
+     `cabinet` (old `apply()` in `src/main.cpp`: start presses cast too; the
+     analog through `bass_eeprom.h set_analog`; AN2/6/7 0xff); the window
+     program `reel603` (`src/reel_main.cpp` as Cab603's `src/main.cpp`);
+     `booted` = frame 435 (the old `BOOT_FRAMES`).
+   - **3c**: Game options: `GameLines` (region, free play, difficulty, game
+     and continue time, attract sound, coin setting, menu track: old
+     `src/ui/settings.h`), `GameRows` `Slot::Arcade` with the old texts,
+     written in `eeprom_in` (TECHNICAL 3c) under a mutex as Cab603's
+     `arcade_settings`.
+   - **3d**: logo and title (`set_arcade_look`, logo frame 4680, the tile
+     logo: layer 1 the logo, layer 2 its white shape, old `src/ui/logo.cpp`);
+     the menu's music: a second `m3::SoundBoard` playing the menu track
+     through `put_audio` as Cab603's `music()` if two can share Musashi
+     (TECHNICAL 6), else on the main board in MENU as the old program.
+   - Each step checked: the headless runs still equal `ref/baseline/`;
+     from 3b `timeout 60 build-core/reel603 --windowed --size 960x540`
+     (fast boot, coin and cast into a game by keys and pad, the Controls
+     page, Game options, logo, music).
 4. What it then has from the core for free: the import (shareable
    package), threads, smoothing, MSAA / filtering / bloom, Windows.
 5. **Android**: the template filled (app id, name, icon), controller only;
