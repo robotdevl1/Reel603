@@ -1,10 +1,12 @@
 // Reel603: Get Bass on core603 (app::GameModule, core game_module.h). Core
-// split phase 3 step 1 (docs/plans/CORE_SPLIT.md): the headless tool only;
-// the window's hooks are empty until step 3. Our code (MIT).
+// split phase 3 (docs/plans/CORE_SPLIT.md): the headless tool, and in the
+// window (reel603) the cabinet's controls (item 3b, reel_cabinet.cpp); the
+// other window hooks are empty until items 3c-3d. Our code (MIT).
 #pragma once
 #include "core/app/game_module.h"
 #include "core/video/wide_layout.h"
 #include "reel_headless.h"
+#include <mutex>
 
 namespace reel {
 
@@ -24,11 +26,13 @@ public:
     app::HeadlessGame* headless() override { return &head; }
     // ---- set-up
     void register_looks() override {}
+    const ui::ActionSet* actions() override;               // reel_cabinet.cpp
+    void cabinet(const ui::ActionState&, m3::Inputs&) override;
     ui::GameLines* lines() override { return nullptr; }
     ui::GameRows* rows() override { return nullptr; }
     std::unique_ptr<m3::WideLayout> wide_layout() override { return nullptr; }
     void render_flags() override {}
-    void prepare(app::Shell&) override {}
+    void prepare(app::Shell& sh) override { mode = &sh.mode; }
     std::vector<std::string> prepare_tags() override { return {}; }
     void prep_looked() override {}
     void attach(m3::Model3&) override {}
@@ -43,9 +47,11 @@ public:
     void link_start(m3::Model3&) override {}
     void music(int) override {}
     bool hold(m3::Model3&) override { return false; }
-    bool booted(m3::Model3&) override { return true; }
+    // the boot draws nothing until about frame 440 (two ~2.5 s delay loops
+    // and its self-tests; TECHNICAL 9): run fast until then
+    bool booted(m3::Model3& b) override;                   // reel_cabinet.cpp
     bool fast(m3::Model3&) override { return false; }
-    void inputs(m3::Model3&) override {}
+    void inputs(m3::Model3&) override;                     // reel_cabinet.cpp
     void after_frame(m3::Model3&) override {}
     void scene(m3::Model3&, m3::Scene&) override {}
     std::string slow_status(m3::Model3&) override { return ""; }
@@ -76,6 +82,12 @@ public:
     bool pad_selecting() override { return false; }
 private:
     Headless head;
+    std::atomic<int>* mode = nullptr;                      // the shell's (app::Mode)
+    // the cabinet's positions (main thread) for inputs() (game thread):
+    // rod and lure stick -1..1 (right / down positive), the reel 0..1
+    struct Positions { float rod_x = 0, rod_y = 0, stick_x = 0, stick_y = 0, reel = 0; };
+    std::mutex pos_mu;
+    Positions pos;
 };
 
 } // namespace reel

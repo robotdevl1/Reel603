@@ -848,3 +848,29 @@ Controls page and key driving checked). `core/` here and in Cab603 point
 at it. Bass's own table and cabinet are item 3b. Not run: Reel603's
 headless baselines again (the change is in the window's controls only;
 `reel603_headless` rebuilt).
+
+### 15f. Item 3b: Bass's controls and the reel603 window (2026-12-21)
+
+`build-core/reel603` (`src/reel_main.cpp`, `app::run` around
+`reel::Module`) is the game in a window on core603. Its cabinet
+(`src/reel/reel_cabinet.cpp`): the old program's 15 actions, names and
+defaults (`ui::ActionSet`, three sections: rod and reel, lure stick,
+cabinet; START the start action), and `cabinet()` setting IN0 (coin 0x01,
+test 0x04, service 0x08, start 0x10) and IN2 (cast 0x01, also pressed by
+START; select 0x02) as the old `apply()`. The shell copies only IN0, IN2
+and analog 0-2 from the main thread (a driving cabinet's), and the analog
+bytes need the game's calibration from the board's EEPROM (game thread):
+so `cabinet()` keeps the rod, stick and reel positions (under a mutex) and
+`inputs()` (game thread, before each frame) places them with
+`set_analog` (`bass_eeprom.h`), AN2/6/7 0xff; outside GAME the positions
+are at rest and IN2 is 0xff (the shell's idle IN2 is a lever's, ~0x50).
+`booted` = frame 435 (the boot runs fast until then).
+Checked in the window (960x540, keys by `M3_UI_SCRIPT`): boot fast,
+coin, cast into the area choice, the LODGE, fishing with the rod moved
+and the reel wound; the Controls page shows the table. One coin gives
+9 credits, as `reel603_headless --press 2000:coin` (the EEPROM's coin
+setting, not the window). Not checked: a pad (none connected); the
+headless baselines (the headless tool does not use these hooks).
+Not carried over: the old `M` mouse rod (the core has no mouse for a
+game's cabinet); `--help`'s key list is still the driving cabinet's (the
+core's text).

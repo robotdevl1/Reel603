@@ -153,7 +153,7 @@ In this repo (renamed when the user decides; history kept). The old
      `tools/dev/regress.sh` exact and a window run (steering, gears, views,
      START hold, the Controls page); then core pushed, `core/` bumped here
      and in Cab603.
-   - **3b**: Bass's table (old `src/ui/bindings.cpp`: rod 4, reel, cast,
+   - **3b** (done 2026-12-21, TECHNICAL 15f): Bass's table (old `src/ui/bindings.cpp`: rod 4, reel, cast,
      select, lure 4, start, coin, test, service; old defaults) and its
      `cabinet` (old `apply()` in `src/main.cpp`: start presses cast too; the
      analog through `bass_eeprom.h set_analog`; AN2/6/7 0xff); the window
@@ -170,7 +170,7 @@ In this repo (renamed when the user decides; history kept). The old
      through `put_audio` as Cab603's `music()` if two can share Musashi
      (TECHNICAL 6), else on the main board in MENU as the old program.
    - Each step checked: the headless runs still equal `ref/baseline/`;
-     from 3b `timeout 60 build-core/reel603 --windowed --size 960x540`
+     from 3b `timeout 60 build-core/reel603 --size 960x540` (keys by `M3_UI_SCRIPT`, TECHNICAL 15f)
      (fast boot, coin and cast into a game by keys and pad, the Controls
      page, Game options, logo, music).
 4. What it then has from the core for free: the import (shareable

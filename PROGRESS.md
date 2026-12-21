@@ -11,23 +11,21 @@ of every task rewrite the Hand-over block (CLAUDE.md "How to work" 1); the
 old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
-**Hand-over (2026-12-21, fourth): start here.**
-Branch **`core-split`** (not pushed). CORE_SPLIT phase 3 item 3 is
-**planned** (`docs/plans/CORE_SPLIT.md`, sub-steps 3a-3d) and **3a is
-done**: the core's controls were racing only; core603 `f3892d8` (pushed,
-branch `core-split`) lets a game hand its own actions
-(`GameModule::actions()` / `cabinet()`, core TECHNICAL 2g; TECHNICAL 15e).
-Cab603 unchanged (tests, `regress.sh` PASSED, window checked); `core/`
-bumped here and in Cab603 (its `core-split`, 83d67d9, not pushed).
-**Next**: item **3b**: Bass's table (old `src/ui/bindings.cpp`) and its
-`cabinet` (old `apply()` in `src/main.cpp`, analog through
-`src/reel/bass_eeprom.h set_analog`) in `src/reel/`; the window program
-`reel603` (`src/reel_main.cpp` as `../Cab603/src/main.cpp`, a target in
-`cmake/reel603.cmake`); `booted` = frame 435. First: `grep -n
-'core603_ui\|add_executable(cab603' ../Cab603/CMakeLists.txt` for the
-window's libraries; then `timeout 60 build-core/reel603 --windowed --size
-960x540` (keys and pad into a game, the Controls page).
-**Open, small**: `core/tools/dev/jit_exact.sh` wants `build/` and
+**Hand-over (2026-12-21, fifth): start here.**
+Branch **`core-split`** (not pushed). CORE_SPLIT phase 3 item **3b is
+done** (TECHNICAL 15f): `build-core/reel603`, the game in a window on
+core603 (`src/reel_main.cpp`); Bass's 15 actions and its cabinet in
+`src/reel/reel_cabinet.cpp` (switches in `cabinet()`, the analog placed on
+the EEPROM's calibration in `inputs()` on the game thread); `booted` =
+frame 435. Checked by keys in the window: coin, cast, area choice, fishing
+at the LODGE, rod and reel; the Controls page. Not checked: a pad.
+**Next**: item **3c**, Game options: `GameLines` (region, free play,
+difficulty, game and continue time, attract sound, coin setting, menu
+track: old `src/ui/settings.h`), `GameRows` `Slot::Arcade`, written in
+`eeprom_in` (TECHNICAL 3c) under a mutex as Cab603's `arcade_settings`
+(plan: `docs/plans/CORE_SPLIT.md` 3c). First: `grep -rn 'arcade_settings'
+../Cab603/src/games | head`; `grep -n 'GameSettings\|EE_' src/board/model3.h`.
+**Open, small**: no mouse rod (old `M`) and `--help` lists driving keys in reel603 (TECHNICAL 15f); `core/tools/dev/jit_exact.sh` wants `build/` and
 `JIT_RACE` (TECHNICAL 15d); Supermodel does not start a game from our pad
 presses (TECHNICAL 14); the area card repeated at the sides in 16:9.
 

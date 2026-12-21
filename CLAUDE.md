@@ -62,7 +62,7 @@ home paths), never a `PROMPT.md`. Our code is MIT (holder "robotdevl1").
 | `src/sound/` | 68000 (Musashi) + SCSP (rule `sound`) |
 | `src/ui/`, `src/main.cpp` | front end, settings, bindings, logo; the window `SegaBass` (rule `ui`) |
 | `src/tools/` | `bass_headless` (no window; `--gpu` pictures), `press.h` input scripts |
-| `core/` (submodule: core603), `src/reel/`, `cmake/reel603.cmake`, `core603.conf` | Reel603 on core603 (core split phase 3; TECHNICAL 15): `reel603_headless` in `build-core/` |
+| `core/` (submodule: core603), `src/reel/`, `cmake/reel603.cmake`, `core603.conf` | Reel603 on core603 (core split phase 3; TECHNICAL 15): `reel603_headless`, the window `reel603` in `build-core/` |
 | `tools/romtool.py` | zip -> `data/*.bin` (chips by CRC) |
 | `tools/mame/`, `tools/dev/` | MAME Lua (`shots.lua`, `trace.lua`, `pcs.lua`, `dump.lua`); `vpad.py` (a uinput pad for Supermodel) |
 | `tools/package/`, `tools/build_ubuntu24.sh` | the portable package -> `dist/` |
@@ -80,7 +80,7 @@ build/bass_headless --frames 4200 --no-sound --press 2000:coin,2100:cast,2400:ca
   --shot 4200 --gpu 640x360 --wide --out out/g     # into fishing at the LODGE; GPU picture
 timeout 60 ./SegaBass --windowed --size 960x540 --frames 1500   # a short window test
 tools/build_ubuntu24.sh                            # portable package -> dist/
-cmake -S . -B build-core -G Ninja -DREEL_CORE=ON && ninja -C build-core reel603_headless   # on core603 (submodule core/; -DCORE_DIR=../core603 to change both)
+cmake -S . -B build-core -G Ninja -DREEL_CORE=ON && ninja -C build-core reel603 reel603_headless   # on core603 (submodule core/; -DCORE_DIR=../core603 to change both)
 ```
 More: the rule for the area being edited; the skills.
 

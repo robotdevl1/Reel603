@@ -35,6 +35,7 @@ add_custom_target(version_cpp
 add_library(reel603_game STATIC
   src/reel/reel_module.cpp
   src/reel/reel_headless.cpp
+  src/reel/reel_cabinet.cpp
   ${ROMSETS_C}
   ${VERSION_CPP})
 add_dependencies(reel603_game version_cpp shaders)
@@ -45,3 +46,11 @@ target_compile_options(reel603_game PRIVATE -Wall -Wextra -Wno-missing-field-ini
 
 add_executable(reel603_headless src/reel_headless_main.cpp)
 target_link_libraries(reel603_headless core603_headless reel603_game)
+
+# ---- the window: core603_app (app::run, SDL) around reel::Module
+#   ninja -C build-core reel603
+if(NOT D2_HEADLESS_ONLY)
+  add_executable(reel603 src/reel_main.cpp)
+  target_link_libraries(reel603 core603_app reel603_game)   # SDL through core603_app
+  target_compile_options(reel603 PRIVATE -Wall -Wextra -Wno-missing-field-initializers)
+endif()
