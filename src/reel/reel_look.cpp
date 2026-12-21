@@ -2,6 +2,7 @@
 // ui::extract_logo (src/ui/logo.cpp). Our code (MIT).
 #include "reel_look.h"
 #include "reel_backdrop.h"
+#include "reel_font.h"
 #include "bass_eeprom.h"
 #include "core/ui/arcade_look.h"
 #include "core/video/tilegen.h"
@@ -20,7 +21,7 @@ std::shared_ptr<m3::BoardHooks> board_hooks() { return std::make_shared<BassBoar
 
 void register_looks() {
     // the title screen shows the whole logo at frame 4680 from power on
-    // (the attract's own clock; TECHNICAL 13); no game font yet
+    // (the attract's own clock; TECHNICAL 13)
     ui::ArcadeLook bass;
     bass.logo_frame = 4680;
     bass.tile_logo = make_logo;
@@ -30,6 +31,8 @@ void register_looks() {
     bass.title_frame = 10816;
     bass.title_mirror = true;
     bass.title_finish = title_backdrop;
+    // the menus' font: the BIG BASS RANKING's letters (reel_font.h; ROADMAP 2 step 2)
+    font_look(bass);
     ui::set_arcade_look("getbassur", bass);
 }
 

@@ -52,7 +52,10 @@ The game opens on its own front end: the logo over a picture from the
 game's own tutorial (a bass taking a lure, drawn at the window's size and
 shape, with the light of the lake's surface from the game's own texture;
 made from your ROMs at the first start), with a piece of the game's own
-music played by its sound board. **Play**
+music played by its sound board. The menus are written in the game's own
+big yellow-to-red letters, those of its BIG BASS RANKING (also made from
+your ROMs at the first start; a few signs it lacks, such as arrows and
+`- : /`, are still to come). **Play**
 boots the arcade board; **Game options** has the arcade board's own
 settings: region (English or Japanese text), free play, difficulty and
 the game and continue times; **Settings** has fullscreen, widescreen, a frame

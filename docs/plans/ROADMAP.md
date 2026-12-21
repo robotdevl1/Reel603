@@ -68,6 +68,10 @@ and 2, `data/logo.png`). To do, as Cab603 10c did for Daytona:
    show the whole set"): written into the ranking in backup SRAM at frame
    7000 of the logo run, the scroll at ~7400-7800 shows all 41 characters
    (A-Z, 0-9, & # ! . space) in the game's look.
+   **a and b built** (2026-12-21; TECHNICAL 13 "The ranking's letters
+   cut on the logo's run", core603 docs/TECHNICAL 2j): the run, the form,
+   letters of their own widths (user's choice), Cab603 byte-equal. **c
+   next.**
    **Plan (agreed 2026-12-21; an architecture change in core603):**
    a. Core, `ArcadeLook` (`arcade_look.h`) gains a game's own font run:
       `font_step(Model3&, f)` called each frame of `run_to_logo` (Bass:

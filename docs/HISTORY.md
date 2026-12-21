@@ -566,3 +566,22 @@ game, the recompiler's speed; the log by Wi-Fi debugging, `adb pair` /
 `adb connect`, while the pad holds the USB port); the MIR "out of range"
 warnings in the app's `log.txt` (the PC's too?) can be looked at then;
 `Reel603-win64.zip` on a real Windows PC and the Linux package on the SER8.
+
+**Hand-over (2026-12-21, fourteenth): start here.**
+Branch **`main`** (not pushed; core603 `7bf0cba` in `core/`, not pushed,
+Cab603's `core/` not bumped). **Font, ROADMAP 2 step 2**: the BIG BASS
+RANKING's big letters (user's choice), all 41 shown by writing the
+ranking in backup SRAM at frame 7000 (TECHNICAL 13 "The ranking's letters
+made to show the whole set"). The plan (ROADMAP 2 step 2, a-d) is
+**agreed**: the game's yellow-to-red letters kept, menu colours to go
+with them (mock-ups first); our own glyphs only for what is needed
+(paths, sliders, `?`), lower case as small capitals.
+**Next**: build step a (core `ArcadeLook` `font_step` / `font_cut`) and
+b (a font with its own cell size, full colour) in plan mode first
+(CLAUDE.md 6), in `core/` (`src/core/ui/arcade_look.h`, `game_font.*`,
+`logo.cpp` `run_to_logo`, `canvas.cpp`, `run.cpp`, `prepare.cpp`), with
+Cab603's fonts byte-equal (`cd ../Cab603`, build against `-DCORE_DIR`
+this core, its regress). First commands: `grep -n 'GAME_GLYPH\|GAME_FONT'
+core/src/core/ui/canvas.cpp`; the proof run in TECHNICAL 13 to measure a
+letter's cell. Then c (Reel603's cut and glyphs), the colour mock-ups.
+Also: lure strip idea (ROADMAP 2 step 3) from the ranking's lure icons.

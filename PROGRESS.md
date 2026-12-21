@@ -11,24 +11,27 @@ of every task rewrite the Hand-over block (CLAUDE.md "How to work" 1); the
 old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
-**Hand-over (2026-12-21, fourteenth): start here.**
-Branch **`main`** (not pushed; core603 `7bf0cba` in `core/`, not pushed,
-Cab603's `core/` not bumped). **Font, ROADMAP 2 step 2**: the BIG BASS
-RANKING's big letters (user's choice), all 41 shown by writing the
-ranking in backup SRAM at frame 7000 (TECHNICAL 13 "The ranking's letters
-made to show the whole set"). The plan (ROADMAP 2 step 2, a-d) is
-**agreed**: the game's yellow-to-red letters kept, menu colours to go
-with them (mock-ups first); our own glyphs only for what is needed
-(paths, sliders, `?`), lower case as small capitals.
-**Next**: build step a (core `ArcadeLook` `font_step` / `font_cut`) and
-b (a font with its own cell size, full colour) in plan mode first
-(CLAUDE.md 6), in `core/` (`src/core/ui/arcade_look.h`, `game_font.*`,
-`logo.cpp` `run_to_logo`, `canvas.cpp`, `run.cpp`, `prepare.cpp`), with
-Cab603's fonts byte-equal (`cd ../Cab603`, build against `-DCORE_DIR`
-this core, its regress). First commands: `grep -n 'GAME_GLYPH\|GAME_FONT'
-core/src/core/ui/canvas.cpp`; the proof run in TECHNICAL 13 to measure a
-letter's cell. Then c (Reel603's cut and glyphs), the colour mock-ups.
-Also: lure strip idea (ROADMAP 2 step 3) from the ranking's lure icons.
+**Hand-over (2026-12-21, fifteenth): start here.**
+Branch **`main`** (not pushed; core603 bumped to `7157b78`, the font hook, in
+`core/`, not pushed; Cab603's `core/` not bumped). **Font, ROADMAP 2 step
+2 a + b built**: core603's `ArcadeLook` takes a game's own font
+(`font_step` / `font_cut` on the logo's run; its cell, full colour,
+letters of their own widths, the user's choice; core docs/TECHNICAL 2j),
+Cab603 byte-equal (pieces, menus, tests, regress). Reel603's
+`src/reel/reel_font.*` pokes the ranking at 7000 and cuts the 14 rows at
+7372 + 8n from tile layer 1 (TECHNICAL 13 "The ranking's letters cut on
+the logo's run"); the menus now draw in the game's letters.
+**Next**: step c in `src/reel/reel_font.cpp`: our own glyphs in the
+ranking's style (black outline, the yellow-orange-red ramp sampled from a
+cut letter) for `[ = ]` (sliders), `◀ ▶ ↑ ↓ ·` (codes 0x8E 0x8F 0x81-0x83),
+`- : / \ ( ) ' , ? % + _ ~` and lower case as small capitals (~75% high
+on the baseline), `GAME_MISSING` 0x84; then `logo_version` raised so
+players' fonts are made again; then the colour mock-ups (TECHNICAL 13's
+"Left" list: 4:3 labels cut, Controls' label into its key, every text
+yellow-red). First commands: `build-core/reel603_headless --arcade-pieces
+out/arc --gpu 960x540 --no-sound`, `magick out/arc/font.png -background
+'#3060a0' -flatten -scale 200% out/font_view.png`; menu shots as in
+TECHNICAL 13. Also: lure strip idea (ROADMAP 2 step 3).
 **Waits on the user**: Android with a pad (`adb install -r build-android-app/reel603.apk`, a
 game, the recompiler's speed; the log by Wi-Fi debugging, `adb pair` /
 `adb connect`, while the pad holds the USB port); the MIR "out of range"

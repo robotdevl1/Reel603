@@ -798,7 +798,43 @@ draw every one of them, with no game played:
   black outline, ~20x26 pixels a letter at the game's 496x384, set in
   three fixed slots across the NAME column; the same style as the weight
   digits.
-  How the core would take it is planned in ROADMAP 2 step 2 (not built).
+  How the core would take it is planned in ROADMAP 2 step 2 (a, b built:
+  next section).
+
+### The ranking's letters cut on the logo's run (2026-12-21)
+
+Built (ROADMAP 2 step 2 a, b; core's side in core603 docs/TECHNICAL 2j;
+ours `src/reel/reel_font.*`, registered by `reel_look.cpp`):
+- **Where they are.** The ranking's letters are alone in **tile layer 1**
+  (layer 0 the header and column heads, layer 2 the GetBass backdrop):
+  three cells of 32x32 at x 392, 424, 456 of the 496x384 screen, rows
+  48 pixels apart; the letters 12-32 pixels wide inside their cells
+  (ink measured on layer 1 alone, `M3_LAYERS=1` with `--from-3d`).
+- **When.** The core's logo run counts frames as `reel603_headless` does
+  from a fresh save (the STU row at y 277 at frame 7800 in both). With the
+  poke at 7000 (`font_step`; each entry i the triple i mod 14), the rows
+  enter the list's top, the cell's top at **y 132**, every **8 frames
+  from 7372** in falling rank, so triple 7 (VWX) first, then 6 ... 0
+  (ABC), 13 ... 8 (found with `REEL_FONT_DUMP=DIR`, layer 1 every 4
+  frames 7300-8000; each row's picture the same wherever it is, 14
+  different ones). Every row is whole there (nothing on the lines just
+  above and below it: checked by the cut, which fails otherwise).
+- **The cut** (`font_cut`, at 7372 + 8n): each letter's ink moved to the
+  left of its 32x32 cell in a sheet of codes 0x20-0x8f (ASCII; 7 rows),
+  its advance the ink's width + 2; the space 12; done at 7476
+  (`font_last` 7484), long before the title's frame (10816): the run is
+  no longer. Lower case is the capitals for now. `font_line` 0.75: a
+  row's letters 36 pixels high at 1080 lines (the 8x16 fonts' 48).
+- **Checked**: `reel603_headless --arcade-pieces` (run 8 s) and the
+  window's PREPARE write the same `font.png` + `font.adv` (all 41
+  characters right, seen); the window takes the font when it is made
+  (Outfit before); title, main menu, Settings, Game options, Controls at
+  16:9 and 4:3, pause over the game.
+- **Left** (step c): the signs the game lacks (`[ = ]` of the sliders,
+  `◀ ▶`, `- : / ( ) ' , ? %`, lower case as small capitals); at 4:3 some
+  Settings labels drop to the small size and are cut ("PICTURE WID");
+  on Controls "CAST - START A GAME" runs into its key; the menus' colours
+  (every text now yellow-to-red: the selected row only by its bar).
 
 ## 14. The look compared: Supermodel, MAME, the PC port (2026-12-20)
 
