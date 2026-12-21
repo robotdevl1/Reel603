@@ -71,7 +71,8 @@ and 2, `data/logo.png`). To do, as Cab603 10c did for Daytona:
    **mirrored** so the fish faces the menu on the left, its plain blue
    backdrop (one flat colour, RGB 37,140,255, 39% of the picture) replaced
    by a gradient, soft light shafts, a faint shimmer at the top and a few
-   motes: mock-up E of `tools/dev/title_backdrop_mock.py` (TECHNICAL 13).
+   motes (the backdrop proposed, not yet agreed: mock-up E of
+   `tools/dev/title_backdrop_mock.py`).
    To build: core's `ArcadeLook` gains a flip and a game hook on the drawn
    picture (Reel603's backdrop in `src/reel/`), done once when the title
    is made, no per-frame cost; an animated shader could come later.

@@ -2,7 +2,7 @@
 # A mock-up of the title picture's backdrop (ROADMAP 2 step 3): a 3D-only shot of
 # frame 10816 (`M3_NO_LAYERS=1 ... --shot 10816 --gpu 1920x1080 --wide`), flipped,
 # its flat blue backdrop (RGB 37,140,255) replaced: A gradient, B rays, C
-# caustics, D haze and motes, E the chosen mix. Pictures to out/ only (made
+# caustics, D haze and motes, E the proposed mix. Pictures to out/ only (made
 # from the ROMs). Our code (MIT). Usage: title_backdrop_mock.py SHOT.png OUTDIR
 import sys, numpy as np
 from PIL import Image, ImageFilter
