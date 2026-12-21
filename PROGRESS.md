@@ -21,7 +21,8 @@ step 3 rewritten (a 3D attract moment, the user's choice). The title's
 text ("PRESS START BUTTON", "CREDITS") is laid-out strings, not a font.
 **Next**: ROADMAP 2 step 2, the game's letter font in tile RAM for core's
 `ArcadeLook::font_base` (`core/src/core/ui/game_font.h`: an 8x16 ASCII
-font, tile word HI|(c+0x60) / |0x8000). Look first in the test menu:
+font, tile word HI|(c+0x60) / |0x8000). Look first at the ranking's name entry after a game (user's idea: it shows
+the whole alphabet), and the test menu:
 `build-core/reel603_headless --save out/pic/s --frames 900 --no-sound
 --press 600-610:test --shot 900 --gpu 640x480 --dump-3d --out out/tm`, then
 `python3 core/tools/dev/pic_tilemap.py out/tm/f00900.pic | awk '$1!=1' |

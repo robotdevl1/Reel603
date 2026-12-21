@@ -676,6 +676,16 @@ the game.
   a guess, unchecked, that the digits are a font of their own near 0x01E0.
   The menus' letter font has still to be found (ROADMAP 2 step 2: the test
   menu, the HUD, HOW TO PLAY).
+- **3D moments of the attract** for a wide title picture (from a new save,
+  `M3_NO_LAYERS=1 --gpu 640x360 --wide --shot-every 200`): the intro film,
+  frames ~1900-4300 (the lodge across the lake, the angler on the boat,
+  under water the bass taking the lure at 3800, the angler fighting it at
+  4000), fills 16:9 in 3D; **its sky is 2D** (stormy clouds in a tile
+  layer: black without the layers), so a title drawn from the 3D alone
+  needs the under-water shots or a sky of its own. HOW TO PLAY (~5000-12000)
+  is mostly boxed viewports; its bass in clear blue water (~10850) fills
+  16:9, its Japanese caption 2D. The intro's trees and lodge come out
+  purple-tinted in ours: not yet compared with MAME / Supermodel.
 
 ## 14. The look compared: Supermodel, MAME, the PC port (2026-12-20)
 
