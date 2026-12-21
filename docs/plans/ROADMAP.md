@@ -60,7 +60,10 @@ and 2, `data/logo.png`). To do, as Cab603 10c did for Daytona:
    not 3D; the title's text is laid-out strings, not a font.
 2. Map the game's fonts in tile RAM: the outlined "PRESS START BUTTON"
    letters, the HUD's "LINE OUT" / "TOTAL WEIGHT" letters, the HOW TO PLAY
-   captions' font.
+   captions' font. **Looked** (2026-12-21, TECHNICAL 13 "The game has no
+   letter font"): none of them is a font; the only ASCII font is the
+   test menu's plain 8x8 one (no outline); the ranking's big initials are
+   per-row blocks. Way forward waits on the user (PROGRESS hand-over).
 3. The title picture: the attract's GetBass title (frames ~8150-8300 from
    a new save) is a 2D bitmap (layer 2, 496x384): it can only be scaled,
    4:3. For a picture at the window's size, wide, an attract moment in 3D
@@ -83,7 +86,13 @@ and 2, `data/logo.png`). To do, as Cab603 10c did for Daytona:
    matching the light on the lake floor in the same picture.
    **Built** (2026-12-21; TECHNICAL 13 "The title picture built"). Left:
    the core's title screen has a black-and-white checkered strip above
-   "PRESS START BUTTON" (Cab603's racing look), wrong for fishing; the
+   "PRESS START BUTTON" (Cab603's racing look), wrong for fishing
+   (**idea**, user 2026-12-21: replace it by a strip of the game's own
+   lures, small, repeating and alternating, e.g. crankbait, spinnerbait,
+   worm in turn: the small lure icons of the attract's BIG BASS RANKING
+   (frames ~7500, ~15300; TECHNICAL 13 "The game has no letter font"),
+   cut from tile RAM at run time like the logo;
+   core's `ArcadeLook` would need a hook for the strip's picture); the
    faint blue round the weeds' tips; a moving backdrop (a shader) later.
    To build: core's `ArcadeLook` gains a flip and a game hook on the drawn
    picture (Reel603's backdrop in `src/reel/`), done once when the title

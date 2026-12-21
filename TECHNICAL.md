@@ -732,6 +732,36 @@ the game.
   picture behind the logo and the menu, the fish facing the list. Not
   checked: Android, Windows; the SER8.
 
+### The game has no letter font of its own in tile RAM (2026-12-21)
+
+Looked for ROADMAP 2 step 2 (core's `ArcadeLook::font_base` wants an 8x16
+outlined ASCII font, code c at tile word base+c / |0x8000). From a new
+save, `reel603_headless --frames 18000 --shot-every 300 --dump-3d` (the
+whole attract), the test menu (`--press 600-610:test`, frame 900) and the
+HUD (fishing at the LODGE, frame 4800); `pic_tilemap.py` on each `.pic`
+and a sheet of all 32768 4-bit patterns (a scratch script).
+- **The only ASCII font is the board's test font**: tile word = the
+  character's code (0x20-0x7f, base 0, high bits 0), 8x8, plain white on
+  clear, **no outline**, upper and lower case; the test menu draws it
+  double-spaced (every other row). The patterns 2c and 2c+1 both hold the
+  glyph, so core's 8x16 cut (c, c|0x8000) at base 0 would stack it twice:
+  not usable as it is.
+- **The styled letters are pictures**: "PRESS START BUTTON" / "CREDITS"
+  (above), the HUD (rows 1-9 and 43-46 of layer 0 at 4800: runs of their
+  own tiles, 0x1110.., 0x1600..) and the **BIG BASS RANKING** of the attract
+  (frames ~7500-7800 and ~15300-15600; 4 entries a page: rank, weight,
+  lure, area, the two initials). Its digits and initials are big yellow
+  outlined glyphs, ~16x32, each row's own block of tiles (layer 1 rows 32-
+  59; the names at words 0x0B80-0x0BDB, a block of 16 patterns per row):
+  only the letters on screen are in tile RAM, so the alphabet would need
+  the name entry after a ranked game (never reached headless) or many
+  ranking pages.
+- **The ranking's lure icons**: one small lure picture per row (~48x24 at
+  the screen's size; crankbaits, spinnerbait, minnow), in layer 1 next to
+  the weight, also each row's own tiles. With HOW TO PLAY's bigger lure
+  pictures (frames ~5100-7200, ~13500-14700) they are where a strip of
+  lures for the core's title screen could be cut (ROADMAP 2 step 3's idea).
+
 ## 14. The look compared: Supermodel, MAME, the PC port (2026-12-20)
 
 ### Supermodel captured headless
