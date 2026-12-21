@@ -1033,9 +1033,17 @@ Each checked in the real program, nothing of Bass's own needed for it:
   resources (no game data). `core/tools/build_android.sh` (no `--app`)
   builds `build-android/reel603_headless` for ARM64. Version 0.1 / code 1
   unless `REEL603_VERSION_NAME` / `_CODE` are set (the core's script).
-- **Not yet checked:** a run on the phone (none attached): the install,
-  the zip by the app's "Choose zips" picker (or `adb push` to
-  `/sdcard/Android/data/org.reel603.app/files/roms/`), PREPARE, a game
+- **On the Pixel 3** (later the same day): `adb install -r` worked; with
+  `roms/bass.zip` pushed to `/sdcard/Android/data/org.reel603.app/files/
+  roms/` a fresh start imported it (`data/getbassur/`), made the logo
+  (`logo: data/getbassur/logo.png (423x233)`) and showed the front end's
+  title, "PRESS ANY BUTTON", at 2160x1080 (Adreno 630, Vulkan 1.1);
+  the recompiler running. Its `log.txt` fills with MIR's "blocks:N:M:
+  warning -- number ... is out of range" lines while it translates: not
+  yet compared with the PC's. The first start (before the zip was
+  there; the user had opened it) ended its main by itself after ~3 s
+  with nothing in the log: not looked into.
+- **Not yet checked:** the zip by the app's "Choose zips" picker, a game
   with a pad, the recompiler's speed; the headless program over `adb`
   against the PC's pictures. Bass's controls on a pad come from the core
   (TECHNICAL 15f); there are no touch buttons (user, 2026-12-20).

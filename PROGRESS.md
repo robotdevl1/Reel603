@@ -20,11 +20,11 @@ our own leaping-bass icon from `tools/dev/make_icon.py`);
 Android (`REEL_CORE` on by default there). `core/tools/build_android.sh
 --app` -> `build-android-app/reel603.apk` (2.8 MB, no game data,
 checked with `aapt2`); without `--app` the ARM64 `reel603_headless`.
-**Next** (waits on the user: the **Pixel 3 plugged in** with USB
-debugging, and a pad): `adb install -r build-android-app/reel603.apk`;
-the zip by the app's "Choose zips" (or `adb push roms/bass.zip
-/sdcard/Android/data/org.reel603.app/files/roms/`); PREPARE, a game
-with the pad, the recompiler's speed (`adb logcat`); the headless over
+**On the Pixel 3** it installs, imports the pushed zip, makes the logo
+and shows the title (TECHNICAL 15j). **Next** (waits on the user: a pad
+on the phone): a game with the pad, the recompiler's speed; the MIR
+"out of range" warnings in `log.txt` (the PC's too?); why the first
+start (no zip yet) ended main after ~3 s; the headless over
 adb (`adb push build-android/reel603_headless /data/local/tmp/reel603/`)
 against the PC's pictures. Cab603's TECHNICAL 17 has the phone steps.
 Then phase 4 (Bass's own improvements, CORE_SPLIT).
