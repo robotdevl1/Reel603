@@ -754,8 +754,9 @@ byte for byte.** Compare commands therefore always pass it:
 
     P=2000:coin,2100:cast,2400:cast,2700:cast,3600-3630:cast,4000-4600:reel
     build-old/bass_headless --frames 6000 --no-sound --press $P --dump-ram o.bin
-    build-core/reel603_headless --frames 6000 --no-sound --rtc 1764590400 \
+    M3_NEW_EEPROM=1 build-core/reel603_headless --frames 6000 --no-sound --rtc 1764590400 \
       --press $P --save S/save --dump-ram n.bin     # S new each run
+    (M3_NEW_EEPROM=1 since item 3c: TECHNICAL 15h "The baseline and a new EEPROM")
     (shots: old names fNNNNNN.png, core fNNNNN.png)
 
 **The 2D with the same state.** One real difference, where the old build
@@ -901,3 +902,48 @@ them are overwritten by ours at the next start; its other settings stay).
 A new backup RAM shows **CREDITS 5** in the attract with free play off:
 the old `bass_headless` the same with the same EEPROM, so the game's (or
 the board's), not the window's; why not looked into.
+
+### 15h. Item 3d: the logo and the menus' music in reel603 (2026-12-21)
+
+**The logo** (`src/reel/reel_look.*`): getbassur's `ui::ArcadeLook`
+(logo frame 4680, TECHNICAL 13 "The logo") with its own `tile_logo`, the
+old `ui::extract_logo` (tile layer 1 the logo, layer 2's white shape
+joined to it): the core's tile-logo maker was Scud Race's (letters cut out
+of layer 2), so core603 got the hook (core docs/TECHNICAL 2h).
+`reel::logo_board()`: our board hooks on the core's logo run, and after a
+new EEPROM's first boot the game's settings must be there (`ee_valid`).
+No game font or title picture registered (phase 4). Checked: headless
+`--logo` and the window's PREPARE (a set folder without logo.png, fresh
+save) both make a 423x233 logo **equal pixel for pixel** to the old
+`data/logo.png`; the title shows it (Intel HD 620, 960x540).
+
+**The menus' music**: a second core `m3::SoundBoard` of the module's own
+(loaded in `board_ready` from the set's sound ROMs) plays Settings' Menu
+music track with `play_track` (TECHNICAL 11a) in mode MENU, ~80 ms kept
+queued through `put_audio`, x3 and the music volume (the old
+`MENU_MUSIC_GAIN`); any other mode clears the stream once and stops.
+`music()` is on the game thread, between the main board's frames; the
+two 68000s share Musashi by swapping contexts. Checked in the window by
+`M3_AUDIO_WAV`: track 0x18 from ~1.75 s (rms ~2900 over 49 s, with the
+logo being made alongside); `menu_track = -1` silent. Not kept from the
+old program: the music's fade with the front end's own fade
+(`FrontEnd::music_level`, main-thread state). Not checked: the Menu music
+row changed in the menu, by ear.
+
+**A race found on the way** (core docs/TECHNICAL 6 "One 68000 core,
+several threads"): `Model3::power_on` resets the sound board's 68000 on
+the shared core from whatever thread; the logo run powers its board on
+the PREPARE thread while the menu music runs on the game thread. The first
+window run of this item had 47 s of silent menu music (not seen again in
+four runs). core603 now holds one lock around every board's reset and run.
+Checked: Bass headless with sound byte-equal WAV (3000 frames) before and
+after; Cab603's `regress.sh` against the core checkout.
+
+**The baseline and a new EEPROM.** Since item 3c the module's board hooks
+say a blank EEPROM has no settings yet, so the core's headless tool (as
+the window) runs a 400-frame first boot and powers on again before the
+run (`headless.cpp`, `single_if_new`); a fresh `--save` therefore no
+longer starts where the old `bass_headless` did and the 6000-frame RAM
+differed (14518 bytes from 0xF2F64). Bisected: 3a equal, 3c not. With
+`M3_NEW_EEPROM=1` (the core's switch to skip that) the RAM is **equal to
+`ref/baseline/game_ram6000.bin`** again, with this item's changes in.

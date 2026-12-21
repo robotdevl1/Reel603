@@ -2,14 +2,17 @@
 // split phase 3 (docs/plans/CORE_SPLIT.md): the headless tool, and in the
 // window (reel603) the cabinet's controls (item 3b, reel_cabinet.cpp) and the
 // Game options (item 3c: reel_settings.h, reel_rows.h, written into the
-// EEPROM in eeprom_in); the other window hooks are empty until item 3d.
+// EEPROM in eeprom_in), the logo (item 3d, reel_look.h) and the menus'
+// music (a second sound board, reel_module.cpp).
 // Our code (MIT).
 #pragma once
 #include "core/app/game_module.h"
+#include "core/sound/sound_board.h"
 #include "core/video/wide_layout.h"
 #include "reel_headless.h"
 #include "reel_rows.h"
 #include "reel_settings.h"
+#include <atomic>
 #include <mutex>
 
 namespace reel {
@@ -29,7 +32,7 @@ public:
     std::string usage() const override { return ""; }
     app::HeadlessGame* headless() override { return &head; }
     // ---- set-up
-    void register_looks() override {}
+    void register_looks() override;                        // reel_module.cpp
     const ui::ActionSet* actions() override;               // reel_cabinet.cpp
     void cabinet(const ui::ActionState&, m3::Inputs&) override;
     ui::GameLines* lines() override { return &opts; }
@@ -41,7 +44,7 @@ public:
     void prep_looked() override {}
     void attach(m3::Model3&) override;
     void save_moved(const std::string&) override {}
-    void board_ready() override {}
+    void board_ready() override;
     void stop() override {}
     // ---- board life (empty until step 3)
     app::Link link() const override { return app::Link::NONE; }
@@ -49,7 +52,7 @@ public:
     void set_loaded(m3::Model3&) override {}
     void eeprom_in(m3::Model3&, bool) override;
     void link_start(m3::Model3&) override {}
-    void music(int) override {}
+    void music(int mode) override;
     bool hold(m3::Model3&) override { return false; }
     // the boot draws nothing until about frame 440 (two ~2.5 s delay loops
     // and its self-tests; TECHNICAL 9): run fast until then
@@ -77,7 +80,7 @@ public:
     bool frame_input(double) override { return true; }
     void screen_input(float, bool, bool, bool, ui::Input&) override {}
     void request(double) override {}
-    void settings_changed() override {}
+    void settings_changed() override;
     void arcade_changed() override;
     void game_chosen() override {}
     void game_changed() override {}
@@ -93,6 +96,17 @@ private:
     BassSettings arcade;
     std::mutex arcade_mu;
     std::atomic<int>* mode = nullptr;                      // the shell's (app::Mode)
+    app::Shell* sh = nullptr;
+    // the menus' music: a sound board of our own (game thread; the 68000 core
+    // is shared, each board with its own context, and the board's sound thread
+    // is idle between frames: TECHNICAL 15h), the track
+    // chosen (main thread: settings_changed) and the one playing (-1 none)
+    m3::SoundBoard menu_sound;
+    bool have_menu_sound = false;
+    std::atomic<int> menu_track{-1};
+    std::atomic<float> music_gain{1.0f};                  // Settings' music volume, 0..1
+    int track_playing = -1;
+    std::vector<int16_t> tune_buf;
     // the cabinet's positions (main thread) for inputs() (game thread):
     // rod and lure stick -1..1 (right / down positive), the reel 0..1
     struct Positions { float rod_x = 0, rod_y = 0, stick_x = 0, stick_y = 0, reel = 0; };

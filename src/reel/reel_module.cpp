@@ -1,8 +1,11 @@
 // Reel603's module (reel_module.h). Our code (MIT).
 #include "reel_module.h"
 #include "version.h"
+#include "reel_look.h"
 #include "core/ui/frontend.h"
 #include "core/board/model3.h"
+#include "core/ui/prepare.h"
+#include <algorithm>
 #include <cstdio>
 
 // tools/romsets.json, embedded at build time (core tools/embed.cmake)
@@ -39,18 +42,56 @@ std::vector<app::GameSet> Module::sets() const {
     return {{"getbassur", "Get Bass: Sega Bass Fishing"}};
 }
 
+void Module::register_looks() { reel::register_looks(); }
+
 // a blank EEPROM (a first start): the shell runs the board until the game has
 // written its own settings (Model3::single_if_new), so ours always find them
 // to change. Bass has no link: make_single leaves them as they are
-struct BassBoard : m3::BoardHooks {
-    bool settings_written(const m3::Eeprom93C46& e) override { return ee_valid(e); }
-};
+void Module::attach(m3::Model3& b) { b.hooks = board_hooks(); }
 
-void Module::attach(m3::Model3& b) { b.hooks = std::make_shared<BassBoard>(); }
+void Module::prepare(app::Shell& s) {
+    sh = &s;
+    mode = &s.mode;
+    s.prep.logo_board = logo_board();   // the logo's run (reel_look.h)
+    arcade_changed();                   // settings.ini is read
+    settings_changed();
+}
 
-void Module::prepare(app::Shell& sh) {
-    mode = &sh.mode;
-    arcade_changed();   // settings.ini is read
+// main thread: the menu's track and level for music()
+void Module::settings_changed() {
+    menu_track = opts.menu_track;
+    music_gain = float(sh->settings.music_volume) / 100.0f;
+}
+
+// game thread: the menus' music board, from the game's own sound ROMs
+void Module::board_ready() {
+    std::string e;
+    have_menu_sound = menu_sound.load(sh->data_root + "/getbassur", e);
+    if (!have_menu_sound) fprintf(stderr, "menu music: %s\n", e.c_str());
+}
+
+// the menu music is quiet next to the game (its own level); lifted to sit well
+// (the old program's MENU_MUSIC_GAIN)
+constexpr float MENU_MUSIC_GAIN = 3.0f;
+
+// game thread, each loop: in the menus our board plays the chosen track
+// (SoundBoard::play_track, TECHNICAL 11a), ~80 ms kept queued, as the old program
+void Module::music(int m) {
+    const int want = m == app::MENU && sh->has_audio && have_menu_sound ? menu_track.load() : -1;
+    if (want != track_playing) {
+        sh->clear_audio();
+        if (want >= 0) menu_sound.play_track(want);
+        track_playing = want;
+    }
+    if (want < 0) return;
+    const int bytes = m3::SoundBoard::SAMPLE_RATE * 4 * 8 / 100;
+    const int queued = sh->audio_queued();
+    if (queued >= bytes) return;
+    tune_buf.clear();
+    menu_sound.run((bytes - queued) / 4 + 64, tune_buf);
+    const float g = MENU_MUSIC_GAIN * music_gain.load();
+    for (int16_t& v : tune_buf) v = int16_t(std::clamp(int(float(v) * g), -32768, 32767));
+    sh->put_audio(tune_buf);
 }
 
 // main thread: the menus' settings for the board's next start

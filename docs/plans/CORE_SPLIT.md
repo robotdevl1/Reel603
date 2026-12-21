@@ -164,11 +164,11 @@ In this repo (renamed when the user decides; history kept). The old
      `src/ui/settings.h`), `GameRows` `Slot::Arcade` with the old texts,
      written in `eeprom_in` (TECHNICAL 3c) under a mutex as Cab603's
      `arcade_settings`.
-   - **3d**: logo and title (`set_arcade_look`, logo frame 4680, the tile
+   - **3d** (done 2026-12-21, TECHNICAL 15h; core603 `ArcadeLook::tile_logo`
+     and the 68000 lock): logo and title (`set_arcade_look`, logo frame 4680, the tile
      logo: layer 1 the logo, layer 2 its white shape, old `src/ui/logo.cpp`);
      the menu's music: a second `m3::SoundBoard` playing the menu track
-     through `put_audio` as Cab603's `music()` if two can share Musashi
-     (TECHNICAL 6), else on the main board in MENU as the old program.
+     through `put_audio` as Cab603's `music()` (two share Musashi).
    - Each step checked: the headless runs still equal `ref/baseline/`;
      from 3b `timeout 60 build-core/reel603 --size 960x540` (keys by `M3_UI_SCRIPT`, TECHNICAL 15f)
      (fast boot, coin and cast into a game by keys and pad, the Controls

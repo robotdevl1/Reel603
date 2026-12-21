@@ -3,6 +3,7 @@
 #include "bass_eeprom.h"
 #include "core/board/model3.h"
 #include "core/ui/logo.h"
+#include "reel_look.h"
 
 namespace reel {
 
@@ -31,6 +32,6 @@ void Headless::inputs(m3::Model3& b) {
     rx = ry = reel = sx = sy = 0;
 }
 
-ui::LogoBoard Headless::logo_board() { return {}; }
+ui::LogoBoard Headless::logo_board() { return reel::logo_board(); }
 
 } // namespace reel

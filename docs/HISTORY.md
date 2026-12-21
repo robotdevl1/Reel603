@@ -378,3 +378,19 @@ track: old `src/ui/settings.h`), `GameRows` `Slot::Arcade`, written in
 `eeprom_in` (TECHNICAL 3c) under a mutex as Cab603's `arcade_settings`
 (plan: `docs/plans/CORE_SPLIT.md` 3c). First: `grep -rn 'arcade_settings'
 ../Cab603/src/games | head`; `grep -n 'GameSettings\|EE_' src/board/model3.h`.
+
+**Hand-over (2026-12-21, sixth): start here.**
+Branch **`core-split`** (not pushed). CORE_SPLIT phase 3 item **3c is
+done** (TECHNICAL 15g): reel603's Game options page (difficulty, game and
+continue time, free play, region, attract sound) and Settings' Menu music,
+in settings.ini (`src/reel/reel_settings.*`, `reel_rows.*`), written into
+the EEPROM in `eeprom_in`; a first start gets the game's defaults first
+(the module's `BoardHooks`, `single_if_new`). Checked in the window: fresh
+save -> Export + FREE PLAY; free play off + USA by keys -> settings.ini,
+EEPROM, FBI screen. Not checked: the Menu music row, a pad.
+**Next**: item **3d**, logo, title and the menu's music
+(`set_arcade_look`, logo frame 4680, the tile logo: old `src/ui/logo.cpp`;
+the menu track through a second `m3::SoundBoard` and `put_audio` as Cab603's
+`music()` if two can share Musashi, TECHNICAL 6; plan:
+`docs/plans/CORE_SPLIT.md` 3d). First: `grep -n 'set_arcade_look\|music(' ../Cab603/src/games/cab_module.cpp | head`;
+`grep -n '^###' TECHNICAL.md | grep -i 'logo\|music\|6'`.

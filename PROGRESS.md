@@ -11,22 +11,24 @@ of every task rewrite the Hand-over block (CLAUDE.md "How to work" 1); the
 old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
-**Hand-over (2026-12-21, sixth): start here.**
-Branch **`core-split`** (not pushed). CORE_SPLIT phase 3 item **3c is
-done** (TECHNICAL 15g): reel603's Game options page (difficulty, game and
-continue time, free play, region, attract sound) and Settings' Menu music,
-in settings.ini (`src/reel/reel_settings.*`, `reel_rows.*`), written into
-the EEPROM in `eeprom_in`; a first start gets the game's defaults first
-(the module's `BoardHooks`, `single_if_new`). Checked in the window: fresh
-save -> Export + FREE PLAY; free play off + USA by keys -> settings.ini,
-EEPROM, FBI screen. Not checked: the Menu music row, a pad.
-**Next**: item **3d**, logo, title and the menu's music
-(`set_arcade_look`, logo frame 4680, the tile logo: old `src/ui/logo.cpp`;
-the menu track through a second `m3::SoundBoard` and `put_audio` as Cab603's
-`music()` if two can share Musashi, TECHNICAL 6; plan:
-`docs/plans/CORE_SPLIT.md` 3d). First: `grep -n 'set_arcade_look\|music(' ../Cab603/src/games/cab_module.cpp | head`;
-`grep -n '^###' TECHNICAL.md | grep -i 'logo\|music\|6'`.
-**Open, small**: the six arcade settings are not read back from the EEPROM after a game (TECHNICAL 15g); no mouse rod (old `M`) and `--help` lists driving keys in reel603 (TECHNICAL 15f); `core/tools/dev/jit_exact.sh` wants `build/` and
+**Hand-over (2026-12-21, seventh): start here.**
+Branch **`core-split`** (not pushed). CORE_SPLIT phase 3 item **3d is
+done** (TECHNICAL 15h): reel603 makes Get Bass's logo in PREPARE (equal
+to the old `data/logo.png`; `src/reel/reel_look.*` on core603's new
+`ArcadeLook::tile_logo`) and plays Settings' Menu music in the menus (a
+second sound board, `reel_module.cpp`). Found and fixed in core603: the
+shared 68000 core had no lock across threads (a silent menu music once);
+core603 **c63fa38** on its `core-split` (Cab603's `regress.sh` PASSED
+against it), `core/` bumped. Found: since 3c the headless baseline needs
+`M3_NEW_EEPROM=1` (TECHNICAL 15b, 15h); with it RAM equal.
+**Waits on the user**: push core603 `core-split` (c63fa38 is local only:
+a fresh clone of this repo cannot fetch `core/`); Cab603's `core/` not
+bumped (it gets the lock when it is).
+**Next**: phase 3 item **4**, what reel603 has from the core for free:
+the import and the shareable package, threads, smoothing, MSAA /
+filtering / bloom, Windows (plan: `docs/plans/CORE_SPLIT.md` phase 3
+item 4). First: `ls core/tools/ ../Cab603/tools/`; `grep -n 'package\|import' ../Cab603/CLAUDE.md | head`.
+**Open, small**: menu music without the front end's fade (TECHNICAL 15h); the six arcade settings are not read back from the EEPROM after a game (TECHNICAL 15g); no mouse rod (old `M`) and `--help` lists driving keys in reel603 (TECHNICAL 15f); `core/tools/dev/jit_exact.sh` wants `build/` and
 `JIT_RACE` (TECHNICAL 15d); Supermodel does not start a game from our pad
 presses (TECHNICAL 14); the area card repeated at the sides in 16:9.
 
