@@ -15,15 +15,12 @@ means: do its **Next**.
 Branch **`core-split`** (not pushed). Core split **phase 3 step 1 done**
 (TECHNICAL 15a): getbassur runs on core603 in `reel603_headless`
 (`src/reel/`, `cmake/reel603.cmake`, `core603.conf`, `tools/romsets.json`;
-build: `cmake -S . -B build-core -G Ninja -DREEL_CORE=ON
--DCORE_DIR=../core603 && ninja -C build-core reel603_headless`; ROMs:
-`python3 ../core603/tools/romtool.py roms/bass.zip`). core603 got the
-MPC106 on Step 1.x and `HeadlessGame::press` (commits 1598e5a..2371bae,
-**not pushed**: core603 is public; Cab603 regress PASSED against it).
+build: `cmake -S . -B build-core -G Ninja -DREEL_CORE=ON && ninja -C
+build-core reel603_headless`, core603 the submodule `core/`; ROMs:
+`python3 core/tools/romtool.py roms/bass.zip`). core603 got the
+MPC106 on Step 1.x and `HeadlessGame::press` (1598e5a..2371bae, pushed;
+Cab603 regress PASSED against it); `core/` pinned to 2371bae.
 Attract and the game run; RAM at 6000 two bytes off; the 3D look differs.
-**Waits on the user**: push core603 (then `git submodule add
-https://github.com/robotdevl1/core603.git core` here, pinned; until then
-`-DCORE_DIR=../core603`).
 **Next**: phase 3 **step 2, the gate** (CORE_SPLIT "Phase 3" item 2): the
 two RAM bytes (0x12E1E3, 0x12E4DB: find the first frame they part,
 `--dump-ram` both builds at a few frames; skill `study-routine` for who

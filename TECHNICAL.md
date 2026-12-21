@@ -697,12 +697,13 @@ the game.
 ### 15a. Step 1: the board boots on the core, headless (2026-12-21)
 
 Built apart from the old program: `cmake -S . -B build-core -G Ninja
--DREEL_CORE=ON -DCORE_DIR=../core603 && ninja -C build-core
-reel603_headless` (the root CMakeLists.txt includes `cmake/reel603.cmake`
+-DREEL_CORE=ON && ninja -C build-core reel603_headless` (core603 is the
+submodule `core/`, pinned; `git submodule update --init`;
+`-DCORE_DIR=../core603` builds against the working checkout) (the root CMakeLists.txt includes `cmake/reel603.cmake`
 and stops; the old targets would clash with the core's, e.g. `musashi`).
-The ROMs: `python3 ../core603/tools/romtool.py roms/bass.zip` from this
+The ROMs: `python3 core/tools/romtool.py roms/bass.zip` from this
 folder (`core603.conf` names the set and `tools/romsets.json`, made by
-`../core603/tools/dev/mame_romsets.py ref/mame-src`) -> `data/getbassur/`.
+`core/tools/dev/mame_romsets.py ref/mame-src`) -> `data/getbassur/`.
 Its `crom.bin`, sound files equal the old `data/`; `crom_bank.bin` the
 old one padded to 128 MB; `vrom.bin` 64 MB with the old 32 MB as its upper
 half (MAME's `interleave_vroms` for 16 MB parts), the lower half zero.
