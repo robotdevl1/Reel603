@@ -1041,8 +1041,8 @@ Each checked in the real program, nothing of Bass's own needed for it:
   the recompiler running. Its `log.txt` fills with MIR's "blocks:N:M:
   warning -- number ... is out of range" lines while it translates: not
   yet compared with the PC's. The first start (before the zip was
-  there; the user had opened it) ended its main by itself after ~3 s
-  with nothing in the log: not looked into.
+  there) ended after ~3 s: the user had closed it by mistake, not a
+  fault.
 - **Not yet checked:** the zip by the app's "Choose zips" picker, a game
   with a pad, the recompiler's speed; the headless program over `adb`
   against the PC's pictures. Bass's controls on a pad come from the core

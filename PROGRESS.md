@@ -33,8 +33,7 @@ menus from the game's own assets, step 1 (a `.pic` dump of a frame and
 build-android-app/reel603.apk`, a game, the recompiler's speed; the log
 by Wi-Fi debugging, `adb pair` / `adb connect`, while the pad holds the
 USB port); the MIR "out of range" warnings in the app's `log.txt` (the
-PC's too?) and the first start (no zip yet) ending after ~3 s can be
-looked at then.
+PC's too?) can be looked at then.
 **Waits on the user** also: `Reel603-win64.zip` on a real Windows PC and
 the Linux package on the SER8.
 **Open, small**: menu music without the front end's fade (TECHNICAL 15h); the six arcade settings are not read back from the EEPROM after a game (TECHNICAL 15g); no mouse rod (old `M`) in reel603 (TECHNICAL 15f); the window does not reach fishing with the headless `RACE` presses (TECHNICAL 15i); `core/tools/dev/jit_exact.sh` wants `build/` and
