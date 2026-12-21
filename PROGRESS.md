@@ -12,7 +12,9 @@ old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
 **Hand-over (2026-12-21, eighth): start here.**
-Branch **`core-split`** (not pushed). CORE_SPLIT phase 3 item **4 is
+Branch **`main`** (pushed; `core-split` fast-forwarded into `main`
+here, in core603 and in Cab603 on 2026-12-21, all three on GitHub: work
+goes on `main`; the old `core-split` branches can be deleted). CORE_SPLIT phase 3 item **4 is
 done** (TECHNICAL 15i): reel603 imports the zip by itself (byte-equal);
 `tools/build_ubuntu24.sh` now packs **Reel603** (shareable, no game data,
 checked: `dist/Reel603.tar.gz`); `core/tools/build_windows.sh --package`
@@ -22,14 +24,14 @@ DLLs and the Linux one libstdc++ (`cmake/reel603.cmake` links them in).
 MSAA, bloom, filter, smoothing and the recompiler are on by default and
 were checked in the package. core603 on its `core-split`: ffa6661
 (`ui::ActionState` without SDL), a1b881c (`--help` lists a game's own
-keys; `LINUX_BUILD` for `win_check.sh`), d40606d; `core/` bumped; **not
-pushed** (core603 nor here): the user's call. Cab603 builds against it
-(not bumped there).
+keys; `LINUX_BUILD` for `win_check.sh`), d40606d, now core603's `main`;
+`core/` bumped here and in Cab603 (its ctest and `regress.sh` PASSED,
+55375d5).
 **Next**: phase 3 item **5**, Android: the template filled (app id, name,
 icon), controller only, checked on the Pixel 3 with the recompiler (plan:
 `docs/plans/CORE_SPLIT.md` phase 3 item 5). First: `ls core/tools/
 ../Cab603/android 2>/dev/null | head`; `grep -n 'ANDROID\|android' ../Cab603/core603.conf ../Cab603/CLAUDE.md | head`.
-**Waits on the user**: pushing core603 and this branch; trying
+**Waits on the user**: trying
 `Reel603-win64.zip` on a real Windows PC and the Linux package on the
 SER8.
 **Open, small**: menu music without the front end's fade (TECHNICAL 15h); the six arcade settings are not read back from the EEPROM after a game (TECHNICAL 15g); no mouse rod (old `M`) in reel603 (TECHNICAL 15f); the window does not reach fishing with the headless `RACE` presses (TECHNICAL 15i); `core/tools/dev/jit_exact.sh` wants `build/` and
