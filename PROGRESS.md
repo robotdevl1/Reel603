@@ -21,9 +21,11 @@ shared 68000 core had no lock across threads (a silent menu music once);
 core603 **c63fa38** on its `core-split` (Cab603's `regress.sh` PASSED
 against it), `core/` bumped. Found: since 3c the headless baseline needs
 `M3_NEW_EEPROM=1` (TECHNICAL 15b, 15h); with it RAM equal.
-**Waits on the user**: push core603 `core-split` (c63fa38 is local only:
-a fresh clone of this repo cannot fetch `core/`); Cab603's `core/` not
-bumped (it gets the lock when it is).
+Then (user, 2026-12-21): the GitHub repo **renamed Reel603** and made
+**public** after a check of the whole history (no ROM material, nothing
+naming the user); core603 c63fa38 and both branches here pushed; Cab603's
+`core/` bumped to c63fa38 on its local `core-split` (0240ada, not pushed:
+that branch was never on GitHub). The local folder is still SegaBassNative.
 **Next**: phase 3 item **4**, what reel603 has from the core for free:
 the import and the shareable package, threads, smoothing, MSAA /
 filtering / bloom, Windows (plan: `docs/plans/CORE_SPLIT.md` phase 3
