@@ -702,6 +702,12 @@ the game.
   cut to the viewport's band (a core change). Its 2D also holds English
   captions ("HOW TO USE THE VIBRATION", "HOW TO USE THE LURES" tiled
   behind), worth a look for the font (ROADMAP 2 step 2).
+  The tutorial's bite scene, frames ~10425-10925, is different: viewport
+  0 full screen (496x384, ~27,000 triangles), filling 16:9 in 3D alone (the
+  reel's viewport waits off screen at x 496 until ~10950, then the screen
+  splits). The lure drops past a rock (10500), a bass comes out from behind
+  it (10625-10660), swims at the camera (10790) and takes the lure
+  (10810-10900); clear blue water, no 2D needed.
 
 ## 14. The look compared: Supermodel, MAME, the PC port (2026-12-20)
 
