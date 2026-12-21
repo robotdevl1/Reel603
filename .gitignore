@@ -19,3 +19,4 @@ __pycache__/
 /build-core/
 # the recompiler's cache (code made from the game's program)
 /cache/
+build-win/

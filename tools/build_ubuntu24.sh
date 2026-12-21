@@ -1,20 +1,28 @@
 #!/usr/bin/env bash
-# A portable Linux build: built inside an Ubuntu 24.04 container and packaged
-# to copy to any Linux with glibc 2.39 or newer (Bazzite, SteamOS, Fedora,
-# Ubuntu 24.04...). ./build.sh builds for this machine only (Arch's glibc is
-# newer than most). SDL3 and the C++ runtime go inside the program; the
-# window, sound, gamepads and the Vulkan driver are found at run time.
+# A portable Linux build of Reel603 (the program on core603): built inside
+# an Ubuntu 24.04 container and packaged to copy to any Linux with glibc
+# 2.39 or newer (Bazzite, SteamOS, Fedora, Ubuntu 24.04...). SDL3 and the
+# C++ runtime go inside the program; the window, sound, gamepads and the
+# Vulkan driver are found at run time.
 #
-#   dist/SegaBass/          the folder to copy (SegaBass, data/, sega-bass.sh, PLAY.txt)
-#   dist/SegaBass.tar.gz    the same in one file
+#   dist/Reel603/          the folder to copy (reel603, reel603.sh, PLAY.txt, roms/)
+#   dist/Reel603.tar.gz    the same in one file
 #
-# Usage: tools/build_ubuntu24.sh [path/to/getbassur.zip]   (as ./build.sh)
+# Usage: tools/build_ubuntu24.sh [--with-data [ZIP...]]
 # CONTAINER_ENGINE=docker or podman to pick one.
 #
-# The package holds data made from the player's ROMs: for the player's own
-# machines, never for sharing (the project itself holds none of it).
+# By default the package holds no part of the game: the player puts their
+# getbassur zip in its roms/ (or gives it on the program's ROMs screen) and
+# the program makes everything from it (TECHNICAL 15i). --with-data also
+# puts in this machine's data made from the ROMs (data/getbassur/: the
+# unpacked ROMs and the logo; cache/getbassur/: the recompiler's list of
+# blocks; roms/*.zip unpacked first when there is none): for the player's
+# own machines only, never for sharing.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+WITH_DATA=0
+if [ "${1:-}" = "--with-data" ]; then WITH_DATA=1; shift; fi
+SET=getbassur
 
 ENGINE="${CONTAINER_ENGINE:-}"
 if [ -z "$ENGINE" ]; then
@@ -22,17 +30,18 @@ if [ -z "$ENGINE" ]; then
         if command -v "$e" >/dev/null; then ENGINE="$e"; break; fi
     done
 fi
-[ -n "$ENGINE" ] || { echo "Docker or Podman is needed (or run ./build.sh for this machine only)."; exit 1; }
+[ -n "$ENGINE" ] || { echo "Docker or Podman is needed (or build build-core/ for this machine only: CLAUDE.md)."; exit 1; }
+[ -f core/CMakeLists.txt ] || { echo "core603 is missing: git submodule update --init"; exit 1; }
 
 # the ROMs are unpacked on this side (python3 is here for certain)
-if [ ! -f data/crom.bin ]; then
-    ZIP="${1:-}"
-    [ -z "$ZIP" ] && for z in roms/*.zip; do [ -f "$z" ] && ZIP="$z" && break; done
-    [ -n "$ZIP" ] || { echo "Give the path to your getbassur zip."; exit 1; }
-    python3 tools/romtool.py "$ZIP" data
+if [ $WITH_DATA = 1 ] && [ ! -f data/$SET/romset.json ]; then
+    ZIPS=("$@")
+    if [ ${#ZIPS[@]} -eq 0 ]; then for z in roms/*.zip; do [ -f "$z" ] && ZIPS+=("$z"); done; fi
+    [ ${#ZIPS[@]} -gt 0 ] || { echo "Put your zip in roms/ (getbassur.zip)."; exit 1; }
+    python3 core/tools/romtool.py --table tools/romsets.json "${ZIPS[@]}" -o data
 fi
 
-IMAGE=segabass-build:ubuntu24.04
+IMAGE=reel603-build:ubuntu24.04
 echo "[container] preparing the build image ($ENGINE, $IMAGE)"
 "$ENGINE" build -t "$IMAGE" - <<'IMG'
 FROM ubuntu:24.04
@@ -45,28 +54,43 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
     && rm -rf /var/lib/apt/lists/*
 IMG
 
-BUILD=build/ubuntu24
+BUILD=build-core/ubuntu24
 echo "[container] building"
-"$ENGINE" run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e BASS_BUILD_DIR=$BUILD -e BASS_INSTALL=0 \
-    -e BASS_CMAKE_ARGS="-DBASS_FETCH_SDL=ON" \
-    -v "$PWD:/src:z" -w /src "$IMAGE" ./build.sh
+"$ENGINE" run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
+    -v "$PWD:/src:z" -w /src "$IMAGE" bash -c \
+    "cmake -S . -B $BUILD -G Ninja -DCMAKE_BUILD_TYPE=Release -DREEL_CORE=ON -DD2_FETCH_SDL=ON -DCORE603_TESTS=OFF >/dev/null && ninja -C $BUILD reel603"
 
-[ -f "$BUILD/SegaBass" ] || { echo "Nothing was built."; exit 1; }
-OUT=dist/SegaBass
+[ -f "$BUILD/reel603" ] || { echo "Nothing was built."; exit 1; }
+OUT=dist/Reel603
 echo "[package] $OUT"
 rm -rf "$OUT"
-mkdir -p "$OUT/data"
-cp "$BUILD/SegaBass" "$OUT/"
-strip "$OUT/SegaBass" 2>/dev/null || true
-cp data/crom.bin data/crom_bank.bin data/vrom.bin data/snd_prog.bin data/snd_samples.bin "$OUT/data/"
-[ -f data/logo.png ] && cp data/logo.png "$OUT/data/"
-cp assets/fonts/OFL-Outfit.txt "$OUT/"
-cp tools/package/PLAY.txt tools/package/sega-bass.sh "$OUT/"
-chmod +x "$OUT/sega-bass.sh" "$OUT/SegaBass"
-tar -C dist -czf dist/SegaBass.tar.gz SegaBass
+mkdir -p "$OUT/roms"
+cp "$BUILD/reel603" "$OUT/"
+strip "$OUT/reel603" 2>/dev/null || true
+if [ $WITH_DATA = 1 ]; then
+    mkdir -p "$OUT/data/$SET"; cp data/$SET/* "$OUT/data/$SET/"
+    # the recompiler's list of blocks, so the first run compiles them ahead
+    if [ -f cache/$SET/blocks.bin ]; then mkdir -p "$OUT/cache/$SET"; cp cache/$SET/blocks.bin "$OUT/cache/$SET/"; fi
+fi
+cp tools/package/PLAY.txt tools/package/reel603.sh core/assets/fonts/OFL-Outfit.txt "$OUT/"
+chmod +x "$OUT/reel603.sh" "$OUT/reel603"
+tar -C dist -czf dist/Reel603.tar.gz Reel603
+# shareable: nothing made from the game inside
+if [ $WITH_DATA = 0 ]; then
+    if tar tzf dist/Reel603.tar.gz | grep -E '/(data|cache)/|\.bin$|\.png$' ; then echo "error: game data in the package"; exit 1; fi
+    if [ -f data/$SET/crom.bin ] && python3 - "$OUT/reel603" data/$SET/crom.bin <<'CHK'
+import sys
+exe = open(sys.argv[1], 'rb').read(); rom = open(sys.argv[2], 'rb').read()
+# 64-byte pieces of the program ROM, every 64 KB, looked for in the program
+hits = sum(1 for o in range(0, len(rom) - 64, 0x10000) if len(set(rom[o:o + 64])) > 8 and rom[o:o + 64] in exe)
+sys.exit(0 if hits else 1)
+CHK
+    then echo "error: pieces of $SET's program ROM inside reel603"; exit 1; fi
+    echo "[check] no game data in the package"
+fi
 echo
-echo "Done: $OUT and dist/SegaBass.tar.gz."
-echo "On the other machine: unpack it anywhere and run ./sega-bass.sh (or add it to Steam)."
+echo "Done: $OUT and dist/Reel603.tar.gz ($(du -h dist/Reel603.tar.gz | cut -f1))."
+echo "On the other machine: unpack it anywhere and run ./reel603.sh (or add it to Steam)."
 if command -v objdump >/dev/null; then
-    echo "SegaBass needs glibc $(objdump -T "$OUT/SegaBass" | grep -oE 'GLIBC_[0-9.]+' | sort -t. -k2,2n -k3,3n -u | tail -1 | cut -d_ -f2) or newer."
+    echo "reel603 needs glibc $(objdump -T "$OUT/reel603" | grep -oE 'GLIBC_[0-9.]+' | sort -t. -k2,2n -k3,3n -u | tail -1 | cut -d_ -f2) or newer."
 fi

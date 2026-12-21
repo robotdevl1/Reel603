@@ -11,26 +11,28 @@ of every task rewrite the Hand-over block (CLAUDE.md "How to work" 1); the
 old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
-**Hand-over (2026-12-21, seventh): start here.**
-Branch **`core-split`** (not pushed). CORE_SPLIT phase 3 item **3d is
-done** (TECHNICAL 15h): reel603 makes Get Bass's logo in PREPARE (equal
-to the old `data/logo.png`; `src/reel/reel_look.*` on core603's new
-`ArcadeLook::tile_logo`) and plays Settings' Menu music in the menus (a
-second sound board, `reel_module.cpp`). Found and fixed in core603: the
-shared 68000 core had no lock across threads (a silent menu music once);
-core603 **c63fa38** on its `core-split` (Cab603's `regress.sh` PASSED
-against it), `core/` bumped. Found: since 3c the headless baseline needs
-`M3_NEW_EEPROM=1` (TECHNICAL 15b, 15h); with it RAM equal.
-Then (user, 2026-12-21): the GitHub repo **renamed Reel603** and made
-**public** after a check of the whole history (no ROM material, nothing
-naming the user); core603 c63fa38 and both branches here pushed; Cab603's
-`core/` bumped to c63fa38 on its local `core-split` (0240ada, not pushed:
-that branch was never on GitHub). The local folder is still SegaBassNative.
-**Next**: phase 3 item **4**, what reel603 has from the core for free:
-the import and the shareable package, threads, smoothing, MSAA /
-filtering / bloom, Windows (plan: `docs/plans/CORE_SPLIT.md` phase 3
-item 4). First: `ls core/tools/ ../Cab603/tools/`; `grep -n 'package\|import' ../Cab603/CLAUDE.md | head`.
-**Open, small**: menu music without the front end's fade (TECHNICAL 15h); the six arcade settings are not read back from the EEPROM after a game (TECHNICAL 15g); no mouse rod (old `M`) and `--help` lists driving keys in reel603 (TECHNICAL 15f); `core/tools/dev/jit_exact.sh` wants `build/` and
+**Hand-over (2026-12-21, eighth): start here.**
+Branch **`core-split`** (not pushed). CORE_SPLIT phase 3 item **4 is
+done** (TECHNICAL 15i): reel603 imports the zip by itself (byte-equal);
+`tools/build_ubuntu24.sh` now packs **Reel603** (shareable, no game data,
+checked: `dist/Reel603.tar.gz`); `core/tools/build_windows.sh --package`
+makes `dist/Reel603-win64.zip`, checked under Wine with `win_check.sh
+all` (33 of 33 same). Found and fixed: the Windows build needed MinGW's
+DLLs and the Linux one libstdc++ (`cmake/reel603.cmake` links them in).
+MSAA, bloom, filter, smoothing and the recompiler are on by default and
+were checked in the package. core603 on its `core-split`: ffa6661
+(`ui::ActionState` without SDL), a1b881c (`--help` lists a game's own
+keys; `LINUX_BUILD` for `win_check.sh`), d40606d; `core/` bumped; **not
+pushed** (core603 nor here): the user's call. Cab603 builds against it
+(not bumped there).
+**Next**: phase 3 item **5**, Android: the template filled (app id, name,
+icon), controller only, checked on the Pixel 3 with the recompiler (plan:
+`docs/plans/CORE_SPLIT.md` phase 3 item 5). First: `ls core/tools/
+../Cab603/android 2>/dev/null | head`; `grep -n 'ANDROID\|android' ../Cab603/core603.conf ../Cab603/CLAUDE.md | head`.
+**Waits on the user**: pushing core603 and this branch; trying
+`Reel603-win64.zip` on a real Windows PC and the Linux package on the
+SER8.
+**Open, small**: menu music without the front end's fade (TECHNICAL 15h); the six arcade settings are not read back from the EEPROM after a game (TECHNICAL 15g); no mouse rod (old `M`) in reel603 (TECHNICAL 15f); the window does not reach fishing with the headless `RACE` presses (TECHNICAL 15i); `core/tools/dev/jit_exact.sh` wants `build/` and
 `JIT_RACE` (TECHNICAL 15d); Supermodel does not start a game from our pad
 presses (TECHNICAL 14); the area card repeated at the sides in 16:9.
 

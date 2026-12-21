@@ -5,8 +5,7 @@
 #include "reel_module.h"
 #include "bass_eeprom.h"
 #include "core/board/model3.h"
-#include "core/ui/bindings.h"
-#include "core/ui/controls.h"
+#include "core/ui/bindings.h"   // ui::ActionState (no SDL)
 #include <algorithm>
 
 namespace reel {

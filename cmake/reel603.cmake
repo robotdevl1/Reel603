@@ -9,6 +9,13 @@
 # code (MIR, which does not fuse) must give the same results on any CPU
 add_compile_options(-ffp-contract=off)
 
+# Windows (cross-compiled with MinGW-w64: core/tools/build_windows.sh): no min/max
+# macros from windows.h; everything linked in, so the .exe needs no MinGW DLLs
+if(WIN32)
+  add_compile_definitions(NOMINMAX WIN32_LEAN_AND_MEAN _USE_MATH_DEFINES)
+  add_link_options(-static)
+endif()
+
 # ---- the core (core603: its own repository, a submodule at core/).
 # -DCORE_DIR=../core603 builds against a working checkout while changing both.
 set(CORE_DIR ${CMAKE_SOURCE_DIR}/core CACHE PATH "core603's folder (default: the submodule core/)")
@@ -56,4 +63,11 @@ if(NOT D2_HEADLESS_ONLY)
   add_executable(reel603 src/reel_main.cpp)
   target_link_libraries(reel603 core603_app reel603_game)   # SDL through core603_app
   target_compile_options(reel603 PRIVATE -Wall -Wextra -Wno-missing-field-initializers)
+  if(WIN32)
+    set_target_properties(reel603 PROPERTIES WIN32_EXECUTABLE ON)   # no console window behind the game
+  endif()
+  # the packages (tools/build_ubuntu24.sh, SDL fetched): the C++ runtime inside the program
+  if(D2_FETCH_SDL)
+    target_link_options(reel603 PRIVATE -static-libstdc++ -static-libgcc)
+  endif()
 endif()

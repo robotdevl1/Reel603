@@ -494,13 +494,15 @@ right reel).
 
 ## 10. The portable package (`tools/build_ubuntu24.sh`)
 
-Builds `./build.sh` inside `ubuntu:24.04` (apt: g++, cmake, ninja, python3,
-libvulkan-dev, glslc, SDL3's X11/Wayland/PipeWire/Pulse/ALSA/udev/dbus
-headers) with `-DBASS_FETCH_SDL=ON` (SDL 3.2.26 static, libstdc++/libgcc
-static) into `build/ubuntu24`, then packs `dist/SegaBass/`. The program
-needs only libvulkan.so.1, libm, libc (glibc 2.38) at run time. The ROM
-data is unpacked on the host first (`data/`), the container sees the
-project folder only.
+Since 2026-12-21 it packs **Reel603** (the program on core603), not the
+old `SegaBass`: TECHNICAL 15i. Inside `ubuntu:24.04` (apt: g++, cmake,
+ninja, python3, libvulkan-dev, glslc, SDL3's X11/Wayland/PipeWire/Pulse/
+ALSA/udev/dbus headers) CMake builds `reel603` with `-DREEL_CORE=ON
+-DD2_FETCH_SDL=ON` (SDL 3.2.26 static, libstdc++/libgcc static) into
+`build-core/ubuntu24`, then packs `dist/Reel603/` (no game data by
+default). The program needs only libvulkan.so.1, libm, libc (glibc 2.38)
+at run time. The container sees the project folder only, the `core/`
+submodule included.
 
 ## 11. The sound board (`src/sound/`)
 
@@ -947,3 +949,57 @@ longer starts where the old `bass_headless` did and the 6000-frame RAM
 differed (14518 bytes from 0xF2F64). Bisected: 3a equal, 3c not. With
 `M3_NEW_EEPROM=1` (the core's switch to skip that) the RAM is **equal to
 `ref/baseline/game_ram6000.bin`** again, with this item's changes in.
+
+### 15i. Item 4: what reel603 has from the core: import, packages, Windows (2026-12-21)
+
+Each checked in the real program, nothing of Bass's own needed for it:
+
+- **The import.** `reel603_headless --import data` in an empty folder with
+  only `roms/bass.zip` (the zip's name does not matter: chips by CRC)
+  makes `data/getbassur/` **byte-equal** to ours (6 files, 1.4 s). The
+  window program in such a folder imports by itself at its first start
+  (no screen shown when `roms/` holds the zip) and makes the logo in
+  PREPARE. In test mode (`--frames`, `--press`) it does not import: it
+  says "no game made in data/" (the core's rule); a menu start first.
+- **The Linux package** (`tools/build_ubuntu24.sh`, TECHNICAL 10):
+  `dist/Reel603.tar.gz` 3.2 MB: `reel603`, `reel603.sh`, `PLAY.txt`,
+  `OFL-Outfit.txt`, an empty `roms/`; the check finds no data, no `.bin`
+  or `.png`, no 64-byte piece of the program ROM inside the program.
+  Unpacked into an empty folder with the zip: imports, boots, draws the
+  title (3D, 2D, 16:9), writes `cache/getbassur/blocks.bin` and the kept
+  code `code-linux-x86_64.bin`. `--with-data` puts this machine's
+  `data/getbassur/` and `cache/getbassur/blocks.bin` in (never to share).
+- **The picture settings.** A first start's `save/settings.ini` has MSAA
+  4, bloom, the smooth texture filter, the screen's own height and motion
+  smoothing on (the core's defaults); that run drew 2791 pictures between
+  the board's; 4300 frames at 106 % of arcade speed (test mode runs as
+  fast as it can) on this laptop's Intel HD 620, 24 run late. The scene thread and the
+  recompiler's threads run as in Cab603.
+- **Windows** (`core/tools/build_windows.sh --package`, MinGW-w64):
+  `CMakeLists.txt` turns `REEL_CORE` on by default for Windows (the old
+  program builds for Linux only) and `core603.conf` names the Windows
+  `PLAY.txt` (`WIN_PLAY`) and the Linux build folder for Wine's checks
+  (`LINUX_BUILD=build-core`, a new key of the core's `win_check.sh`).
+  `dist/Reel603-win64.zip` 3.1 MB, checked as the Linux one. **Found:**
+  the first build linked MinGW's `libstdc++-6.dll`, `libgcc_s_seh-1.dll`
+  and `libwinpthread-1.dll` (Wine: status c0000135, the program never
+  starts; so would a real PC). `cmake/reel603.cmake` now links
+  everything in on Windows (`-static`, as Cab603) and makes `reel603.exe`
+  a window program (no console behind it); with SDL fetched it links
+  libstdc++ / libgcc into the Linux program too (the first Linux package
+  needed them: now only libc, libm). Then `core/tools/dev/win_check.sh
+  all` under Wine: **33 of 33 same** (the import byte-equal; pictures
+  every 600 frames to 3600 and the EEPROM equal to Linux's with the
+  interpreter, the recompiler, the kept code made and loaded: 12339
+  blocks, 20.4 MB); the window drew the attract's 3D and 2D.
+  Not done: an icon for the `.exe`; a run on a real Windows PC.
+- **Found on the way, in core603:** `ui::ActionState` lived in
+  `controls.h`, which includes SDL; Reel603's game library (`src/reel/`,
+  linked without SDL, as the headless tool) only built here because
+  Arch has SDL3 in `/usr/include`. It moved to `bindings.h` (core603
+  ffa6661). And `--help` listed the driving keys for every game: with a
+  game's own actions it now lists them from its table by section.
+
+- **Not found:** in the window (Linux and Wine) the headless baseline's
+  presses (`RACE` in `core603.conf`) do not reach fishing by frame 4200:
+  the title or the attract is shown. Not looked into.

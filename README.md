@@ -27,6 +27,24 @@ mkdir -p roms && cp /path/to/getbassur.zip roms/
 The first build also runs the attract mode once (about a minute) to take
 the game's logo for the menu (`data/logo.png`).
 
+## Reel603 on core603 (the new program, being finished)
+
+The same game on [core603](https://github.com/robotdevl1/core603), the
+Model 3 core it shares with Cab603: the PowerPC code translated to native
+code, the program reads your zip itself, and it builds for Windows too.
+Clone with `--recursive` (or `git submodule update --init`), then:
+
+```
+cmake -S . -B build-core -G Ninja -DREEL_CORE=ON && ninja -C build-core reel603
+build-core/reel603               # put getbassur.zip in roms/ first, or give it on its ROMs screen
+tools/build_ubuntu24.sh          # a package for any Linux (glibc 2.38+), in a container: dist/Reel603.tar.gz
+core/tools/build_windows.sh --package    # Windows, cross-compiled with MinGW-w64: dist/Reel603-win64.zip
+```
+
+The packages hold no part of the game (each build checks it): the player
+puts their own zip in the package's `roms/` and the program makes its
+data from it at the first start.
+
 ## The menu
 
 The game opens on its own front end: the logo over a lake at sunrise,

@@ -66,10 +66,10 @@ home paths), never a `PROMPT.md`. Our code is MIT (holder "robotdevl1").
 | `core/` (submodule: core603), `src/reel/`, `cmake/reel603.cmake`, `core603.conf` | Reel603 on core603 (core split phase 3; TECHNICAL 15): `reel603_headless`, the window `reel603` in `build-core/` |
 | `tools/romtool.py` | zip -> `data/*.bin` (chips by CRC) |
 | `tools/mame/`, `tools/dev/` | MAME Lua (`shots.lua`, `trace.lua`, `pcs.lua`, `dump.lua`); `vpad.py` (a uinput pad for Supermodel) |
-| `tools/package/`, `tools/build_ubuntu24.sh` | the portable package -> `dist/` |
+| `tools/package/`, `tools/build_ubuntu24.sh` | Reel603's packages (Linux; `PLAY-windows.txt` for core's `build_windows.sh`) -> `dist/` |
 | `docs/HISTORY.md`, `docs/plans/` | finished work by stage; plans for big work |
 | `assets/fonts/` | Outfit (OFL), embedded at build time |
-| `roms/`, `data/`, `build/`, `build-core/`, `cache/`, `out/`, `save/`, `ref/`, `dist/`, `SegaBass` | not in git |
+| `roms/`, `data/`, `build/`, `build-core/`, `build-win/`, `cache/`, `out/`, `save/`, `ref/`, `dist/`, `SegaBass` | not in git |
 
 ## Core commands
 
@@ -80,7 +80,8 @@ build/bass_headless --frames 3600 --shot-every 300 --out out/t1          # 2D la
 build/bass_headless --frames 4200 --no-sound --press 2000:coin,2100:cast,2400:cast,2700:cast,3600-3630:cast \
   --shot 4200 --gpu 640x360 --wide --out out/g     # into fishing at the LODGE; GPU picture
 timeout 60 ./SegaBass --windowed --size 960x540 --frames 1500   # a short window test
-tools/build_ubuntu24.sh                            # portable package -> dist/
+tools/build_ubuntu24.sh                            # Reel603 package (shareable) -> dist/Reel603.tar.gz
+core/tools/build_windows.sh --package              # Windows (MinGW) -> dist/Reel603-win64.zip; core/tools/dev/win_check.sh under Wine
 cmake -S . -B build-core -G Ninja -DREEL_CORE=ON && ninja -C build-core reel603 reel603_headless   # on core603 (submodule core/; -DCORE_DIR=../core603 to change both)
 ```
 More: the rule for the area being edited; the skills.

@@ -1,0 +1,52 @@
+Reel603: a native Windows port of the arcade game Get Bass: Sega Bass Fishing
+(the upright cabinet), built from your own ROMs. Not affiliated with or
+endorsed by SEGA. Work in progress.
+
+Your ROMs: put your zip (MAME's set getbassur) in roms/ in this folder, or
+give it on the program's ROMs screen (Choose zips..., or drop it on the
+window). The first time, the program makes what it needs from it in data/
+(a few seconds). The first time the board reaches its title screen, the
+game's logo is drawn from it for the menu (data/getbassur/logo.png).
+
+Run Reel603.exe (fullscreen at first; the menu's Settings change it), or
+from a command prompt Reel603.exe --size 1280x720 (a window, this time only).
+It opens on the menu while the arcade board boots behind it; PLAY shows
+the board: cast (Z or A) to start fishing. Game options set the arcade's
+own settings (region and language, free play: no coin needed, difficulty,
+game and continue time, the attract's sound); they are written into the
+board's EEPROM when it starts. Without free play insert a coin with 5 or
+Back. Esc (or holding the pad's Start) opens the pause menu. The menu's
+music is one of the game's own tunes (Settings > Menu music).
+
+Controls (the defaults; change them in the menu's Controls, or in
+save/settings.ini, which lists every one)
+                      Keys                 Pad
+  Rod                 arrow keys           left stick
+  Reel in             Space                RT
+  Cast (start a game) Z                    A
+  Choose a lure       X                    B
+  Lure stick          arrow keys           right stick
+  Start / coin        1 / 5                - / Back
+  Pause menu          Esc                  Start (hold)
+  Test / service      F2 / F3
+  Widescreen on/off: F9      Fullscreen: F11       Picture: F12
+The arcade's own INPUT TEST (F2, then F3 to move, F2 to choose) shows
+what the game reads from each control.
+
+The game's PowerPC code is translated to native code while it runs; the
+list of what was translated is kept in cache/ so the next start compiles
+it at once. The first seconds after a start can be slower.
+
+Saves (the cabinet's EEPROM and backup RAM: records, test-menu settings)
+and the menu's settings are kept in save/. The menu's text is set in
+Outfit (SIL Open Font License, OFL-Outfit.txt).
+Needs Windows 10 or 11 (64-bit) and a GPU driver with Vulkan 1.3 (AMD,
+NVIDIA and Intel's current drivers have it).
+Unpack it into a folder you can write to (your Documents, a games folder;
+not Program Files): it keeps data/, cache/ and save/ beside itself.
+Windows may warn about a program from an unknown publisher the first time
+(SmartScreen: More info, Run anyway); it is not signed.
+For testing: Reel603.exe --help (from a command prompt) lists the options.
+
+Share the program (the zip as it came), never this folder: data/ holds
+what was made from your ROMs.

@@ -9,7 +9,14 @@ endif()
 set(CMAKE_CXX_FLAGS_RELEASE "-O2 -g")
 
 # Reel603 on core603 (core split phase 3): its own build folder, nothing below
-option(REEL_CORE "Build Reel603 on core603 (cmake/reel603.cmake) instead of the old program" OFF)
+# (on by default for Windows: core603's tools/build_windows.sh; the old
+# program builds for Linux only)
+if(WIN32)
+  set(REEL_CORE_DEFAULT ON)
+else()
+  set(REEL_CORE_DEFAULT OFF)
+endif()
+option(REEL_CORE "Build Reel603 on core603 (cmake/reel603.cmake) instead of the old program" ${REEL_CORE_DEFAULT})
 if(REEL_CORE)
   include(cmake/reel603.cmake)
   return()

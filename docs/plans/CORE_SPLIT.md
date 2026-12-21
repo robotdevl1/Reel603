@@ -173,7 +173,8 @@ In this repo (renamed when the user decides; history kept). The old
      from 3b `timeout 60 build-core/reel603 --size 960x540` (keys by `M3_UI_SCRIPT`, TECHNICAL 15f)
      (fast boot, coin and cast into a game by keys and pad, the Controls
      page, Game options, logo, music).
-4. What it then has from the core for free: the import (shareable
+4. What it then has from the core for free (**done 2026-12-21**, TECHNICAL
+   15i; core603 ffa6661, a1b881c): the import (shareable
    package), threads, smoothing, MSAA / filtering / bloom, Windows.
 5. **Android**: the template filled (app id, name, icon), controller only;
    the GPU driver setting (libadrenotools) comes with the core; checked on
