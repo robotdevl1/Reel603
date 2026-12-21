@@ -762,6 +762,44 @@ and a sheet of all 32768 4-bit patterns (a scratch script).
   pictures (frames ~5100-7200, ~13500-14700) they are where a strip of
   lures for the core's title screen could be cut (ROADMAP 2 step 3's idea).
 
+### The ranking's letters made to show the whole set (2026-12-21)
+
+The user chose (2026-12-21) the BIG BASS RANKING's big initials as the
+menus' font (ROADMAP 2 step 2, choice B). Found how to make the attract
+draw every one of them, with no game played:
+- **The ranking lives in backup SRAM** (`backup.bin` offsets; each 16-bit
+  value in a 32-bit slot, low byte first in the file): 50 entries of 0x18
+  bytes from 0x90, a second copy from 0x8C0, a header at 0x0-0x10 that
+  looks like checksums (an edited `backup.bin` is refused: the table is
+  made again from the factory ranking, the one every fresh start shows).
+  Entry: +0 the weight in grams (8130 for 1st), +4 lure and area bytes, +8
+  the first initial (high byte) and the separator (low, 0x1D '.'), +12 the
+  last initial (high byte). Main RAM holds copies (0x122B76 and 0xA644E,
+  12 bytes an entry, the weight 32-bit then the same bytes) used for the
+  lures, but **the names are drawn from backup SRAM**: RAM pokes change
+  nothing.
+- **The character codes** (the three name bytes): 0-25 A-Z, 26 '&', 27
+  '#', 28 '!', 29 '.', 30 space, 31-40 the digits 0-9; 41 and above draw
+  garbage. 41 characters in all; no lower case, no ':', '-', '/', '?'.
+- **Written while the game runs** (core debug switch `M3_BACKUP_POKE`,
+  as `M3_RAM_POKE` but into backup SRAM, at its offsets in `backup.bin`)
+  the checksum is not looked at again: the attract draws what was written.
+- **The ranking scrolls**, it has no pages: from a fresh save the ranks
+  count down from ~44th at ~7400 to 1st-7th at ~7800 (~10 frames a row),
+  and again from ~15000. A row's three letters are put in tile RAM when
+  the row scrolls in, not after; so entry i is given its own triple
+  before the scroll (all 41 codes as 14 triples, entry i the triple
+  i mod 14, poked at frame 7000): every triple then passes on screen
+  (checked: 7480-7800, e.g. 4th JKL, 5th MNO, 6th PQR, 7th STU, 11th
+  "0 1", 12th 234). The attract runs the same from a fresh start with
+  the clock fixed, so the frame and place of each row are the same on
+  every machine (as the title picture's frame).
+- **The look**: yellow at the top through orange to red at the foot, a
+  black outline, ~20x26 pixels a letter at the game's 496x384, set in
+  three fixed slots across the NAME column; the same style as the weight
+  digits.
+  How the core would take it is planned in ROADMAP 2 step 2 (not built).
+
 ## 14. The look compared: Supermodel, MAME, the PC port (2026-12-20)
 
 ### Supermodel captured headless

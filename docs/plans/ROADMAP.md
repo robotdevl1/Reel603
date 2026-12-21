@@ -63,7 +63,41 @@ and 2, `data/logo.png`). To do, as Cab603 10c did for Daytona:
    captions' font. **Looked** (2026-12-21, TECHNICAL 13 "The game has no
    letter font"): none of them is a font; the only ASCII font is the
    test menu's plain 8x8 one (no outline); the ranking's big initials are
-   per-row blocks. Way forward waits on the user (PROGRESS hand-over).
+   per-row blocks. **Chosen** (user, 2026-12-21): the ranking's big
+   initials (B). **Found** (TECHNICAL 13 "The ranking's letters made to
+   show the whole set"): written into the ranking in backup SRAM at frame
+   7000 of the logo run, the scroll at ~7400-7800 shows all 41 characters
+   (A-Z, 0-9, & # ! . space) in the game's look.
+   **Plan (proposed, not agreed; an architecture change in core603):**
+   a. Core, `ArcadeLook` (`arcade_look.h`) gains a game's own font run:
+      `font_step(Model3&, f)` called each frame of `run_to_logo` (Bass:
+      the backup poke at 7000) and `font_cut(const Model3&, f, GameFont&)`
+      called until it says done (Bass: each triple's row cut from tile
+      layer 1, `TileGen::draw_one`, at fixed frames and places found
+      here). The run goes on to the last cut's frame if later than the
+      title's (it is not: 7800 < 10816).
+   b. Core, the font's form: today a fixed 8x16 cell, two colours (black
+      outline, a white body tinted when drawn). New: a `GameFont` with its
+      own cell size (Bass ~24x32 at the game's pixels: measured when cut)
+      and `full_colour` (drawn untinted; the selected row marked by the
+      panel / a brightness, not the tint). Canvas (`canvas.cpp`,
+      `game_text`, `game_text_at`, the atlas) and the layout code in
+      `run.cpp`, `prepare.cpp` that use `GAME_GLYPH_W/H` take the cell
+      from the font; the 8x16 fonts (Cab603's) keep working byte-equal.
+      Wider letters (~0.75 of their height, not 0.5): rows of the menus
+      need a smaller `game_k` or the font drawn narrower (to see in
+      pictures).
+   c. Reel603 (`src/reel/reel_look.cpp`, a new `reel_font.*`): the codes
+      map (lower case drawn as capitals); the characters the game lacks
+      (`: - / ? % ( ) ' ,` and the arrows) made by our code in the same
+      style (black outline, the yellow-orange-red ramp taken from a cut
+      letter), as `OWN` does for the 8x16 fonts; written as
+      `data/getbassur/font.png` with its cell size; `logo_version` raised.
+   d. Checks: Cab603 against this core (fonts, titles byte-equal; its
+      regress), Reel603's PREPARE, main menu, pause and Game options
+      pages in pictures (16:9 and 4:3), Android and Windows builds.
+   To decide with the user: the colours kept (the game's ramp) or a
+   tinted white; lower case as capitals.
 3. The title picture: the attract's GetBass title (frames ~8150-8300 from
    a new save) is a 2D bitmap (layer 2, 496x384): it can only be scaled,
    4:3. For a picture at the window's size, wide, an attract moment in 3D

@@ -11,27 +11,22 @@ of every task rewrite the Hand-over block (CLAUDE.md "How to work" 1); the
 old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
-**Hand-over (2026-12-21, twelfth): start here.**
-Branch **`main`** (not pushed; core603 `16756ae` committed in `core/`, not
-pushed, Cab603's `core/` not bumped). ROADMAP 2 step 3's title picture is
-built (TECHNICAL 13 "The title picture built"). Step 2 **looked at**
-(TECHNICAL 13 "The game has no letter font"): Get Bass keeps no outlined
-letter font in tile RAM. The HUD, PRESS START and the attract's BIG BASS
-RANKING are pictures (runs of tiles, per-row blocks); the only ASCII font
-is the test menu's plain 8x8 one (tile word = code, no outline). Added
-to ROADMAP 2 step 3 (user's idea): the checkered strip on the core's
-title screen replaced by small alternating lures, cut from the ranking's
-lure icons (frames ~7500, ~15300).
-**Next, waits on the user**: which font for the menus. (A, proposed) the
-test font, with a black outline drawn by our code and set at 8x16; a core
-hook in `ArcadeLook` to cut a game's font its own way
-(`core/src/core/ui/game_font.*`); every character, plainer. (B) the
-ranking's big initials from the name entry after a ranked game: never
-reached headless (a scripted catch), capitals only. (C) keep the core's
-own font and do the lure strip first (ROADMAP 2 step 3).
-Look first: `build-core/reel603_headless --save out/pic/s --frames 900
---no-sound --press 600-610:test --shot 900 --gpu 640x480 --dump-3d --out
-out/tm`; `pic_tilemap.py`.
+**Hand-over (2026-12-21, thirteenth): start here.**
+Branch **`main`** (not pushed; core603 `7bf0cba` in `core/`, not pushed,
+Cab603's `core/` not bumped). **Font, ROADMAP 2 step 2**: the user chose
+(B) the BIG BASS RANKING's big initials. Found (TECHNICAL 13 "The
+ranking's letters made to show the whole set"): the ranking is in backup
+SRAM; written there at frame 7000 (core's new debug `M3_BACKUP_POKE`),
+the attract's scroll (~7400-7800) shows all 41 characters (A-Z, 0-9,
+& # ! . space), the same on every machine. Nothing built yet.
+**Next, waits on the user**: agree the plan in ROADMAP 2 step 2 (a-d:
+core `ArcadeLook` gains `font_step` / `font_cut` and a font with its own
+cell size and full colour; Reel603 cuts the rows and adds the missing
+characters in the same style) and decide: the game's yellow-red ramp
+kept or a tinted white; lower case as capitals. Then build it (plan mode
+first, CLAUDE.md 6). Proof run: the poke string as in TECHNICAL 13
+(entry i the triple i mod 14), `--frames 7850 --shot 7480,7600,7720,7800`.
+Also: lure strip idea (ROADMAP 2 step 3) from the ranking's lure icons.
 **Waits on the user** also: Android with a pad (`adb install -r build-android-app/reel603.apk`, a
 game, the recompiler's speed; the log by Wi-Fi debugging, `adb pair` /
 `adb connect`, while the pad holds the USB port); the MIR "out of range"

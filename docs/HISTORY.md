@@ -491,7 +491,7 @@ warnings in the app's `log.txt` (the PC's too?) can be looked at then.
 the Linux package on the SER8.
 
 **Hand-over (2026-12-21, eleventh): start here.**
-Branch **`main`** (not pushed; core603 `16756ae` committed in `core/`, not
+Branch **`main`** (not pushed; core603 `79461be` committed in `core/`, not
 pushed, Cab603's `core/` not bumped). ROADMAP 2 step 1 done, and step 3
 **built**: the menus' title picture is the tutorial's frame 10816 (the
 bass taking the lure), mirrored, its blue backdrop painted with the game's
@@ -517,3 +517,30 @@ game, the recompiler's speed; the log by Wi-Fi debugging, `adb pair` /
 warnings in the app's `log.txt` (the PC's too?) can be looked at then.
 **Waits on the user** also: `Reel603-win64.zip` on a real Windows PC and
 the Linux package on the SER8.
+
+**Hand-over (2026-12-21, twelfth): start here.**
+Branch **`main`** (not pushed; core603 `79461be` committed in `core/`, not
+pushed, Cab603's `core/` not bumped). ROADMAP 2 step 3's title picture is
+built (TECHNICAL 13 "The title picture built"). Step 2 **looked at**
+(TECHNICAL 13 "The game has no letter font"): Get Bass keeps no outlined
+letter font in tile RAM. The HUD, PRESS START and the attract's BIG BASS
+RANKING are pictures (runs of tiles, per-row blocks); the only ASCII font
+is the test menu's plain 8x8 one (tile word = code, no outline). Added
+to ROADMAP 2 step 3 (user's idea): the checkered strip on the core's
+title screen replaced by small alternating lures, cut from the ranking's
+lure icons (frames ~7500, ~15300).
+**Next, waits on the user**: which font for the menus. (A, proposed) the
+test font, with a black outline drawn by our code and set at 8x16; a core
+hook in `ArcadeLook` to cut a game's font its own way
+(`core/src/core/ui/game_font.*`); every character, plainer. (B) the
+ranking's big initials from the name entry after a ranked game: never
+reached headless (a scripted catch), capitals only. (C) keep the core's
+own font and do the lure strip first (ROADMAP 2 step 3).
+Look first: `build-core/reel603_headless --save out/pic/s --frames 900
+--no-sound --press 600-610:test --shot 900 --gpu 640x480 --dump-3d --out
+out/tm`; `pic_tilemap.py`.
+**Waits on the user** also: Android with a pad (`adb install -r build-android-app/reel603.apk`, a
+game, the recompiler's speed; the log by Wi-Fi debugging, `adb pair` /
+`adb connect`, while the pad holds the USB port); the MIR "out of range"
+warnings in the app's `log.txt` (the PC's too?) can be looked at then;
+`Reel603-win64.zip` on a real Windows PC and the Linux package on the SER8.
