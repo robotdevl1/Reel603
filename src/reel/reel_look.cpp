@@ -1,6 +1,7 @@
 // Get Bass's arcade look (reel_look.h). The logo cut as the old program's
 // ui::extract_logo (src/ui/logo.cpp). Our code (MIT).
 #include "reel_look.h"
+#include "reel_backdrop.h"
 #include "bass_eeprom.h"
 #include "core/ui/arcade_look.h"
 #include "core/video/tilegen.h"
@@ -19,10 +20,16 @@ std::shared_ptr<m3::BoardHooks> board_hooks() { return std::make_shared<BassBoar
 
 void register_looks() {
     // the title screen shows the whole logo at frame 4680 from power on
-    // (the attract's own clock; TECHNICAL 13); no game font or title picture yet
+    // (the attract's own clock; TECHNICAL 13); no game font yet
     ui::ArcadeLook bass;
     bass.logo_frame = 4680;
     bass.tile_logo = make_logo;
+    // the title picture: the tutorial's bite scene (the bass with the lure in
+    // its mouth, full-screen 3D), mirrored so it faces the menu on the left,
+    // its plain blue backdrop painted over (reel_backdrop.h; ROADMAP 2 step 3)
+    bass.title_frame = 10816;
+    bass.title_mirror = true;
+    bass.title_finish = title_backdrop;
     ui::set_arcade_look("getbassur", bass);
 }
 

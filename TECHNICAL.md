@@ -717,6 +717,20 @@ the game.
   run time (made from the player's ROMs, like the logo), not drawn by us.
   The tutorial's backdrop is one flat colour, RGB 37,140,255 at our output,
   39% of frame 10816 (a polygon: `M3_CLEAR_MAGENTA` leaves none).
+- **The title picture built** (2026-12-21; `src/reel/reel_look.cpp`,
+  `reel_backdrop.*`; core TECHNICAL 2i): `ArcadeLook` title frame 10816,
+  mirrored, `title_finish` = `reel::title_backdrop` (mock-up J2 of
+  `tools/dev/title_backdrop_mock.py` in C++). The backdrop is found as the
+  picture's commonest colour (blue, over 15% of it; a soft mask within 60
+  of it, summed channels), so the player's look settings do not matter;
+  nothing is done when it is missing or the sheet's texels at the caustic
+  texture's place are mostly empty. Shafts on a coarse grid, motes from a
+  fixed seed, all scaled to the picture's height. `reel603_headless
+  --arcade-pieces out/arc --gpu 1920x1080`: the core's run reaches 10816
+  in 8 s, the picture drawn and painted in 214 ms. In the window (PREPARE
+  at a first start, then the title and the main menu, `M3_UI_SHOTS`): the
+  picture behind the logo and the menu, the fish facing the list. Not
+  checked: Android, Windows; the SER8.
 
 ## 14. The look compared: Supermodel, MAME, the PC port (2026-12-20)
 

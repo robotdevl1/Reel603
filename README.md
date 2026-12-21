@@ -48,8 +48,11 @@ data from it at the first start.
 
 ## The menu
 
-The game opens on its own front end: the logo over a lake at sunrise,
-with a piece of the game's own music played by its sound board. **Play**
+The game opens on its own front end: the logo over a picture from the
+game's own tutorial (a bass taking a lure, drawn at the window's size and
+shape, with the light of the lake's surface from the game's own texture;
+made from your ROMs at the first start), with a piece of the game's own
+music played by its sound board. **Play**
 boots the arcade board; **Game options** has the arcade board's own
 settings: region (English or Japanese text), free play, difficulty and
 the game and continue times; **Settings** has fullscreen, widescreen, a frame

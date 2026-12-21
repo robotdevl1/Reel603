@@ -464,3 +464,28 @@ USB port); the MIR "out of range" warnings in the app's `log.txt` (the
 PC's too?) can be looked at then.
 **Waits on the user** also: `Reel603-win64.zip` on a real Windows PC and
 the Linux package on the SER8.
+
+**Hand-over (2026-12-21, tenth): start here.**
+Branch **`main`** (not pushed). ROADMAP 2 step 1 **done** (TECHNICAL 13
+"The attract's title screen is 2D"): core603's `--dump-3d` / `--from-3d`
+and `pic_tilemap.py` work on Get Bass unchanged (no code change). Found:
+the title's lake and boat are **tile layer 2**, a 496x384 bitmap (the 3D
+is only the sun's flare), so it cannot be redrawn wide from 3D; ROADMAP 2
+step 3 rewritten (a 3D attract moment, the user's choice). The title's
+text ("PRESS START BUTTON", "CREDITS") is laid-out strings, not a font.
+**Next**: ROADMAP 2 step 2, the game's letter font in tile RAM for core's
+`ArcadeLook::font_base` (`core/src/core/ui/game_font.h`: an 8x16 ASCII
+font, tile word HI|(c+0x60) / |0x8000). Look first at the ranking's name entry after a game (user's idea: it shows
+the whole alphabet), and the test menu:
+`build-core/reel603_headless --save out/pic/s --frames 900 --no-sound
+--press 600-610:test --shot 900 --gpu 640x480 --dump-3d --out out/tm`, then
+`python3 core/tools/dev/pic_tilemap.py out/tm/f00900.pic | awk '$1!=1' |
+head`, `core/tools/dev/pic_font.py F.pic out/f.ppm BASE`. Then the HUD
+and HOW TO PLAY fonts.
+**Waits on the user**: which attract moment for the title picture (step
+3); Android with a pad (`adb install -r build-android-app/reel603.apk`, a
+game, the recompiler's speed; the log by Wi-Fi debugging, `adb pair` /
+`adb connect`, while the pad holds the USB port); the MIR "out of range"
+warnings in the app's `log.txt` (the PC's too?) can be looked at then.
+**Waits on the user** also: `Reel603-win64.zip` on a real Windows PC and
+the Linux package on the SER8.

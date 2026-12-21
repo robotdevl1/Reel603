@@ -81,6 +81,10 @@ and 2, `data/logo.png`). To do, as Cab603 10c did for Daytona:
    caustic texture"): proposed now **J2**, the game's own caustic texture
    on the surface overhead in perspective, over E's gradient and shafts,
    matching the light on the lake floor in the same picture.
+   **Built** (2026-12-21; TECHNICAL 13 "The title picture built"). Left:
+   the core's title screen has a black-and-white checkered strip above
+   "PRESS START BUTTON" (Cab603's racing look), wrong for fishing; the
+   faint blue round the weeds' tips; a moving backdrop (a shader) later.
    To build: core's `ArcadeLook` gains a flip and a game hook on the drawn
    picture (Reel603's backdrop in `src/reel/`), done once when the title
    is made, no per-frame cost; an animated shader could come later.
