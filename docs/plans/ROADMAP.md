@@ -71,8 +71,12 @@ and 2, `data/logo.png`). To do, as Cab603 10c did for Daytona:
    **mirrored** so the fish faces the menu on the left, its plain blue
    backdrop (one flat colour, RGB 37,140,255, 39% of the picture) replaced
    by a gradient, soft light shafts, a faint shimmer at the top and a few
-   motes (the backdrop proposed, not yet agreed: mock-up E of
-   `tools/dev/title_backdrop_mock.py`).
+   motes (user: mock-up E "a good start", its shimmer to look more real
+   but still arcade). Proposed, not yet agreed: mock-up **I4** of
+   `tools/dev/title_backdrop_mock.py`: the shimmer as a caustic net (the
+   edges of jittered cells, two sizes laid over each other, bent by a
+   smooth wave field, brighter in patches, larger overhead and fading
+   toward the horizon), over E's gradient, light shafts and motes.
    To build: core's `ArcadeLook` gains a flip and a game hook on the drawn
    picture (Reel603's backdrop in `src/reel/`), done once when the title
    is made, no per-frame cost; an animated shader could come later.
