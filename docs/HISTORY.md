@@ -661,3 +661,21 @@ sets no `menu_*`: its paths unchanged by reading; its regress not run).
 lures (ROADMAP 2 step 3, the user's idea): find the ranking's lure
 icons (tile layers at frame ~7850 from a new save: `reel603_headless
 --shot 7850 --gpu 992x768`), mock-ups first.
+
+**Hand-over (2026-12-21, nineteenth): start here.**
+Branch **`main`** (not pushed; core603 at `af70bc8` in `core/`, not
+pushed). **The ranking's lure icons found** (TECHNICAL 13 "The ranking's
+lure icons"): nine lures, the ranking entry's +4 high byte in backup
+SRAM; in tile layer 1 at x 240-311 of a row; `font_step` now also gives
+entry i the lure i mod 9, so all nine pass by frame 7436 on the font's
+run (font.png byte-equal). Mock-ups of the title's strip of lures
+(chequered rows replaced; real window shot at 1920x1080): A bare at
+1.5x, B a black band with gold lines, C the ranking's band with gold
+lines, D bare at 2x, every other lure turned. Made by a throw-away
+script (not kept; the scratchpad's `mk/mock.py`).
+**Next**: when the user has chosen (A-D or a change), build it (ROADMAP
+2 step 3): core's `ArcadeLook` gains a strip hook (a game picture cut on
+the logo's run, as `font_cut`, saved beside `font.png`, drawn in place
+of the chequered rows in `frontend.cpp` ~1757); Reel603's cut in
+`src/reel/reel_font.cpp` (rows at 7372 + 8n carry lure (49 - n) mod 9;
+x 240-311, y 132-163 of layer 1); raise `logo_version`.

@@ -937,8 +937,18 @@ For the title's strip of lures (ROADMAP 2 step 3, the user's idea):
   minnow / spinnerbait / popper, repeated across, nearest scaling): A
   bare on the picture's dark gradient at 1.5x; B on a black band with the
   menus' gold lines; C on the ranking's blue-purple-red band with gold
-  lines; D bare at 2x, every other lure turned round. Shown to the user;
-  no choice yet.
+  lines; D bare at 2x, every other lure turned round. (A's "band" was
+  the mock-up's patch over the chequered rows, not a design.) **The user
+  chose D.**
+- **Built** (core docs/TECHNICAL 2l; ours in `src/reel/reel_font.cpp`):
+  `font_cut` cuts each lure's ink from its row (rows n 0-8 of the font's;
+  none: no strip, the core's band) and once all nine are there lays them
+  out: the order 4 3 8 0 7 2 5 1 6 (crankbait, minnow, spinnerbait, ...),
+  18 game pixels apart, every other one turned, the nine twice (the second
+  pass turned the other way, nine being odd): `strip.png`, 1292x32;
+  `strip_k` 2 (2 window pixels a game pixel at 1080 lines); `logo_version`
+  3. The font byte-equal. Checked in the window: the pieces made again
+  on start (PREPARE), the title at 1920x1080, 960x540 (1x) and 1024x768.
 
 ## 14. The look compared: Supermodel, MAME, the PC port (2026-12-20)
 

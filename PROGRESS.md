@@ -11,23 +11,21 @@ of every task rewrite the Hand-over block (CLAUDE.md "How to work" 1); the
 old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
-**Hand-over (2026-12-21, nineteenth): start here.**
-Branch **`main`** (not pushed; core603 at `af70bc8` in `core/`, not
-pushed). **The ranking's lure icons found** (TECHNICAL 13 "The ranking's
-lure icons"): nine lures, the ranking entry's +4 high byte in backup
-SRAM; in tile layer 1 at x 240-311 of a row; `font_step` now also gives
-entry i the lure i mod 9, so all nine pass by frame 7436 on the font's
-run (font.png byte-equal). Mock-ups of the title's strip of lures
-(chequered rows replaced; real window shot at 1920x1080): A bare at
-1.5x, B a black band with gold lines, C the ranking's band with gold
-lines, D bare at 2x, every other lure turned. Made by a throw-away
-script (not kept; the scratchpad's `mk/mock.py`).
-**Next**: when the user has chosen (A-D or a change), build it (ROADMAP
-2 step 3): core's `ArcadeLook` gains a strip hook (a game picture cut on
-the logo's run, as `font_cut`, saved beside `font.png`, drawn in place
-of the chequered rows in `frontend.cpp` ~1757); Reel603's cut in
-`src/reel/reel_font.cpp` (rows at 7372 + 8n carry lure (49 - n) mod 9;
-x 240-311, y 132-163 of layer 1); raise `logo_version`.
+**Hand-over (2026-12-21, twentieth): start here.**
+Branch **`main`** (not pushed; core603 at `543db6a` in `core/`, not
+pushed). **The title's strip of lures built** (user's choice D; TECHNICAL
+13 "The ranking's lure icons", core docs/TECHNICAL 2l): core's
+`GameFont::strip` / `strip.png` / `ArcadeLook::strip_k`, drawn in place
+of the chequered band; Reel603's `font_cut` cuts the nine lures from the
+ranking's rows and lays them out (alternating kinds, every other one
+turned, 2x at 1080 lines); `logo_version` 3. Checked in the window at
+1920x1080, 960x540 and 1024x768 (the pieces remade on start);
+core603_tests pass; font.png byte-equal. Not checked: Android, Cab603
+against this core (it makes no strip: its band unchanged by reading; its
+regress not run).
+**Next**: ROADMAP 2 step 4 (menus in that look: what is left of it) or
+the "Left" of step 3 (the faint blue round the weeds' tips; a moving
+backdrop): ask the user which.
 **Waits on the user**: Android with a pad (`adb install -r build-android-app/reel603.apk`, a
 game, the recompiler's speed; the log by Wi-Fi debugging, `adb pair` /
 `adb connect`, while the pad holds the USB port); the MIR "out of range"

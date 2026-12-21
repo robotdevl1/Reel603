@@ -344,6 +344,54 @@ void finish_font(ui::GameFont& font) {
     own_glyphs(font, s);
 }
 
+// the title's strip (ROADMAP 2 step 3, the user's choice D): the nine lure
+// icons, one in each row's x 240-311 (the row's 32 lines; TECHNICAL 13 "The
+// ranking's lure icons"), the rows entering at 7372 + 8n carrying the lure
+// (49 - n) mod 9 (font_step); laid in a row of alternating kinds, every other
+// one turned round, twice (nine is odd: the second pass turned the other way)
+constexpr int LURE_X = 240, LURE_W = 72;
+constexpr int STRIP_ORDER[LURES] = {4, 3, 8, 0, 7, 2, 5, 1, 6};   // crankbait, minnow, spinnerbait, ...
+constexpr int STRIP_GAP = 18;   // game pixels between lures
+
+struct Icon { std::vector<uint32_t> px; int w = 0, h = 0; };
+
+// a lure's ink from the row at ROW_TOP (false: none there)
+bool cut_lure(const std::vector<uint32_t>& l1, Icon& ic) {
+    const int W = m3::TileGen::W;
+    int x0 = LURE_W, y0 = CELL, x1 = -1, y1 = -1;
+    for (int y = 0; y < CELL; y++)
+        for (int x = 0; x < LURE_W; x++)
+            if (l1[size_t(ROW_TOP + y) * W + LURE_X + x] >> 24) { x0 = std::min(x0, x); x1 = std::max(x1, x); y0 = std::min(y0, y); y1 = std::max(y1, y); }
+    if (x1 < 0 || x1 - x0 < 16) return false;
+    ic.w = x1 - x0 + 1;
+    ic.h = y1 - y0 + 1;
+    ic.px.resize(size_t(ic.w) * ic.h);
+    for (int y = 0; y < ic.h; y++)
+        for (int x = 0; x < ic.w; x++) {
+            const uint32_t p = l1[size_t(ROW_TOP + y0 + y) * W + LURE_X + x0 + x];
+            ic.px[size_t(y) * ic.w + x] = (p >> 24) ? p | 0xff000000u : 0;
+        }
+    return true;
+}
+
+void make_strip(const Icon (&icons)[LURES], ui::GameFont& font) {
+    int w = 0, h = 0;
+    for (const Icon& ic : icons) { w += 2 * (ic.w + STRIP_GAP); h = std::max(h, ic.h); }
+    font.strip.assign(size_t(w) * h, 0);
+    font.strip_w = w;
+    font.strip_h = h;
+    int x = 0;
+    for (int k = 0; k < 2 * LURES; k++) {
+        const Icon& ic = icons[STRIP_ORDER[k % LURES]];
+        const bool turned = k % 2;
+        const int y = (h - ic.h) / 2;
+        for (int v = 0; v < ic.h; v++)
+            for (int u = 0; u < ic.w; u++)
+                font.strip[size_t(y + v) * w + x + u] = ic.px[size_t(v) * ic.w + (turned ? ic.w - 1 - u : u)];
+        x += ic.w + STRIP_GAP;
+    }
+}
+
 bool font_cut(const m3::Model3& b, uint64_t f, ui::GameFont& font) {
     font_dump(b, f);
     static int got = 0;   // the triples cut so far (a bit each; one logo run at a time)
@@ -353,7 +401,12 @@ bool font_cut(const m3::Model3& b, uint64_t f, ui::GameFont& font) {
             font.adv.assign(size_t(ui::GAME_FONT_COLS) * size_t(font.rows), 0);
         }
         got = 0;
+        font.strip.clear();
+        font.strip_w = font.strip_h = 0;
     }
+    static Icon icons[LURES];
+    static int lures = 0;   // the lures cut so far (a bit each)
+    if (f == FIRST_ROW) lures = 0;
     const int t = triple_at(f);
     if (t < 0) return false;
     const int W = m3::TileGen::W, H = m3::TileGen::H;
@@ -375,6 +428,14 @@ bool font_cut(const m3::Model3& b, uint64_t f, ui::GameFont& font) {
         }
     }
     got |= 1 << t;
+    // the lure in the same row: all nine by the ninth row (none: no strip, the core's band)
+    const int n = int((f - FIRST_ROW) / ROW_EVERY);
+    if (n < LURES) {
+        const int lure = (RANK_ENTRIES - 1 - n) % LURES;
+        if (cut_lure(l1, icons[lure])) lures |= 1 << lure;
+        else fprintf(stderr, "font: lure %d not seen (frame %llu)\n", lure, (unsigned long long)f);
+        if (lures == (1 << LURES) - 1) make_strip(icons, font);
+    }
     if (got != (1 << TRIPLES) - 1) return false;
     // all cut: the space, lower case as small capitals, our own signs (ROADMAP 2 step 2c)
     font.adv[' ' - 0x20] = SPACE_ADV;
@@ -393,7 +454,8 @@ void font_look(ui::ArcadeLook& look) {
     look.font_ascii = true;
     look.font_full_colour = true;
     look.font_line = 0.75f;
-    look.logo_version = 2;   // 2: lower case and our signs added to the font (step 2c)
+    look.logo_version = 3;   // 2: lower case and our signs added to the font (step 2c); 3: the title's strip of lures
+    look.strip_k = 2.0f;
 }
 
 } // namespace reel
