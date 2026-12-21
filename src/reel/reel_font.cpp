@@ -20,6 +20,8 @@ constexpr int RANK_AT = 0x90, RANK_ENTRY = 0x18, RANK_ENTRIES = 50;
 // the game's character codes: 0-25 A-Z, 26 '&', 27 '#', 28 '!', 29 '.', 30
 // space, 31-40 the digits; 41 in all, set as 14 triples (the last two spaces)
 constexpr int CODES = 41, TRIPLES = 14, SPACE = 30;
+// the game's nine lures (the ranking's +4 high byte; TECHNICAL 13)
+constexpr int LURES = 9;
 constexpr uint64_t POKE_FRAME = 7000;   // the logo run's frame: before the ranking first scrolls in (~7400)
 
 char code_char(int c) {
@@ -42,6 +44,9 @@ void font_step(m3::Model3& b, uint64_t f) {
         const int e = RANK_AT + i * RANK_ENTRY;
         poke16(b, e + 8, uint16_t(code(a) << 8 | code(a + 1)));
         poke16(b, e + 12, uint16_t(code(a + 2) << 8));
+        // +4: the lure (high byte, 0-8) and the area (low): each entry the
+        // lure i mod 9, so all nine pass in the font's rows (the title's strip)
+        b.backup[size_t(e + 5)] = uint8_t(i % LURES);
     }
 }
 

@@ -148,7 +148,10 @@ and 2, `data/logo.png`). To do, as Cab603 10c did for Daytona:
    worm in turn: the small lure icons of the attract's BIG BASS RANKING
    (frames ~7500, ~15300; TECHNICAL 13 "The game has no letter font"),
    cut from tile RAM at run time like the logo;
-   core's `ArcadeLook` would need a hook for the strip's picture); the
+   core's `ArcadeLook` would need a hook for the strip's picture;
+   **found** 2026-12-21: nine lures, the ranking's +4 high byte, in tile
+   layer 1 x 240-311, cut on the font's run; mock-ups A-D shown, TECHNICAL
+   13 "The ranking's lure icons"); the
    faint blue round the weeds' tips; a moving backdrop (a shader) later.
    To build: core's `ArcadeLook` gains a flip and a game hook on the drawn
    picture (Reel603's backdrop in `src/reel/`), done once when the title

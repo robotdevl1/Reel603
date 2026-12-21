@@ -909,6 +909,37 @@ For ROADMAP 2 step 2's "Agreed" (colours to go with the letters' ramp):
   over a game, Android. The title's chequered strip stays (ROADMAP 2
   step 3: the lure strip).
 
+### The ranking's lure icons (2026-12-21)
+
+For the title's strip of lures (ROADMAP 2 step 3, the user's idea):
+- **The lure is a byte of the ranking in backup SRAM**: an entry's +4
+  value (backup.bin, low byte first) holds the **lure in its high byte
+  (0-8)** and the **area in its low byte** (0 LODGE, 1 CAPE, 2 INLET, 3
+  PALACE). **Nine lures**: 0 green crankbait, 1 orange-and-white
+  crankbait, 2 orange minnow, 3 spotted minnow, 4 red-and-yellow
+  crankbait, 5 spinnerbait with gold blades, 6 green frog-coloured
+  minnow, 7 pencil popper, 8 spinnerbait with a silver blade. The
+  factory ranking already uses all nine.
+- **The icon follows a backup-SRAM poke** as the names do (checked: ranks
+  41-45 poked to 0x0800 at frame 7000, `M3_BACKUP_POKE`, all show the
+  silver spinnerbait, area LODGE).
+- **Where**: tile layer 1 with the names, one per row in **x 240-311**
+  (between the weight's "g", which ends at 238, and the area at 312), the
+  row's 32 lines (its top at y 132 as it enters, as the letters); each
+  icon's ink smaller (about 50-64 x 20-30), a black outline, its own
+  colours.
+- **Cut on the font's run**: `font_step` now gives entry i the lure i mod
+  9 too (the menus' font unchanged: `font.png` byte-equal); the rows that
+  enter at 7372 + 8n carry the lure (49 - n) mod 9, so all nine are on
+  layer 1 by frame 7436, before the font is done (7476).
+- **Mock-ups** (real window shot of the title at 1920x1080, the
+  chequered rows painted out; the lures in alternating kinds, crankbait /
+  minnow / spinnerbait / popper, repeated across, nearest scaling): A
+  bare on the picture's dark gradient at 1.5x; B on a black band with the
+  menus' gold lines; C on the ranking's blue-purple-red band with gold
+  lines; D bare at 2x, every other lure turned round. Shown to the user;
+  no choice yet.
+
 ## 14. The look compared: Supermodel, MAME, the PC port (2026-12-20)
 
 ### Supermodel captured headless

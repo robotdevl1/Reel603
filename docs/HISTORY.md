@@ -644,3 +644,20 @@ core's `frontend.cpp` (`AMBER` edges, `BARS`, the band in
 through `ui::ArcadeLook` (core names no game; Cab603 keeps its chequered
 look byte-equal: its regress), then bump `core/`. Does the "Menu colour"
 setting stay? (ask). Also: lure strip idea (ROADMAP 2 step 3).
+
+**Hand-over (2026-12-21, eighteenth): start here.**
+Branch **`main`** (not pushed; core603 at `af70bc8` in `core/`, not
+pushed). **The menus' colours built** (user's choice C; TECHNICAL 13
+"The menus' colour and layout mock-ups"; core docs/TECHNICAL 2k): core's
+`ArcadeLook::menu_band` / `menu_edge` / `menu_bar_l` / `menu_bar_r` /
+`menu_labels_small`; Reel603 the ranking's blue-purple-red band, gold
+lines, a purple bar, every label at the smaller size, no Menu colour
+row, the page name's black box a pill. The title picture **not
+mirrored** now (user). Checked in the window at 16:9 and 4:3 (title,
+main menu, Settings, Game options, Controls); core603_tests pass; not
+checked: the pause over a game, Android, Cab603 against this core (it
+sets no `menu_*`: its paths unchanged by reading; its regress not run).
+**Next**: the title screen's chequered strip -> a strip of the game's
+lures (ROADMAP 2 step 3, the user's idea): find the ranking's lure
+icons (tile layers at frame ~7850 from a new save: `reel603_headless
+--shot 7850 --gpu 992x768`), mock-ups first.
