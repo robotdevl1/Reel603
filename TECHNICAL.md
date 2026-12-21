@@ -708,6 +708,15 @@ the game.
   splits). The lure drops past a rock (10500), a bass comes out from behind
   it (10625-10660), swims at the camera (10790) and takes the lure
   (10810-10900); clear blue water, no 2D needed.
+- **The game's caustic texture** (2026-12-21, `M3_PICK` on `.pic`s):
+  `tex0 0x9230` (sheet 0, x 1536 y 256, 128x128, format 0 ARGB1555, every
+  texel's bit 15 set; tiles seamlessly) is the light pattern of the
+  tutorial's lake floor (frame 10816) and of the intro's surface seen from
+  below (frames 3090, 3360): the same texels in both `.pic`s. The backdrop
+  of the title picture (ROADMAP 2 step 3) can take it from the scene at
+  run time (made from the player's ROMs, like the logo), not drawn by us.
+  The tutorial's backdrop is one flat colour, RGB 37,140,255 at our output,
+  39% of frame 10816 (a polygon: `M3_CLEAR_MAGENTA` leaves none).
 
 ## 14. The look compared: Supermodel, MAME, the PC port (2026-12-20)
 

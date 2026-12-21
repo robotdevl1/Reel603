@@ -3,7 +3,7 @@
 # frame 10816 (`M3_NO_LAYERS=1 ... --shot 10816 --gpu 1920x1080 --wide`), flipped,
 # its flat blue backdrop (RGB 37,140,255) replaced: A gradient, B rays, C
 # caustics, D haze and motes, E the first mix; F-I the shimmer reworked as a
-# caustic net (I4 the one proposed, user 2026-12-21: E a good start, the
+# caustic net (I4), J the game's own caustic texture (J2 proposed; user 2026-12-21: E a good start, the
 # shimmer to be more real but still arcade). Pictures to out/ only (made
 # from the ROMs). Our code (MIT). Usage: title_backdrop_mock.py SHOT.png OUTDIR
 import sys, numpy as np
@@ -157,3 +157,31 @@ c = caustic4(0.42, 10, 0.065, 0.85, 1.9, 0.35, 0.9)
 Ii = A + r * (1 - y) ** 1.8 * np.array([70, 95, 90]) + c * np.array([150, 220, 240]) * 0.9 + p * 60 * (p > 0.5)
 o = im * (1 - mask) + np.clip(Ii, 0, 255) * mask
 Image.fromarray(np.clip(o, 0, 255).astype(np.uint8)).save(f'{outdir}/I4.png')
+
+# J: the game's own caustic texture (tex0 0x9230: 128x128, ARGB1555, sheet 0;
+# the tutorial's lake floor and the intro's surface overhead) on the surface
+# overhead, in perspective, over E's gradient and shafts. Needs the .pic:
+# third argument (the frame's --dump-3d file).
+if len(sys.argv) > 3:
+    s = np.fromfile(sys.argv[3], np.uint16, 2048 * 1024, offset=4 + 0x900000).reshape(1024, 2048)[256:384, 1536:1664].astype(np.uint32)
+    tex = np.stack([(s >> 10) & 31, (s >> 5) & 31, s & 31], -1).astype(np.float32) * 255 / 31
+    def surface(horizon, tiles, squash, k_s):
+        yy, xx = np.mgrid[0:H, 0:W].astype(np.float32)
+        t = np.clip(yy / (H * horizon), 0, 0.999)
+        depth = 1 / (1 - 0.8 * t)                           # at most 5x farther at the horizon
+        u = ((xx - W * 0.5) / W * tiles * depth) * 128
+        v = (depth * tiles * squash) * 128
+        # bilinear, tiled
+        u0, v0 = np.floor(u), np.floor(v); fu, fv = (u - u0)[..., None], (v - v0)[..., None]
+        u0, v0 = u0.astype(int) % 128, v0.astype(int) % 128; u1, v1 = (u0 + 1) % 128, (v0 + 1) % 128
+        c = (tex[v0, u0] * (1 - fu) + tex[v0, u1] * fu) * (1 - fv) + (tex[v1, u0] * (1 - fu) + tex[v1, u1] * fu) * fv
+        fade = ((1 - t) ** 1.4 * (yy < H * horizon))[..., None]
+        return c, fade
+    for name, (hz, tiles, sq, kk) in {'J1': (0.42, 3.0, 0.9, 1.0), 'J2': (0.45, 2.2, 0.8, 1.0), 'J3': (0.40, 4.0, 1.0, 0.85)}.items():
+        c, fade = surface(hz, tiles, sq, kk)
+        lum = c.mean(2, keepdims=True) / 255
+        lit = np.clip((lum - 0.55) * 2.2, 0, 1)               # the bright lines only
+        J = A + r * (1 - y) ** 1.8 * np.array([70, 95, 90])
+        J = J * (1 - fade * 0.55) + c * fade * 0.55 + lit * fade * np.array([120, 170, 180]) * kk + p * 60 * (p > 0.5)
+        o = im * (1 - mask) + np.clip(J, 0, 255) * mask
+        Image.fromarray(np.clip(o, 0, 255).astype(np.uint8)).save(f'{outdir}/{name}.png')

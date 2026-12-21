@@ -77,6 +77,10 @@ and 2, `data/logo.png`). To do, as Cab603 10c did for Daytona:
    edges of jittered cells, two sizes laid over each other, bent by a
    smooth wave field, brighter in patches, larger overhead and fading
    toward the horizon), over E's gradient, light shafts and motes.
+   User: is that pattern not in the game? It is (TECHNICAL 13 "The game's
+   caustic texture"): proposed now **J2**, the game's own caustic texture
+   on the surface overhead in perspective, over E's gradient and shafts,
+   matching the light on the lake floor in the same picture.
    To build: core's `ArcadeLook` gains a flip and a game hook on the drawn
    picture (Reel603's backdrop in `src/reel/`), done once when the title
    is made, no per-frame cost; an animated shader could come later.
