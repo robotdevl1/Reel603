@@ -73,7 +73,7 @@ and 2, `data/logo.png`). To do, as Cab603 10c did for Daytona:
    letters of their own widths (user's choice), Cab603 byte-equal. **c
    built** (2026-12-21; TECHNICAL 13 "Our glyphs in the ranking's
    style"): lower case as small capitals, the signs, `logo_version` 2.
-   Left: the menus' colours and layout (mock-ups for the user).
+   Left: the menus' colours and layout (mock-ups made, the user to choose).
    **Plan (agreed 2026-12-21; an architecture change in core603):**
    a. Core, `ArcadeLook` (`arcade_look.h`) gains a game's own font run:
       `font_step(Model3&, f)` called each frame of `run_to_logo` (Bass:
@@ -113,6 +113,11 @@ and 2, `data/logo.png`). To do, as Cab603 10c did for Daytona:
    blue-to-purple-to-red title bar, the teal column heads, the black
    outline; the selected row by a bar behind it, not a tint): mock-ups
    in pictures for the user before step b's colours are fixed.
+   **Mock-ups made** (2026-12-21; TECHNICAL 13 "The menus' colour and
+   layout mock-ups", `out/ui/menu_mockups.png`): A / B / C (the ranking's
+   blue-purple-red band; teal edges with a blue-purple or green bar; gold
+   edges with a purple bar) and layout L (one label size a page): the
+   user to choose.
 3. The title picture: the attract's GetBass title (frames ~8150-8300 from
    a new save) is a 2D bitmap (layer 2, 496x384): it can only be scaled,
    4:3. For a picture at the window's size, wide, an attract moment in 3D

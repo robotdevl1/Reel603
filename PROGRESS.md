@@ -11,24 +11,23 @@ of every task rewrite the Hand-over block (CLAUDE.md "How to work" 1); the
 old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
-**Hand-over (2026-12-21, sixteenth): start here.**
+**Hand-over (2026-12-21, seventeenth): start here.**
 Branch **`main`** (not pushed; core603 at `7157b78` in `core/`, not
-pushed; no core change this time). **Font step 2c built**
-(`src/reel/reel_font.cpp` `finish_font`; TECHNICAL 13 "Our glyphs in the
-ranking's style"): lower case as small capitals cut from the capitals,
-our signs `[ ] | = - _ + : ; , ' " / \ ( ) < > ? % ~ *`, arrows, `·`,
-`GAME_MISSING`, painted with the ramp read from the cut 'I';
-`logo_version` 2 (the window remade its font). Checked in the window at
-16:9 (menus, Settings slider, Controls, Credits); not at 4:3 or in pause.
-**Next**: the menus' colour and layout mock-ups for the user (TECHNICAL
-13 "The ranking's letters cut", **Left**: 4:3 labels cut, Controls'
-"CAST - START A GAME" into its key, every text yellow-red, the selected
-row only by its bar; colours to go with the ranking's: ROADMAP 2 step 2
-"Agreed"). Mock-ups as pictures first, nothing built until the user
-chooses. First commands: menu shots with `M3_UI_SCRIPT="4:Return,6:Down,7:Return"
-M3_UI_SHOTS=8.5 timeout 20 build-core/reel603 --size 1920x1080
---unthrottled --shot-dir out/ui/c` (and `--size 1440x1080` for 4:3).
-Also: lure strip idea (ROADMAP 2 step 3).
+pushed; no core change: the mock-ups' patch was reverted). **Menu
+mock-ups made** (TECHNICAL 13 "The menus' colour and layout mock-ups";
+the sheet `out/ui/menu_mockups.png`, the patch `out/ui/menu_mock.patch`
+with `M3_MOCK=1..3`, `M3_MOCK_LAYOUT=1`): the ranking's colours measured
+(band 0000FF..FF0000, teal 39FFCE..08A531, gold EFA510); A teal edges +
+blue-purple bar, B teal + green bar, C gold edges + purple bar, all with
+the ranking's band in place of the chequered strip; layout L: one label
+size a page (Settings the rows' size, Controls the hints' size, wider
+label room).
+**Next** (waits on the user's choice of A / B / C and L): build it in
+core's `frontend.cpp` (`AMBER` edges, `BARS`, the band in
+`draw_arcade_menu`, label sizes in `draw_game_rows`) as a game's choice
+through `ui::ArcadeLook` (core names no game; Cab603 keeps its chequered
+look byte-equal: its regress), then bump `core/`. Does the "Menu colour"
+setting stay? (ask). Also: lure strip idea (ROADMAP 2 step 3).
 **Waits on the user**: Android with a pad (`adb install -r build-android-app/reel603.apk`, a
 game, the recompiler's speed; the log by Wi-Fi debugging, `adb pair` /
 `adb connect`, while the pad holds the USB port); the MIR "out of range"

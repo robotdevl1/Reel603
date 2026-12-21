@@ -867,6 +867,36 @@ when the last row is cut):
   (`↑ ↓ ◀ ▶`, `·`), Credits (commas, colons, brackets, mixed case). Not
   checked: 4:3, pause over a game, Android.
 
+### The menus' colour and layout mock-ups (2026-12-21)
+
+For ROADMAP 2 step 2's "Agreed" (colours to go with the letters' ramp):
+- **The ranking's colours** (headless frame 7850 from a new save, `--gpu
+  992x768`, read by pixel): its title bar is a vertical ramp in flat
+  bands, blue at the top to red at the bottom: 0000FF, 2100DE, 4200BD,
+  73008C, 73084A, C60039, E70018, FF0000; the column heads (RANK, WEIGHT
+  ...) teal at the top to green: 39FFCE, 18DE94, 10C66B, 08A531; the
+  backdrop gold EFA510 / F7BD21; the ranks' metal grey B5B584, D6D6B5,
+  EFEFE7. The GetBass logo's letters use the same blue-purple-red.
+- **What can change colour**: with the game's font (full colour) the texts
+  can only be made darker or fainter, so the choice is the band under the
+  page name (now Cab603's chequered strip and red line), the panels' top
+  and bottom lines, the section rules, the scroll bar and the selected
+  row's bar (core's `frontend.cpp`: `AMBER`, `BARS`, `LINES`, the band in
+  `draw_arcade_menu`).
+- **Mock-ups** (real window renders with a temporary core patch behind
+  `M3_MOCK` / `M3_MOCK_LAYOUT`, kept only as `out/ui/menu_mock.patch`, not
+  committed; the sheet `out/ui/menu_mockups.png`): A the ranking's band
+  (the ramp above as 8 bands, a black line under), teal edges and rules, a
+  blue-to-purple bar; B the same with a green bar; C gold edges, a purple
+  bar. Layout L: on a page every label at one size (now a label a little
+  too long drops to the hints' size, so sizes alternate row by row);
+  Settings at the rows' size, the values' column after the longest label
+  (fits at 16:9 and 4:3; "WHOLE SCREEN ▶" just past the panel at 16:9);
+  Controls at the hints' size with the columns at 0.56 / 0.76 of the
+  panel ("CAST · START A GAME" and "TEST (THE ARCADE'S MENU)" whole).
+  Controls at the rows' size does not fit (the keys pushed off).
+- Waiting on the user's choice; nothing built.
+
 ## 14. The look compared: Supermodel, MAME, the PC port (2026-12-20)
 
 ### Supermodel captured headless

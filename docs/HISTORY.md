@@ -607,3 +607,22 @@ yellow-red). First commands: `build-core/reel603_headless --arcade-pieces
 out/arc --gpu 960x540 --no-sound`, `magick out/arc/font.png -background
 '#3060a0' -flatten -scale 200% out/font_view.png`; menu shots as in
 TECHNICAL 13. Also: lure strip idea (ROADMAP 2 step 3).
+
+**Hand-over (2026-12-21, sixteenth): start here.**
+Branch **`main`** (not pushed; core603 at `7157b78` in `core/`, not
+pushed; no core change this time). **Font step 2c built**
+(`src/reel/reel_font.cpp` `finish_font`; TECHNICAL 13 "Our glyphs in the
+ranking's style"): lower case as small capitals cut from the capitals,
+our signs `[ ] | = - _ + : ; , ' " / \ ( ) < > ? % ~ *`, arrows, `·`,
+`GAME_MISSING`, painted with the ramp read from the cut 'I';
+`logo_version` 2 (the window remade its font). Checked in the window at
+16:9 (menus, Settings slider, Controls, Credits); not at 4:3 or in pause.
+**Next**: the menus' colour and layout mock-ups for the user (TECHNICAL
+13 "The ranking's letters cut", **Left**: 4:3 labels cut, Controls'
+"CAST - START A GAME" into its key, every text yellow-red, the selected
+row only by its bar; colours to go with the ranking's: ROADMAP 2 step 2
+"Agreed"). Mock-ups as pictures first, nothing built until the user
+chooses. First commands: menu shots with `M3_UI_SCRIPT="4:Return,6:Down,7:Return"
+M3_UI_SHOTS=8.5 timeout 20 build-core/reel603 --size 1920x1080
+--unthrottled --shot-dir out/ui/c` (and `--size 1440x1080` for 4:3).
+Also: lure strip idea (ROADMAP 2 step 3).
