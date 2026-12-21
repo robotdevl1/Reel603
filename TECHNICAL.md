@@ -832,3 +832,19 @@ the RAM (`--dump-ram`) compared with `cmp`:
 
 **The gate (CORE_SPLIT phase 3 item 2) is passed**: RAM, 2D, 3D
 (15b, 15c) and exactness.
+
+### 15e. Item 3a: the core's controls take a game's own actions (2026-12-21)
+
+The core's controls were a driving cabinet's only: a fixed action list
+(steer, pedals, H-gate lever, views, START / SPECIAL / COIN / TEST /
+SERVICE), a fixed Controls page, and `Controls::update` writing Daytona 2's
+bytes. Bass's rod, reel, lure stick, cast and select had no place there.
+core603 `f3892d8` (its TECHNICAL 2g) makes the list a table
+(`ui::ActionSet`) that a game hands with `GameModule::actions()`, and
+`GameModule::cabinet()` turns each frame's action values into the board's
+bytes; the driving cabinet's table stays the default, so Cab603 is
+unchanged (its tests and `regress.sh` PASSED against it; its window's
+Controls page and key driving checked). `core/` here and in Cab603 point
+at it. Bass's own table and cabinet are item 3b. Not run: Reel603's
+headless baselines again (the change is in the window's controls only;
+`reel603_headless` rebuilt).

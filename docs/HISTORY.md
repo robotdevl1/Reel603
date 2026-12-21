@@ -246,6 +246,39 @@ or two, and a new name. Answer: a shared core (CORE_SPLIT.md).
 The shared core chosen and planned (CORE_SPLIT.md); waited on names.
 Names given: core603, Reel603.
 
+**Hand-over (2026-12-20): start here.**
+Branch `main`. Just done: the docs restructured after Cab603's (short
+CLAUDE.md, `.claude/rules/` per area, `.claude/skills/`, this block,
+`docs/HISTORY.md`); the look compared with Supermodel (captured headless
+through `tools/dev/vpad.py`), MAME and the PC port's footage
+(TECHNICAL 14); the plan written: `docs/plans/ROADMAP.md`.
+**Waits on the user** (asked 2026-12-20):
+1. One core or two (ROADMAP 0): Bass on Cab603's core (recommended) or
+   Cab603's pieces ported here.
+2. The new name (ROADMAP 4; Reel603 suggested).
+**Next** (needs neither): ROADMAP 3.1, Settings > Water: Arcade / Clear,
+then 3.2, the study of fish under the surface in the cast view. First
+commands: TECHNICAL 14 "What is under the water"; `BASS_SKIP_TEX=009230`
+on the cast frame (coin 2000, cast 2100/2400/2700, cast 3600-3630, shot 4200).
+**Open, small**: Supermodel does not start a game from our pad presses
+(TECHNICAL 14); the area card repeated at the sides in 16:9; INPUT TEST
+rows squashed (Open problems).
+
+**Hand-over (2026-12-20, second): start here.**
+Branch `main`. Just done: the user chose a shared core (ROADMAP 0,
+option 3): Cab603's game-independent half becomes its own repo, Cab603
+keeps the racing games, this project the fishing game; Android with a
+game controller only. The plan: `docs/plans/CORE_SPLIT.md` (phases 0-5).
+**Waits on the user**: the core's name and this project's new name
+(working names core603 / Reel603), CORE_SPLIT phase 0 items 1-2.
+**Next** (once named): CORE_SPLIT phase 0 (baselines: Cab603's
+`tools/dev/regress.sh` current; this project's `bass_headless` kept as
+`build-old/` with its attract and a scripted game recorded), then phase 1
+in `../Cab603` on a branch `core-split`, a step per session.
+**Not before phase 3**: ROADMAP 3.1 (Water setting) would be redone on
+the core. **Open, small**: Supermodel does not start a game from our pad
+presses (TECHNICAL 14); the area card repeated at the sides in 16:9.
+
 **Hand-over (2026-12-20, third): start here.**
 Branch `main`. The user chose a shared core: Cab603's game-independent
 half becomes **core603**, this project becomes **Reel603** on it (the
@@ -294,3 +327,22 @@ Commands in TECHNICAL 15b (always `--rtc 1764590400` on the core).
 Then `check-exact` (poll skip, recompiler) closes the gate.
 **Open, small**: Supermodel does not start a game from our pad presses
 (TECHNICAL 14); the area card repeated at the sides in 16:9.
+
+**Hand-over (2026-12-21, third): start here.**
+Branch **`core-split`** (not pushed). Phase 3 **step 2, the gate, is
+passed** (TECHNICAL 15b-15d). The 3D: the old build's "mountains" behind
+the lodge were the billboard forest it loses in the game (the core,
+Supermodel and the old build's own attract show it): the core is right;
+the attract's swirl kept; nothing ported. HOW TO PLAY's water is too
+bright in both (core 117,157,173, Supermodel 84,114,123): ROADMAP 3.1.
+`check-exact`: poll skip, recompiler (whole run, block by block, across a
+power on) all exact.
+**Next**: CORE_SPLIT phase 3 item 3, **Bass's module** for the window
+program: inputs (cast IN2 bit 0; rod / reel / stick on the calibration),
+bindings, Game options in the EEPROM (TECHNICAL 3c), fast boot, logo,
+the SCSP jukebox. Start from `src/reel/` (`reel::Module`, its window
+hooks empty) and Cab603's `GameModule` (`../Cab603/src/`); the old
+program's parts in `src/ui/`, `src/main.cpp`. Plan it first (plan mode).
+**Open, small**: `core/tools/dev/jit_exact.sh` wants `build/` and
+`JIT_RACE` (TECHNICAL 15d); Supermodel does not start a game from our pad
+presses (TECHNICAL 14); the area card repeated at the sides in 16:9.

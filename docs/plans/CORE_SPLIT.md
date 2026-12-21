@@ -136,7 +136,9 @@ In this repo (renamed when the user decides; history kept). The old
    `ui::Controls::update` writes steering / gas / brake and keeps a gear
    lever and a view, the Controls page's sections are fixed in core
    `ui/frontend.cpp`. So a core change comes first. One step a session:
-   - **3a (core603, branch `core-split`)**: a game's own actions. A table
+   - **3a (core603, branch `core-split`)** (**done 2026-12-21**, core603
+     f3892d8, TECHNICAL 15e; the driving mapping stayed the default in
+     `Controls` rather than a `RacingControls` helper: Cab603 untouched): a game's own actions. A table
      the game registers at start-up (as `set_arcade_look`): key, label,
      default key and pad, section; `Bindings` sized by it. `Controls` keeps
      the generic reads (keys, pads, joysticks, dead zones,
