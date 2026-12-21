@@ -1,4 +1,4 @@
-# CLAUDE.md: lasting knowledge for SegaBassNative
+# CLAUDE.md: lasting knowledge for Reel603 (folder SegaBassNative)
 
 Loaded on every request: keep it under ~120 lines. Area notes live in
 `.claude/rules/` (loaded only with those files), procedures in
@@ -47,9 +47,10 @@ third-party code with notices (`THIRD_PARTY.md`), maps of the program
 (`data/`, `build/`, `cache/`, `out/`, `dist/`, captures, screenshots); compiled builds.
 
 Commits as `robotdevl1 <360178232+robotdevl1@users.noreply.github.com>`
-(local git config; check `git config user.email`). Remote: the **private**
-GitHub repo `robotdevl1/SegaBassNative` (`origin` = `git@github-robotdevl1:...`);
-push only when the user asks. Never anything naming the user (name, e-mail,
+(local git config; check `git config user.email`). Remote: the **public**
+GitHub repo `robotdevl1/Reel603` (renamed from SegaBassNative, made public
+2026-12-21; `origin`); push only when the user asks. Public: check before
+a push that nothing from the ROMs or naming the user goes in. Never anything naming the user (name, e-mail,
 home paths), never a `PROMPT.md`. Our code is MIT (holder "robotdevl1").
 
 ## Layout

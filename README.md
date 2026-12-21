@@ -1,6 +1,6 @@
-# SegaBassNative
+# Reel603
 
-A native Linux port of **Get Bass: Sega Bass Fishing** (Sega Model 3, 1997),
+(formerly SegaBassNative.) A native Linux port of **Get Bass: Sega Bass Fishing** (Sega Model 3, 1997),
 in progress. The game's PowerPC program runs natively inside a model of
 the Model 3 board; the 3D is drawn by a modern Vulkan renderer at any
 resolution, widescreen included; SDL3 gives the window, sound and controls.
