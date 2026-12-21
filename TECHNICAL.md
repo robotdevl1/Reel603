@@ -874,3 +874,30 @@ headless baselines (the headless tool does not use these hooks).
 Not carried over: the old `M` mouse rod (the core has no mouse for a
 game's cabinet); `--help`'s key list is still the driving cabinet's (the
 core's text).
+
+### 15g. Item 3c: Game options in reel603 (2026-12-21)
+
+The arcade's settings and the menu's music are Reel603's own lines in
+settings.ini (`reel::Options`, `src/reel/reel_settings.*`; the old keys
+`region`, `free_play`, `difficulty`, `game_time`, `continue_time`,
+`attract_sound`, `coin_setting`, `menu_track` and their defaults: Export,
+free play). Their rows (`reel::Rows`, `reel_rows.*`): the Game options page
+(Game: difficulty, game time, continue time; Cabinet: free play, region,
+attract sound; the old texts) and Settings' Menu music (kept, played from
+item 3d). `arcade_changed` (main thread) copies them under a mutex;
+`eeprom_in` (game thread, the board's EEPROM loaded, before power-on)
+writes them with `set_settings` (`bass_eeprom.h`: both copies, CRC made
+again; TECHNICAL 3c), as Cab603's `arcade_settings`.
+A first start (no EEPROM): the module's `BoardHooks` say the settings are
+written once the EEPROM is valid, so the core's `single_if_new` runs the
+board 400 frames, the game writes its defaults (well inside 400), and ours
+go in. Checked in the window: a fresh save gets Export and FREE PLAY in the
+attract; Game options set to free play off and USA (keys) reach
+settings.ini, the EEPROM (both copies) and the game (the FBI screen,
+CREDITS in the attract). Not checked: the Menu music row (its page not
+opened); a pad. **Not kept from the old program**: reading these six back
+from the EEPROM after a game (changes made in the game's test menu to
+them are overwritten by ours at the next start; its other settings stay).
+A new backup RAM shows **CREDITS 5** in the attract with free play off:
+the old `bass_headless` the same with the same EEPROM, so the game's (or
+the board's), not the window's; why not looked into.

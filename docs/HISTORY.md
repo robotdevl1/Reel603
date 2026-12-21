@@ -363,3 +363,18 @@ bumped here and in Cab603 (its `core-split`, 83d67d9, not pushed).
 'core603_ui\|add_executable(cab603' ../Cab603/CMakeLists.txt` for the
 window's libraries; then `timeout 60 build-core/reel603 --windowed --size
 960x540` (keys and pad into a game, the Controls page).
+
+**Hand-over (2026-12-21, fifth): start here.**
+Branch **`core-split`** (not pushed). CORE_SPLIT phase 3 item **3b is
+done** (TECHNICAL 15f): `build-core/reel603`, the game in a window on
+core603 (`src/reel_main.cpp`); Bass's 15 actions and its cabinet in
+`src/reel/reel_cabinet.cpp` (switches in `cabinet()`, the analog placed on
+the EEPROM's calibration in `inputs()` on the game thread); `booted` =
+frame 435. Checked by keys in the window: coin, cast, area choice, fishing
+at the LODGE, rod and reel; the Controls page. Not checked: a pad.
+**Next**: item **3c**, Game options: `GameLines` (region, free play,
+difficulty, game and continue time, attract sound, coin setting, menu
+track: old `src/ui/settings.h`), `GameRows` `Slot::Arcade`, written in
+`eeprom_in` (TECHNICAL 3c) under a mutex as Cab603's `arcade_settings`
+(plan: `docs/plans/CORE_SPLIT.md` 3c). First: `grep -rn 'arcade_settings'
+../Cab603/src/games | head`; `grep -n 'GameSettings\|EE_' src/board/model3.h`.

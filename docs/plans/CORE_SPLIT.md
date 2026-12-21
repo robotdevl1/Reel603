@@ -159,7 +159,7 @@ In this repo (renamed when the user decides; history kept). The old
      analog through `bass_eeprom.h set_analog`; AN2/6/7 0xff); the window
      program `reel603` (`src/reel_main.cpp` as Cab603's `src/main.cpp`);
      `booted` = frame 435 (the old `BOOT_FRAMES`).
-   - **3c**: Game options: `GameLines` (region, free play, difficulty, game
+   - **3c** (done 2026-12-21, TECHNICAL 15g): Game options: `GameLines` (region, free play, difficulty, game
      and continue time, attract sound, coin setting, menu track: old
      `src/ui/settings.h`), `GameRows` `Slot::Arcade` with the old texts,
      written in `eeprom_in` (TECHNICAL 3c) under a mutex as Cab603's

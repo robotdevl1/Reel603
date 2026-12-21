@@ -51,6 +51,56 @@ inline void analog_cal(const m3::Eeprom93C46& e, AnalogCal out[5]) {
     }
 }
 
+// the game's own settings (its test menu's GAME and COIN ASSIGNMENTS;
+// TECHNICAL 3c): each byte also in the second copy, 0x3A on
+struct BassSettings {
+    int country = 2;        // 0 Japan, 1 USA, 2 export, 3 Australia
+    int difficulty = 2;     // 0 very easy .. 4 very hard
+    int advertise = 1;      // attract mode sound: 0 off, 1 on
+    int game_time = 3;      // 0-17: 1:00 + 10 s each
+    int continue_time = 2;  // 0-17: the same
+    int coin_setting = 27;  // 1-26 coin rates; 27 free play
+    static constexpr int FREE_PLAY = 27;
+};
+
+inline void ee_set(m3::Eeprom93C46& e, int i, uint8_t v) {
+    uint16_t& w = e.mem[i / 2];
+    w = (i & 1) ? uint16_t((w & 0xff00) | v) : uint16_t((w & 0x00ff) | (v << 8));
+}
+
+enum { EE_COIN = 0x17, EE_COUNTRY = 0x18, EE_DIFFICULTY = 0x1e, EE_ADVERTISE = 0x20, EE_GAME_TIME = 0x22, EE_CONTINUE = 0x23 };
+
+// false: the EEPROM holds none yet (blank: the game writes its own on its first boot)
+inline bool get_settings(const m3::Eeprom93C46& e, BassSettings& g) {
+    if (!ee_valid(e)) return false;
+    g.country = ee_byte(e, EE_COUNTRY);
+    g.difficulty = ee_byte(e, EE_DIFFICULTY);
+    g.advertise = ee_byte(e, EE_ADVERTISE);
+    g.game_time = ee_byte(e, EE_GAME_TIME);
+    g.continue_time = ee_byte(e, EE_CONTINUE);
+    g.coin_setting = ee_byte(e, EE_COIN);
+    return true;
+}
+
+// written with the CRC made again; false (nothing written) on a blank EEPROM
+inline bool set_settings(m3::Eeprom93C46& e, const BassSettings& g) {
+    if (!ee_valid(e)) return false;
+    const int f[][2] = {{EE_COUNTRY, g.country}, {EE_DIFFICULTY, g.difficulty}, {EE_ADVERTISE, g.advertise},
+                        {EE_GAME_TIME, g.game_time}, {EE_CONTINUE, g.continue_time}, {EE_COIN, g.coin_setting}};
+    bool changed = false;
+    for (auto& [at, v] : f) {
+        changed |= ee_byte(e, at) != uint8_t(v) || ee_byte(e, at + 0x3a) != uint8_t(v);
+        ee_set(e, at, uint8_t(v));
+        ee_set(e, at + 0x3a, uint8_t(v));
+    }
+    if (!changed) return true;
+    const uint16_t c = ee_crc(e, 0x0c, 0x3a);
+    ee_set(e, 6, uint8_t(c >> 8));
+    ee_set(e, 7, uint8_t(c));
+    e.dirty = true;
+    return true;
+}
+
 // the analog channels from positions: rod and stick -1..1 (right / down
 // positive), reel 0..1 (winding in; negative winds it backwards)
 inline void set_analog(const m3::Eeprom93C46& e, uint8_t analog[8], float rod_x, float rod_y, float reel, float stick_x, float stick_y) {
