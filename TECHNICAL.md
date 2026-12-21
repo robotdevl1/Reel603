@@ -649,6 +649,34 @@ the game.
   shows the pause menu over that game frame. `SegaBass` prints the menus'
   frame rate at exit.
 
+### The attract's title screen is 2D: `.pic` dumps of it (2026-12-21)
+- **Tools** (core603's, no change needed for Get Bass): `reel603_headless
+  --save out/pic/s --frames 8300 --no-sound --shot 8150,8200,8250,8300
+  --gpu 640x480 --dump-3d --out out/pic` (13 s) writes `fNNNNN.pic` (19 MB:
+  the Real3D and tile generator memories); `--from-3d out/pic/f08200.pic
+  --gpu 1280x720 --wide` draws it again with no game run (`M3_LAYERS=1`:
+  each layer alone; `M3_NO_LAYERS=1 --variants`: the 3D's counts).
+  `core/tools/dev/pic_tilemap.py` reads Bass's `.pic` as it is (same file
+  layout as Daytona's). `.pic`s are game data: `out/` only.
+- **What the title is** (frame 8200 from a new save, "PRESS START BUTTON"
+  shown): layer 0 the bottom text and the SEGA mark; layer 1 the GetBass
+  logo; layer 2 **the lake, the boat and the angler, a full-screen
+  bitmap**, with the logo's white backing in it; layer 3 empty. The 3D is
+  one viewport of 18 translucent triangles (the sun's flare by the boat),
+  nothing else. So the title "picture" cannot be drawn again larger or
+  wider from the 3D as Cab603's titles are: only layer 2 scaled (496x384,
+  4:3; at 16:9 the tile map repeats at the sides). ROADMAP 2 step 3 was
+  changed for this.
+- **Its text is not a font** (layer 0, rows 41-46, `pic_tilemap.py`):
+  "PRESS START BUTTON" (rows 41-43) and "CREDITS" (rows 44-46, from column
+  24) are 24-pixel-high strings each laid out as their own run of tiles
+  (words 0x0120.., 0x0240..: one tile per place, in order, top halves and
+  `|0x8000` halves mixed), not letters looked up by code. The credit
+  digit is three tiles 8 px wide stacked (0x01E0, 0x01E1, 0x01E2 for "9"):
+  a guess, unchecked, that the digits are a font of their own near 0x01E0.
+  The menus' letter font has still to be found (ROADMAP 2 step 2: the test
+  menu, the HUD, HOW TO PLAY).
+
 ## 14. The look compared: Supermodel, MAME, the PC port (2026-12-20)
 
 ### Supermodel captured headless

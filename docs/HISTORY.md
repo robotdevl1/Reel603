@@ -438,3 +438,29 @@ icon), controller only, checked on the Pixel 3 with the recompiler (plan:
 **Waits on the user**: trying
 `Reel603-win64.zip` on a real Windows PC and the Linux package on the
 SER8.
+
+**Hand-over (2026-12-21, ninth): start here.**
+Branch **`main`** (not pushed). CORE_SPLIT phase 3 item **5 built, not
+yet run on a phone** (TECHNICAL 15j): `src/reel/android/` fills the
+core's app template (id `org.reel603.app`, `Reel603Activity`, the name,
+our own leaping-bass icon from `tools/dev/make_icon.py`);
+`core603.conf` names it (`ANDROID_DIR`); CMake makes `libmain.so` on
+Android (`REEL_CORE` on by default there). `core/tools/build_android.sh
+--app` -> `build-android-app/reel603.apk` (2.8 MB, no game data,
+checked with `aapt2`); without `--app` the ARM64 `reel603_headless`.
+**On the Pixel 3** it installs, imports the pushed zip, makes the logo
+and shows the title (TECHNICAL 15j). The pad check is put off (user,
+2026-12-21: the pad connects by USB, so not with the laptop at once; and
+it is not at hand).
+**Next**: phase 4 (CORE_SPLIT), first ROADMAP 2: the title screen and
+menus from the game's own assets, step 1 (a `.pic` dump of a frame and
+`--from-3d`; Cab603's `pic_tilemap.py` / `pic_font.py`). First: `sed -n
+'/^## 2\./,/^## 3\./p' docs/plans/ROADMAP.md`; `grep -n 'pic\b\|from-3d'
+../Cab603/TECHNICAL.md | head`; `ls core/tools/dev/ | grep pic`.
+**Waits on the user**: Android with a pad (`adb install -r
+build-android-app/reel603.apk`, a game, the recompiler's speed; the log
+by Wi-Fi debugging, `adb pair` / `adb connect`, while the pad holds the
+USB port); the MIR "out of range" warnings in the app's `log.txt` (the
+PC's too?) can be looked at then.
+**Waits on the user** also: `Reel603-win64.zip` on a real Windows PC and
+the Linux package on the SER8.

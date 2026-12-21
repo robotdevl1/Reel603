@@ -11,29 +11,27 @@ of every task rewrite the Hand-over block (CLAUDE.md "How to work" 1); the
 old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
-**Hand-over (2026-12-21, ninth): start here.**
-Branch **`main`** (not pushed). CORE_SPLIT phase 3 item **5 built, not
-yet run on a phone** (TECHNICAL 15j): `src/reel/android/` fills the
-core's app template (id `org.reel603.app`, `Reel603Activity`, the name,
-our own leaping-bass icon from `tools/dev/make_icon.py`);
-`core603.conf` names it (`ANDROID_DIR`); CMake makes `libmain.so` on
-Android (`REEL_CORE` on by default there). `core/tools/build_android.sh
---app` -> `build-android-app/reel603.apk` (2.8 MB, no game data,
-checked with `aapt2`); without `--app` the ARM64 `reel603_headless`.
-**On the Pixel 3** it installs, imports the pushed zip, makes the logo
-and shows the title (TECHNICAL 15j). The pad check is put off (user,
-2026-12-21: the pad connects by USB, so not with the laptop at once; and
-it is not at hand).
-**Next**: phase 4 (CORE_SPLIT), first ROADMAP 2: the title screen and
-menus from the game's own assets, step 1 (a `.pic` dump of a frame and
-`--from-3d`; Cab603's `pic_tilemap.py` / `pic_font.py`). First: `sed -n
-'/^## 2\./,/^## 3\./p' docs/plans/ROADMAP.md`; `grep -n 'pic\b\|from-3d'
-../Cab603/TECHNICAL.md | head`; `ls core/tools/dev/ | grep pic`.
-**Waits on the user**: Android with a pad (`adb install -r
-build-android-app/reel603.apk`, a game, the recompiler's speed; the log
-by Wi-Fi debugging, `adb pair` / `adb connect`, while the pad holds the
-USB port); the MIR "out of range" warnings in the app's `log.txt` (the
-PC's too?) can be looked at then.
+**Hand-over (2026-12-21, tenth): start here.**
+Branch **`main`** (not pushed). ROADMAP 2 step 1 **done** (TECHNICAL 13
+"The attract's title screen is 2D"): core603's `--dump-3d` / `--from-3d`
+and `pic_tilemap.py` work on Get Bass unchanged (no code change). Found:
+the title's lake and boat are **tile layer 2**, a 496x384 bitmap (the 3D
+is only the sun's flare), so it cannot be redrawn wide from 3D; ROADMAP 2
+step 3 rewritten (a 3D attract moment, the user's choice). The title's
+text ("PRESS START BUTTON", "CREDITS") is laid-out strings, not a font.
+**Next**: ROADMAP 2 step 2, the game's letter font in tile RAM for core's
+`ArcadeLook::font_base` (`core/src/core/ui/game_font.h`: an 8x16 ASCII
+font, tile word HI|(c+0x60) / |0x8000). Look first in the test menu:
+`build-core/reel603_headless --save out/pic/s --frames 900 --no-sound
+--press 600-610:test --shot 900 --gpu 640x480 --dump-3d --out out/tm`, then
+`python3 core/tools/dev/pic_tilemap.py out/tm/f00900.pic | awk '$1!=1' |
+head`, `core/tools/dev/pic_font.py F.pic out/f.ppm BASE`. Then the HUD
+and HOW TO PLAY fonts.
+**Waits on the user**: which attract moment for the title picture (step
+3); Android with a pad (`adb install -r build-android-app/reel603.apk`, a
+game, the recompiler's speed; the log by Wi-Fi debugging, `adb pair` /
+`adb connect`, while the pad holds the USB port); the MIR "out of range"
+warnings in the app's `log.txt` (the PC's too?) can be looked at then.
 **Waits on the user** also: `Reel603-win64.zip` on a real Windows PC and
 the Linux package on the SER8.
 **Open, small**: menu music without the front end's fade (TECHNICAL 15h); the six arcade settings are not read back from the EEPROM after a game (TECHNICAL 15g); no mouse rod (old `M`) in reel603 (TECHNICAL 15f); the window does not reach fishing with the headless `RACE` presses (TECHNICAL 15i); `core/tools/dev/jit_exact.sh` wants `build/` and

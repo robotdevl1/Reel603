@@ -54,16 +54,18 @@ The plan: `docs/plans/CORE_SPLIT.md`.
 
 Done already: the logo cut from the attract's title screen (tile layers 1
 and 2, `data/logo.png`). To do, as Cab603 10c did for Daytona:
-1. A `.pic` dump of a frame (all memories) and `--from-3d` to draw it
-   again at any size; the tile-map and font tools (`pic_tilemap.py`,
-   `pic_font.py`, ours in Cab603).
+1. **Done** (2026-12-21, TECHNICAL 13 "The attract's title screen is
+   2D"): core603's `--dump-3d` / `--from-3d` and `pic_tilemap.py` work on
+   Get Bass unchanged. Found: the title's lake and boat are tile layer 2,
+   not 3D; the title's text is laid-out strings, not a font.
 2. Map the game's fonts in tile RAM: the outlined "PRESS START BUTTON"
    letters, the HUD's "LINE OUT" / "TOTAL WEIGHT" letters, the HOW TO PLAY
    captions' font.
-3. The title picture: the attract's GetBass title (the lake and the boat
-   behind the logo, frames ~8150-8300 of ours from a new save) drawn at the window's size, wide,
-   without the 2D; or another attract moment (the bass jumping, the
-   jetty at dawn) chosen by the user.
+3. The title picture: the attract's GetBass title (frames ~8150-8300 from
+   a new save) is a 2D bitmap (layer 2, 496x384): it can only be scaled,
+   4:3. For a picture at the window's size, wide, an attract moment in 3D
+   (the bass jumping, the jetty at dawn), chosen by the user; core's
+   `ArcadeLook::title_frame` then names it (`src/reel/reel_look.cpp`).
 4. Menus in that look (font, colours from the HUD's blue bars, the yellow
    HOW TO PLAY panels), our own background shader retired.
 
