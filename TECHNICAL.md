@@ -686,6 +686,14 @@ the game.
   is mostly boxed viewports; its bass in clear blue water (~10850) fills
   16:9, its Japanese caption 2D. The intro's trees and lodge come out
   purple-tinted in ours: not yet compared with MAME / Supermodel.
+  Under water in the intro, all filling 16:9 in 3D alone: the bass lying
+  by a log (2850-2910), the green crankbait among the posts (3090, 3360),
+  the bass following it (3450, 3795), a quick cut of lures (a red minnow
+  3810, a spinnerbait 3840), the lure inside the bass's mouth (3930-3960).
+  The attract repeats from ~15000 (its second SEGA logo); nothing else
+  under water in it but HOW TO PLAY's boxed views. Close-ups (3825, 3930)
+  show hard colour bands in the fish's skin: our texture decoding or the
+  game's own, not yet compared.
 
 ## 14. The look compared: Supermodel, MAME, the PC port (2026-12-20)
 
