@@ -258,3 +258,20 @@ session. **This folder is next used in phase 3** (Bass on the core);
 nothing to do here until then, unless the user asks.
 **Open, small**: Supermodel does not start a game from our pad presses
 (TECHNICAL 14); the area card repeated at the sides in 16:9.
+
+## Hand-over 2026-12-21 (first)
+Branch **`core-split`** (not pushed). Core split **phase 3 step 1 done**
+(TECHNICAL 15a): getbassur runs on core603 in `reel603_headless`
+(`src/reel/`, `cmake/reel603.cmake`, `core603.conf`, `tools/romsets.json`;
+build: `cmake -S . -B build-core -G Ninja -DREEL_CORE=ON && ninja -C
+build-core reel603_headless`, core603 the submodule `core/`; ROMs:
+`python3 core/tools/romtool.py roms/bass.zip`). core603 got the
+MPC106 on Step 1.x and `HeadlessGame::press` (1598e5a..2371bae, pushed;
+Cab603 regress PASSED against it); `core/` pinned to 2371bae.
+Attract and the game run; RAM at 6000 two bytes off; the 3D look differs.
+**Next**: phase 3 **step 2, the gate** (CORE_SPLIT "Phase 3" item 2): the
+two RAM bytes (0x12E1E3, 0x12E4DB: find the first frame they part,
+`--dump-ram` both builds at a few frames; skill `study-routine` for who
+writes them), then the 3D look (haze, the far mountains; old renderer's
+Bass work in TECHNICAL 8 / 14 against the core's `vk_renderer`). Compare
+commands in TECHNICAL 15a.

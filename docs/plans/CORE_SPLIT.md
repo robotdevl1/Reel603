@@ -120,7 +120,9 @@ In this repo (renamed when the user decides; history kept). The old
    MPC105 today). Check against our TECHNICAL 2-5 item by item: 53C810
    single step (the core has it), the tile line scroll only with bit 15,
    the stencil's bit order, the boot's delay loops, the EEPROM model.
-2. **Gate**: the core's Bass against `build-old/`: the attract and a
+2. **Gate** (RAM and 2D **done 2026-12-21**, TECHNICAL 15b: RAM equal
+   with the old clock, `--rtc 1764590400`; the 2D differs only where the
+   old build is wrong; the 3D look still to explain): the core's Bass against `build-old/`: the attract and a
    scripted game (`ref/baseline/`, phase 0 item 4) frame for frame
    (pictures equal or differences explained), RAM at 6000 equal;
    `check-exact` on Bass (poll skip, recompiler).

@@ -11,22 +11,21 @@ of every task rewrite the Hand-over block (CLAUDE.md "How to work" 1); the
 old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
-**Hand-over (2026-12-21): start here.**
-Branch **`core-split`** (not pushed). Core split **phase 3 step 1 done**
-(TECHNICAL 15a): getbassur runs on core603 in `reel603_headless`
-(`src/reel/`, `cmake/reel603.cmake`, `core603.conf`, `tools/romsets.json`;
-build: `cmake -S . -B build-core -G Ninja -DREEL_CORE=ON && ninja -C
-build-core reel603_headless`, core603 the submodule `core/`; ROMs:
-`python3 core/tools/romtool.py roms/bass.zip`). core603 got the
-MPC106 on Step 1.x and `HeadlessGame::press` (1598e5a..2371bae, pushed;
-Cab603 regress PASSED against it); `core/` pinned to 2371bae.
-Attract and the game run; RAM at 6000 two bytes off; the 3D look differs.
-**Next**: phase 3 **step 2, the gate** (CORE_SPLIT "Phase 3" item 2): the
-two RAM bytes (0x12E1E3, 0x12E4DB: find the first frame they part,
-`--dump-ram` both builds at a few frames; skill `study-routine` for who
-writes them), then the 3D look (haze, the far mountains; old renderer's
-Bass work in TECHNICAL 8 / 14 against the core's `vk_renderer`). Compare
-commands in TECHNICAL 15a.
+**Hand-over (2026-12-21, second): start here.**
+Branch **`core-split`** (not pushed). Phase 3 **step 2, the gate: state
+and 2D done** (TECHNICAL 15b). The two RAM bytes were the headless clocks
+(old 2025-12-01, core 2000-01-01; the game's year and month); with
+`--rtc 1764590400` the core's RAM at 6000 equals the baseline byte for
+byte. The 2D: the only difference is the lure banner, which the old build
+cuts to "SHA" (its stencil column; the core is right, TECHNICAL 4).
+**Next**: the gate's **3D look** (CORE_SPLIT phase 3 item 2): game frames
+3300-6000 (old darker, saturated, mountains; core hazier, trees) and the
+attract's water swirl (1500-4000, 8500-9000). Decide per difference which
+one MAME / Supermodel back (skills `mame-reference`, `supermodel-reference`;
+TECHNICAL 8, 14 for the old renderer's Bass work), then port what is
+right into core603 (`core/src/core/video/`) or accept the core's.
+Commands in TECHNICAL 15b (always `--rtc 1764590400` on the core).
+Then `check-exact` (poll skip, recompiler) closes the gate.
 **Open, small**: Supermodel does not start a game from our pad presses
 (TECHNICAL 14); the area card repeated at the sides in 16:9.
 

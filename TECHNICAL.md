@@ -282,6 +282,11 @@ keeps MAME's order for comparison.
   register's X scroll but not from the line scroll (its HUD shaken by the
   register keeps its digits whole; a banner slid by the line table is
   masked where it is on the screen). Ours uses the scrolled x of either.
+  **Bass does show it (found 2026-12-21, TECHNICAL 15b):** the lure-name
+  banner (layer 1, slid by its line table) is cut to "SHA" by the old
+  build in every frame from 2800 to 3500 of the scripted game; core603,
+  masking by the screen column, draws "SHALLOW CRANK" whole. The core is
+  right; the old `tilegen.cpp` is not fixed (it retires with phase 3).
 
 ## 5. The CPU (`src/cpu/ppc.*`)
 
@@ -732,3 +737,39 @@ Compared with `ref/baseline/` (the old build, `build-old/bass_headless`):
   and trees; the lodge darker on the core. Our old renderer's Bass work
   (TECHNICAL 8, 14) against the core's: step 2's gate.
 - 35 s for the attract's 9000 frames (the recompiler, poll skip 84%).
+
+### 15b. Step 2: the gate, state and 2D (2026-12-21)
+
+**The two RAM bytes were the clock.** The headless tools fix the RTC at
+different dates: the old one at 1764590400 (2025-12-01 12:00 UTC), the
+core's `reel603_headless` at 946684800 (2000-01-01). The game reads the
+clock at pc 0x2755C-0x275A0 (RTC year digits at 0xF0140028 / 0xF014002C,
+stored as 1900 + or 2000 + the two digits): 0x12E1E3 is the low byte of
+the year (0x7E9 = 2025, 0x7D0 = 2000), 0x12E4DB the month (12 against 1).
+Found by dumping RAM from both builds at frames 30 ... 6000 (whole 8 MB
+equal up to 1041, these two bytes apart from 1042, the frame the clock is
+read), then `M3_RAM_WATCH=12E1E3,1` on the core (logs each write with pc).
+**With `--rtc 1764590400` the core's RAM equals `game_ram6000.bin`
+byte for byte.** Compare commands therefore always pass it:
+
+    P=2000:coin,2100:cast,2400:cast,2700:cast,3600-3630:cast,4000-4600:reel
+    build-old/bass_headless --frames 6000 --no-sound --press $P --dump-ram o.bin
+    build-core/reel603_headless --frames 6000 --no-sound --rtc 1764590400 \
+      --press $P --save S/save --dump-ram n.bin     # S new each run
+    (shots: old names fNNNNNN.png, core fNNNNN.png)
+
+**The 2D with the same state.** One real difference, where the old build
+is wrong: the lure-name banner (TECHNICAL 4, the stencil column; above).
+No frame offset: the old shot at 3300 is nearest the core's at 3300.
+
+**The 3D with the same state** (`--gpu 496x384`, both with that clock):
+attract frames 500, 1000, 4500, 7500, 8000 and game 2600 equal; the rest
+differ 2-70 % of pixels, no shift between them (best match at 0,0):
+- Game (3300-6000): the old renderer darker and more saturated, the core
+  lighter and hazier; behind the far shore the old draws mountains where
+  the core has hills and trees; the 2D edges differ slightly too.
+- Attract 1500-4000, 8500-9000: the water swirl's pattern (SEGA screen)
+  and the water's look differ; not the core's smoothing, spread or
+  texture filtering (`M3_NO_SMOOTH`, `M3_NO_SPREAD`, `M3_TEX_FILTER`
+  leave it as it is). Open: which one MAME / Supermodel agree with
+  (TECHNICAL 8, 14).
