@@ -1,0 +1,416 @@
+{
+ "source": "MAME 0.289 src/mame/sega/model3.cpp (BSD-3-Clause)",
+ "sets": {
+  "getbassur": {
+   "step": "1.0",
+   "cpu_mhz": 66,
+   "security": null,
+   "music": null,
+   "rombank2": false,
+   "description": "Get Bass: Sega Bass Fishing Upright",
+   "parent": "bassdx",
+   "key_5881": null,
+   "scsi": "f9000000",
+   "regions": [
+    {
+     "tag": "user1",
+     "size": 142606336,
+     "big_endian": true,
+     "erase": false,
+     "ops": [
+      {
+       "op": "load",
+       "name": "epr-20643.17",
+       "offset": 6291462,
+       "size": 524288,
+       "crc": "daf02716",
+       "group": 2,
+       "reverse": true,
+       "skip": 6
+      },
+      {
+       "op": "load",
+       "name": "epr-20644.18",
+       "offset": 6291460,
+       "size": 524288,
+       "crc": "c28db2b6",
+       "group": 2,
+       "reverse": true,
+       "skip": 6
+      },
+      {
+       "op": "load",
+       "name": "epr-20645.19",
+       "offset": 6291458,
+       "size": 524288,
+       "crc": "8eefa2b0",
+       "group": 2,
+       "reverse": true,
+       "skip": 6
+      },
+      {
+       "op": "load",
+       "name": "epr-20646.20",
+       "offset": 6291456,
+       "size": 524288,
+       "crc": "d740ae06",
+       "group": 2,
+       "reverse": true,
+       "skip": 6
+      },
+      {
+       "op": "load",
+       "name": "mpr-20256.1",
+       "offset": 8388614,
+       "size": 4194304,
+       "crc": "115302ac",
+       "group": 2,
+       "reverse": true,
+       "skip": 6
+      },
+      {
+       "op": "load",
+       "name": "mpr-20257.2",
+       "offset": 8388612,
+       "size": 4194304,
+       "crc": "025bc06d",
+       "group": 2,
+       "reverse": true,
+       "skip": 6
+      },
+      {
+       "op": "load",
+       "name": "mpr-20258.3",
+       "offset": 8388610,
+       "size": 4194304,
+       "crc": "7b78b071",
+       "group": 2,
+       "reverse": true,
+       "skip": 6
+      },
+      {
+       "op": "load",
+       "name": "mpr-20259.4",
+       "offset": 8388608,
+       "size": 4194304,
+       "crc": "40052562",
+       "group": 2,
+       "reverse": true,
+       "skip": 6
+      },
+      {
+       "op": "load",
+       "name": "mpr-20260.5",
+       "offset": 25165830,
+       "size": 4194304,
+       "crc": "c56b4c10",
+       "group": 2,
+       "reverse": true,
+       "skip": 6
+      },
+      {
+       "op": "load",
+       "name": "mpr-20261.6",
+       "offset": 25165828,
+       "size": 4194304,
+       "crc": "b1e9d44a",
+       "group": 2,
+       "reverse": true,
+       "skip": 6
+      },
+      {
+       "op": "load",
+       "name": "mpr-20262.7",
+       "offset": 25165826,
+       "size": 4194304,
+       "crc": "52b0674d",
+       "group": 2,
+       "reverse": true,
+       "skip": 6
+      },
+      {
+       "op": "load",
+       "name": "mpr-20263.8",
+       "offset": 25165824,
+       "size": 4194304,
+       "crc": "1cf4cba9",
+       "group": 2,
+       "reverse": true,
+       "skip": 6
+      },
+      {
+       "op": "load",
+       "name": "mpr-20264.9",
+       "offset": 41943046,
+       "size": 4194304,
+       "crc": "8d995196",
+       "group": 2,
+       "reverse": true,
+       "skip": 6
+      },
+      {
+       "op": "load",
+       "name": "mpr-20265.10",
+       "offset": 41943044,
+       "size": 4194304,
+       "crc": "28f76e3e",
+       "group": 2,
+       "reverse": true,
+       "skip": 6
+      },
+      {
+       "op": "load",
+       "name": "mpr-20266.11",
+       "offset": 41943042,
+       "size": 4194304,
+       "crc": "abd2db85",
+       "group": 2,
+       "reverse": true,
+       "skip": 6
+      },
+      {
+       "op": "load",
+       "name": "mpr-20267.12",
+       "offset": 41943040,
+       "size": 4194304,
+       "crc": "48989191",
+       "group": 2,
+       "reverse": true,
+       "skip": 6
+      },
+      {
+       "op": "copy",
+       "from": "user1",
+       "src": 8388608,
+       "offset": 0,
+       "size": 6291456
+      }
+     ]
+    },
+    {
+     "tag": "user3",
+     "size": 16777216,
+     "big_endian": false,
+     "erase": false,
+     "ops": [
+      {
+       "op": "load",
+       "name": "mpr-20270.26",
+       "offset": 2,
+       "size": 2097152,
+       "crc": "df68a7a7",
+       "group": 2,
+       "reverse": false,
+       "skip": 14
+      },
+      {
+       "op": "load",
+       "name": "mpr-20271.27",
+       "offset": 0,
+       "size": 2097152,
+       "crc": "4b01c3a4",
+       "group": 2,
+       "reverse": false,
+       "skip": 14
+      },
+      {
+       "op": "load",
+       "name": "mpr-20272.28",
+       "offset": 6,
+       "size": 2097152,
+       "crc": "a658da23",
+       "group": 2,
+       "reverse": false,
+       "skip": 14
+      },
+      {
+       "op": "load",
+       "name": "mpr-20273.29",
+       "offset": 4,
+       "size": 2097152,
+       "crc": "577e9ffa",
+       "group": 2,
+       "reverse": false,
+       "skip": 14
+      },
+      {
+       "op": "load",
+       "name": "mpr-20274.30",
+       "offset": 10,
+       "size": 2097152,
+       "crc": "7c7056ae",
+       "group": 2,
+       "reverse": false,
+       "skip": 14
+      },
+      {
+       "op": "load",
+       "name": "mpr-20275.31",
+       "offset": 8,
+       "size": 2097152,
+       "crc": "e739f77a",
+       "group": 2,
+       "reverse": false,
+       "skip": 14
+      },
+      {
+       "op": "load",
+       "name": "mpr-20276.32",
+       "offset": 14,
+       "size": 2097152,
+       "crc": "cbf966c0",
+       "group": 2,
+       "reverse": false,
+       "skip": 14
+      },
+      {
+       "op": "load",
+       "name": "mpr-20277.33",
+       "offset": 12,
+       "size": 2097152,
+       "crc": "9c75200b",
+       "group": 2,
+       "reverse": false,
+       "skip": 14
+      }
+     ]
+    },
+    {
+     "tag": "user4",
+     "size": 16777216,
+     "big_endian": false,
+     "erase": false,
+     "ops": [
+      {
+       "op": "load",
+       "name": "mpr-20278.34",
+       "offset": 2,
+       "size": 2097152,
+       "crc": "db3991ba",
+       "group": 2,
+       "reverse": false,
+       "skip": 14
+      },
+      {
+       "op": "load",
+       "name": "mpr-20279.35",
+       "offset": 0,
+       "size": 2097152,
+       "crc": "995a11b8",
+       "group": 2,
+       "reverse": false,
+       "skip": 14
+      },
+      {
+       "op": "load",
+       "name": "mpr-20280.36",
+       "offset": 6,
+       "size": 2097152,
+       "crc": "c2c8f9f5",
+       "group": 2,
+       "reverse": false,
+       "skip": 14
+      },
+      {
+       "op": "load",
+       "name": "mpr-20281.37",
+       "offset": 4,
+       "size": 2097152,
+       "crc": "da84b967",
+       "group": 2,
+       "reverse": false,
+       "skip": 14
+      },
+      {
+       "op": "load",
+       "name": "mpr-20282.38",
+       "offset": 10,
+       "size": 2097152,
+       "crc": "1869ff49",
+       "group": 2,
+       "reverse": false,
+       "skip": 14
+      },
+      {
+       "op": "load",
+       "name": "mpr-20283.39",
+       "offset": 8,
+       "size": 2097152,
+       "crc": "7d8fb469",
+       "group": 2,
+       "reverse": false,
+       "skip": 14
+      },
+      {
+       "op": "load",
+       "name": "mpr-20284.40",
+       "offset": 14,
+       "size": 2097152,
+       "crc": "5c7f3a6f",
+       "group": 2,
+       "reverse": false,
+       "skip": 14
+      },
+      {
+       "op": "load",
+       "name": "mpr-20285.41",
+       "offset": 12,
+       "size": 2097152,
+       "crc": "4aadc573",
+       "group": 2,
+       "reverse": false,
+       "skip": 14
+      }
+     ]
+    },
+    {
+     "tag": "audiocpu",
+     "size": 524288,
+     "big_endian": false,
+     "erase": false,
+     "ops": [
+      {
+       "op": "load",
+       "name": "epr-20313.21",
+       "offset": 0,
+       "size": 524288,
+       "crc": "863a7857",
+       "group": 2,
+       "reverse": true,
+       "skip": 0
+      }
+     ]
+    },
+    {
+     "tag": "samples",
+     "size": 8388608,
+     "big_endian": true,
+     "erase": false,
+     "ops": [
+      {
+       "op": "load",
+       "name": "mpr-20268.22",
+       "offset": 0,
+       "size": 4194304,
+       "crc": "3631e93e",
+       "group": 2,
+       "reverse": true,
+       "skip": 0
+      },
+      {
+       "op": "load",
+       "name": "mpr-20269.24",
+       "offset": 4194304,
+       "size": 4194304,
+       "crc": "105a3181",
+       "group": 2,
+       "reverse": true,
+       "skip": 0
+      }
+     ]
+    }
+   ],
+   "bridge": "mpc106"
+  }
+ }
+}

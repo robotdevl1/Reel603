@@ -111,7 +111,9 @@ Each step one commit, gate passed.
 
 In this repo (renamed when the user decides; history kept). The old
 `src/` (cpu, board, video, sound) is retired once the gate below passes.
-1. **Step 1.0 in the core**: Bass's set in a `romsets.json`
+1. **Step 1.0 in the core** (**done 2026-12-21**, core603 1598e5a;
+   TECHNICAL 15a: boots, attract and game reached, two RAM bytes and the
+   3D's look differ): Bass's set in a `romsets.json`
    (`tools/dev/mame_romsets.py`), `step 0x10`, 66 MHz, the 53C810 at
    `0xF9000000`, no DSB, and a new `Config` flag for the **MPC106 layout on
    Step 1.x** (MAME's `m_step15_with_mpc106`; the core gives Step 1.x the

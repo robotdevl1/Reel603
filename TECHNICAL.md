@@ -691,3 +691,43 @@ the game.
   TENSION bar, feet and pounds). Its water is darker, more opaque teal with
   a ripple texture; its HUD differs. Not the arcade's look: a picture of
   the port, not a target.
+
+## 15. Bass on core603 (core split phase 3; `src/reel/`, `cmake/reel603.cmake`)
+
+### 15a. Step 1: the board boots on the core, headless (2026-12-21)
+
+Built apart from the old program: `cmake -S . -B build-core -G Ninja
+-DREEL_CORE=ON -DCORE_DIR=../core603 && ninja -C build-core
+reel603_headless` (the root CMakeLists.txt includes `cmake/reel603.cmake`
+and stops; the old targets would clash with the core's, e.g. `musashi`).
+The ROMs: `python3 ../core603/tools/romtool.py roms/bass.zip` from this
+folder (`core603.conf` names the set and `tools/romsets.json`, made by
+`../core603/tools/dev/mame_romsets.py ref/mame-src`) -> `data/getbassur/`.
+Its `crom.bin`, sound files equal the old `data/`; `crom_bank.bin` the
+old one padded to 128 MB; `vrom.bin` 64 MB with the old 32 MB as its upper
+half (MAME's `interleave_vroms` for 16 MB parts), the lower half zero.
+
+What the core needed (core603 2f): the MPC106 on Step 1.x (`Config::mpc106`,
+`"bridge": "mpc106"` in the set's table); Get Bass's `--press` names in
+the game (`reel::Headless::press`). Reel603's part: `reel::Module` (the
+window's hooks empty until step 3), `reel::Headless` (cast / select;
+rod, reel, stick on the EEPROM's calibration, `src/reel/bass_eeprom.h`
+from the old board), and the idle analog channels 2, 6, 7 at **0xFF**
+(MAME's AN2 / AN6 / AN7, unused active-low; the core rests them at 0x00 /
+0x80, and the game copies them to RAM at 0x1100C8-0x1100DF).
+
+Compared with `ref/baseline/` (the old build, `build-old/bass_headless`):
+- **Attract** (9000 frames, `--gpu 496x384`, new save): runs; frames 500,
+  1000, 4500, 7500, 8000 equal to the pixel; the others differ in the 3D
+  (water animation, the lure's place, a camera a little on).
+- **Scripted game** (into fishing at the LODGE, reel held 4000-4600):
+  reached; the game clock the same in every shot (1'20", 1'05", 0'35");
+  frame 2600 (2D only) equal. **RAM at 6000: two bytes differ**
+  (0x12E1E3 old E9 / new D0, 0x12E4DB 0C / 01), unexplained yet; the
+  recompiler and the interpreter (`M3_NO_JIT=1`) give the same RAM, and a
+  run with `--gpu` the same as one without.
+- **The 3D picture differs**: the old renderer's haze is much stronger,
+  and behind the far shore it draws mountains where the core shows hills
+  and trees; the lodge darker on the core. Our old renderer's Bass work
+  (TECHNICAL 8, 14) against the core's: step 2's gate.
+- 35 s for the attract's 9000 frames (the recompiler, poll skip 84%).

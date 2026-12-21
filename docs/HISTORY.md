@@ -245,3 +245,16 @@ or two, and a new name. Answer: a shared core (CORE_SPLIT.md).
 ## Hand-over 2026-12-20 (second, superseded the same day)
 The shared core chosen and planned (CORE_SPLIT.md); waited on names.
 Names given: core603, Reel603.
+
+**Hand-over (2026-12-20, third): start here.**
+Branch `main`. The user chose a shared core: Cab603's game-independent
+half becomes **core603**, this project becomes **Reel603** on it (the
+rename itself in CORE_SPLIT phase 3); Android controller-only. Plan:
+`docs/plans/CORE_SPLIT.md`. Phase 0's Bass part done: `build-old/` and
+`ref/baseline/` (CORE_SPLIT phase 0 item 4).
+**Next: the work moves to `../Cab603`** (its `local/HANDOVER.md` hand-over
+says what): phase 0's regress check there, then phase 1, a step per
+session. **This folder is next used in phase 3** (Bass on the core);
+nothing to do here until then, unless the user asks.
+**Open, small**: Supermodel does not start a game from our pad presses
+(TECHNICAL 14); the area card repeated at the sides in 16:9.

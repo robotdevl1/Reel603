@@ -16,3 +16,6 @@ __pycache__/
 /PROMPT.md
 /third_party/downloads/
 /build-old/
+/build-core/
+# the recompiler's cache (code made from the game's program)
+/cache/

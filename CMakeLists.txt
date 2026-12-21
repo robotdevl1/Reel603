@@ -8,6 +8,13 @@ if(NOT CMAKE_BUILD_TYPE)
 endif()
 set(CMAKE_CXX_FLAGS_RELEASE "-O2 -g")
 
+# Reel603 on core603 (core split phase 3): its own build folder, nothing below
+option(REEL_CORE "Build Reel603 on core603 (cmake/reel603.cmake) instead of the old program" OFF)
+if(REEL_CORE)
+  include(cmake/reel603.cmake)
+  return()
+endif()
+
 include(FetchContent)
 option(BASS_FETCH_SDL "Fetch and build SDL3 (static) instead of the system's" OFF)
 

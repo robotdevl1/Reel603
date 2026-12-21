@@ -44,7 +44,7 @@ References (read, run, compare; never committed):
 third-party code with notices (`THIRD_PARTY.md`), maps of the program
 (addresses and our notes, no disassembly listings), docs in our own words.
 **Never:** ROMs or anything decoded, extracted or translated from them
-(`data/`, `build/`, `out/`, `dist/`, captures, screenshots); compiled builds.
+(`data/`, `build/`, `cache/`, `out/`, `dist/`, captures, screenshots); compiled builds.
 
 Commits as `robotdevl1 <360178232+robotdevl1@users.noreply.github.com>`
 (local git config; check `git config user.email`). Remote: the **private**
@@ -62,12 +62,13 @@ home paths), never a `PROMPT.md`. Our code is MIT (holder "robotdevl1").
 | `src/sound/` | 68000 (Musashi) + SCSP (rule `sound`) |
 | `src/ui/`, `src/main.cpp` | front end, settings, bindings, logo; the window `SegaBass` (rule `ui`) |
 | `src/tools/` | `bass_headless` (no window; `--gpu` pictures), `press.h` input scripts |
+| `src/reel/`, `cmake/reel603.cmake`, `core603.conf` | Reel603 on core603 (core split phase 3; TECHNICAL 15): `reel603_headless` in `build-core/` |
 | `tools/romtool.py` | zip -> `data/*.bin` (chips by CRC) |
 | `tools/mame/`, `tools/dev/` | MAME Lua (`shots.lua`, `trace.lua`, `pcs.lua`, `dump.lua`); `vpad.py` (a uinput pad for Supermodel) |
 | `tools/package/`, `tools/build_ubuntu24.sh` | the portable package -> `dist/` |
 | `docs/HISTORY.md`, `docs/plans/` | finished work by stage; plans for big work |
 | `assets/fonts/` | Outfit (OFL), embedded at build time |
-| `roms/`, `data/`, `build/`, `out/`, `save/`, `ref/`, `dist/`, `SegaBass` | not in git |
+| `roms/`, `data/`, `build/`, `build-core/`, `cache/`, `out/`, `save/`, `ref/`, `dist/`, `SegaBass` | not in git |
 
 ## Core commands
 
@@ -79,6 +80,7 @@ build/bass_headless --frames 4200 --no-sound --press 2000:coin,2100:cast,2400:ca
   --shot 4200 --gpu 640x360 --wide --out out/g     # into fishing at the LODGE; GPU picture
 timeout 60 ./SegaBass --windowed --size 960x540 --frames 1500   # a short window test
 tools/build_ubuntu24.sh                            # portable package -> dist/
+cmake -S . -B build-core -G Ninja -DREEL_CORE=ON -DCORE_DIR=../core603 && ninja -C build-core reel603_headless   # on core603
 ```
 More: the rule for the area being edited; the skills.
 
