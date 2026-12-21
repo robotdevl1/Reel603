@@ -176,7 +176,8 @@ In this repo (renamed when the user decides; history kept). The old
 4. What it then has from the core for free (**done 2026-12-21**, TECHNICAL
    15i; core603 ffa6661, a1b881c): the import (shareable
    package), threads, smoothing, MSAA / filtering / bloom, Windows.
-5. **Android**: the template filled (app id, name, icon), controller only;
+5. **Android** (**built 2026-12-21**, TECHNICAL 15j; the phone check
+   waits on the Pixel 3): the template filled (app id, name, icon), controller only;
    the GPU driver setting (libadrenotools) comes with the core; checked on
    the Pixel 3 (Cab603's phone) with the recompiler.
 

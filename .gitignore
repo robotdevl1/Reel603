@@ -20,3 +20,5 @@ __pycache__/
 # the recompiler's cache (code made from the game's program)
 /cache/
 build-win/
+build-android/
+build-android-app/

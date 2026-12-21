@@ -1003,3 +1003,39 @@ Each checked in the real program, nothing of Bass's own needed for it:
 - **Not found:** in the window (Linux and Wine) the headless baseline's
   presses (`RACE` in `core603.conf`) do not reach fishing by frame 4200:
   the title or the attract is shown. Not looked into.
+
+### 15j. Item 5: the Android app, built (2026-12-21)
+
+- **What the game gives the core's app template** (`core/android/`):
+  `src/reel/android/` (named by `ANDROID_DIR` in `core603.conf`):
+  `game.properties` (app id `org.reel603.app`, activity
+  `org.reel603.app.Reel603Activity`), the activity (the core's
+  `org.core603.GameActivity` under our name), `res/values/strings.xml`
+  (the name Reel603) and the adaptive icon (`res/mipmap-anydpi-v26`,
+  `res/drawable/ic_background.xml` + `ic_fish.xml`).
+- **The icon** is our own pixel art, made by `tools/dev/make_icon.py`
+  (edit that, not the XML): a green bass leaping with a red lure and a
+  line, splashes, on lake water with wave bands; 64 x 64 pixels in the
+  66 dp safe circle, one vector square per pixel. `--preview F.ppm` shows
+  it as a launcher does.
+- **CMake.** `CMakeLists.txt` turns `REEL_CORE` on by default for
+  Android too (the core's `build_android.sh` passes no options of ours);
+  `cmake/reel603.cmake` on Android makes `reel603` a shared library
+  `libmain.so` (SDL's Java activity loads it and calls our `main` through
+  `SDL_main.h`), waits for libadrenotools' hooks (`hook_impl`,
+  `main_hook`: the GPU driver setting), skips `enable_testing` and the
+  static libstdc++ link (the NDK's `c++_static` already).
+- **Built:** `core/tools/build_android.sh --app` -> `build-android-app/
+  reel603.apk`, 2.8 MB, in 1 min 53 s from clean: `aapt2 dump badging`
+  gives package `org.reel603.app`, label Reel603, launchable activity
+  `org.reel603.app.Reel603Activity`, minimum SDK 31; inside only
+  `libmain.so`, `libhook_impl.so`, `libmain_hook.so`, the classes and
+  resources (no game data). `core/tools/build_android.sh` (no `--app`)
+  builds `build-android/reel603_headless` for ARM64. Version 0.1 / code 1
+  unless `REEL603_VERSION_NAME` / `_CODE` are set (the core's script).
+- **Not yet checked:** a run on the phone (none attached): the install,
+  the zip by the app's "Choose zips" picker (or `adb push` to
+  `/sdcard/Android/data/org.reel603.app/files/roms/`), PREPARE, a game
+  with a pad, the recompiler's speed; the headless program over `adb`
+  against the PC's pictures. Bass's controls on a pad come from the core
+  (TECHNICAL 15f); there are no touch buttons (user, 2026-12-20).

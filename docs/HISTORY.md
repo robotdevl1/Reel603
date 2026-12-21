@@ -414,3 +414,27 @@ that branch was never on GitHub). The local folder is still SegaBassNative.
 the import and the shareable package, threads, smoothing, MSAA /
 filtering / bloom, Windows (plan: `docs/plans/CORE_SPLIT.md` phase 3
 item 4). First: `ls core/tools/ ../Cab603/tools/`; `grep -n 'package\|import' ../Cab603/CLAUDE.md | head`.
+
+**Hand-over (2026-12-21, eighth): start here.**
+Branch **`main`** (pushed; `core-split` fast-forwarded into `main`
+here, in core603 and in Cab603 on 2026-12-21, all three on GitHub: work
+goes on `main`; the old `core-split` branches can be deleted). CORE_SPLIT phase 3 item **4 is
+done** (TECHNICAL 15i): reel603 imports the zip by itself (byte-equal);
+`tools/build_ubuntu24.sh` now packs **Reel603** (shareable, no game data,
+checked: `dist/Reel603.tar.gz`); `core/tools/build_windows.sh --package`
+makes `dist/Reel603-win64.zip`, checked under Wine with `win_check.sh
+all` (33 of 33 same). Found and fixed: the Windows build needed MinGW's
+DLLs and the Linux one libstdc++ (`cmake/reel603.cmake` links them in).
+MSAA, bloom, filter, smoothing and the recompiler are on by default and
+were checked in the package. core603 on its `core-split`: ffa6661
+(`ui::ActionState` without SDL), a1b881c (`--help` lists a game's own
+keys; `LINUX_BUILD` for `win_check.sh`), d40606d, now core603's `main`;
+`core/` bumped here and in Cab603 (its ctest and `regress.sh` PASSED,
+55375d5).
+**Next**: phase 3 item **5**, Android: the template filled (app id, name,
+icon), controller only, checked on the Pixel 3 with the recompiler (plan:
+`docs/plans/CORE_SPLIT.md` phase 3 item 5). First: `ls core/tools/
+../Cab603/android 2>/dev/null | head`; `grep -n 'ANDROID\|android' ../Cab603/core603.conf ../Cab603/CLAUDE.md | head`.
+**Waits on the user**: trying
+`Reel603-win64.zip` on a real Windows PC and the Linux package on the
+SER8.

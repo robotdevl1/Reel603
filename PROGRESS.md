@@ -11,29 +11,25 @@ of every task rewrite the Hand-over block (CLAUDE.md "How to work" 1); the
 old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
-**Hand-over (2026-12-21, eighth): start here.**
-Branch **`main`** (pushed; `core-split` fast-forwarded into `main`
-here, in core603 and in Cab603 on 2026-12-21, all three on GitHub: work
-goes on `main`; the old `core-split` branches can be deleted). CORE_SPLIT phase 3 item **4 is
-done** (TECHNICAL 15i): reel603 imports the zip by itself (byte-equal);
-`tools/build_ubuntu24.sh` now packs **Reel603** (shareable, no game data,
-checked: `dist/Reel603.tar.gz`); `core/tools/build_windows.sh --package`
-makes `dist/Reel603-win64.zip`, checked under Wine with `win_check.sh
-all` (33 of 33 same). Found and fixed: the Windows build needed MinGW's
-DLLs and the Linux one libstdc++ (`cmake/reel603.cmake` links them in).
-MSAA, bloom, filter, smoothing and the recompiler are on by default and
-were checked in the package. core603 on its `core-split`: ffa6661
-(`ui::ActionState` without SDL), a1b881c (`--help` lists a game's own
-keys; `LINUX_BUILD` for `win_check.sh`), d40606d, now core603's `main`;
-`core/` bumped here and in Cab603 (its ctest and `regress.sh` PASSED,
-55375d5).
-**Next**: phase 3 item **5**, Android: the template filled (app id, name,
-icon), controller only, checked on the Pixel 3 with the recompiler (plan:
-`docs/plans/CORE_SPLIT.md` phase 3 item 5). First: `ls core/tools/
-../Cab603/android 2>/dev/null | head`; `grep -n 'ANDROID\|android' ../Cab603/core603.conf ../Cab603/CLAUDE.md | head`.
-**Waits on the user**: trying
-`Reel603-win64.zip` on a real Windows PC and the Linux package on the
-SER8.
+**Hand-over (2026-12-21, ninth): start here.**
+Branch **`main`** (not pushed). CORE_SPLIT phase 3 item **5 built, not
+yet run on a phone** (TECHNICAL 15j): `src/reel/android/` fills the
+core's app template (id `org.reel603.app`, `Reel603Activity`, the name,
+our own leaping-bass icon from `tools/dev/make_icon.py`);
+`core603.conf` names it (`ANDROID_DIR`); CMake makes `libmain.so` on
+Android (`REEL_CORE` on by default there). `core/tools/build_android.sh
+--app` -> `build-android-app/reel603.apk` (2.8 MB, no game data,
+checked with `aapt2`); without `--app` the ARM64 `reel603_headless`.
+**Next** (waits on the user: the **Pixel 3 plugged in** with USB
+debugging, and a pad): `adb install -r build-android-app/reel603.apk`;
+the zip by the app's "Choose zips" (or `adb push roms/bass.zip
+/sdcard/Android/data/org.reel603.app/files/roms/`); PREPARE, a game
+with the pad, the recompiler's speed (`adb logcat`); the headless over
+adb (`adb push build-android/reel603_headless /data/local/tmp/reel603/`)
+against the PC's pictures. Cab603's TECHNICAL 17 has the phone steps.
+Then phase 4 (Bass's own improvements, CORE_SPLIT).
+**Waits on the user** too: `Reel603-win64.zip` on a real Windows PC and
+the Linux package on the SER8.
 **Open, small**: menu music without the front end's fade (TECHNICAL 15h); the six arcade settings are not read back from the EEPROM after a game (TECHNICAL 15g); no mouse rod (old `M`) in reel603 (TECHNICAL 15f); the window does not reach fishing with the headless `RACE` presses (TECHNICAL 15i); `core/tools/dev/jit_exact.sh` wants `build/` and
 `JIT_RACE` (TECHNICAL 15d); Supermodel does not start a game from our pad
 presses (TECHNICAL 14); the area card repeated at the sides in 16:9.

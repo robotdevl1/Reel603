@@ -64,12 +64,13 @@ home paths), never a `PROMPT.md`. Our code is MIT (holder "robotdevl1").
 | `src/ui/`, `src/main.cpp` | front end, settings, bindings, logo; the window `SegaBass` (rule `ui`) |
 | `src/tools/` | `bass_headless` (no window; `--gpu` pictures), `press.h` input scripts |
 | `core/` (submodule: core603), `src/reel/`, `cmake/reel603.cmake`, `core603.conf` | Reel603 on core603 (core split phase 3; TECHNICAL 15): `reel603_headless`, the window `reel603` in `build-core/` |
+| `src/reel/android/`, `tools/dev/make_icon.py` | the Android app's part (id, activity, name, icon; the icon made by the script; TECHNICAL 15j) |
 | `tools/romtool.py` | zip -> `data/*.bin` (chips by CRC) |
 | `tools/mame/`, `tools/dev/` | MAME Lua (`shots.lua`, `trace.lua`, `pcs.lua`, `dump.lua`); `vpad.py` (a uinput pad for Supermodel) |
 | `tools/package/`, `tools/build_ubuntu24.sh` | Reel603's packages (Linux; `PLAY-windows.txt` for core's `build_windows.sh`) -> `dist/` |
 | `docs/HISTORY.md`, `docs/plans/` | finished work by stage; plans for big work |
 | `assets/fonts/` | Outfit (OFL), embedded at build time |
-| `roms/`, `data/`, `build/`, `build-core/`, `build-win/`, `cache/`, `out/`, `save/`, `ref/`, `dist/`, `SegaBass` | not in git |
+| `roms/`, `data/`, `build/`, `build-core/`, `build-win/`, `build-android*/`, `cache/`, `out/`, `save/`, `ref/`, `dist/`, `SegaBass` | not in git |
 
 ## Core commands
 
@@ -81,6 +82,7 @@ build/bass_headless --frames 4200 --no-sound --press 2000:coin,2100:cast,2400:ca
   --shot 4200 --gpu 640x360 --wide --out out/g     # into fishing at the LODGE; GPU picture
 timeout 60 ./SegaBass --windowed --size 960x540 --frames 1500   # a short window test
 tools/build_ubuntu24.sh                            # Reel603 package (shareable) -> dist/Reel603.tar.gz
+core/tools/build_android.sh --app                  # Android APK -> build-android-app/reel603.apk (no --app: ARM64 reel603_headless)
 core/tools/build_windows.sh --package              # Windows (MinGW) -> dist/Reel603-win64.zip; core/tools/dev/win_check.sh under Wine
 cmake -S . -B build-core -G Ninja -DREEL_CORE=ON && ninja -C build-core reel603 reel603_headless   # on core603 (submodule core/; -DCORE_DIR=../core603 to change both)
 ```

@@ -22,7 +22,9 @@ set(CORE_DIR ${CMAKE_SOURCE_DIR}/core CACHE PATH "core603's folder (default: the
 if(NOT EXISTS ${CORE_DIR}/CMakeLists.txt)
   message(FATAL_ERROR "core603 not found at ${CORE_DIR}: git submodule update --init")
 endif()
-enable_testing()   # before the core: its core603_tests is run by ctest here too
+if(NOT ANDROID)
+  enable_testing()   # before the core: its core603_tests is run by ctest here too
+endif()
 add_subdirectory(${CORE_DIR} core603)
 
 # ---- MAME's ROM set table (tools/romsets.json, BSD-3 data) built into the program
@@ -59,15 +61,24 @@ target_link_libraries(reel603_headless core603_headless reel603_game)
 
 # ---- the window: core603_app (app::run, SDL) around reel::Module
 #   ninja -C build-core reel603
+# Android (core/tools/build_android.sh --app): SDL's Java activity loads
+# libmain.so and calls SDL_main (SDL_main.h renames our main); SDL is static
+# inside it; libadrenotools' hooks go in the APK beside it
 if(NOT D2_HEADLESS_ONLY)
-  add_executable(reel603 src/reel_main.cpp)
+  if(ANDROID)
+    add_library(reel603 SHARED src/reel_main.cpp)
+    set_target_properties(reel603 PROPERTIES OUTPUT_NAME main)
+    add_dependencies(reel603 hook_impl main_hook)
+  else()
+    add_executable(reel603 src/reel_main.cpp)
+  endif()
   target_link_libraries(reel603 core603_app reel603_game)   # SDL through core603_app
   target_compile_options(reel603 PRIVATE -Wall -Wextra -Wno-missing-field-initializers)
   if(WIN32)
     set_target_properties(reel603 PROPERTIES WIN32_EXECUTABLE ON)   # no console window behind the game
   endif()
   # the packages (tools/build_ubuntu24.sh, SDL fetched): the C++ runtime inside the program
-  if(D2_FETCH_SDL)
+  if(D2_FETCH_SDL AND NOT ANDROID)
     target_link_options(reel603 PRIVATE -static-libstdc++ -static-libgcc)
   endif()
 endif()

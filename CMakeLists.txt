@@ -9,9 +9,9 @@ endif()
 set(CMAKE_CXX_FLAGS_RELEASE "-O2 -g")
 
 # Reel603 on core603 (core split phase 3): its own build folder, nothing below
-# (on by default for Windows: core603's tools/build_windows.sh; the old
-# program builds for Linux only)
-if(WIN32)
+# (on by default for Windows and Android: core603's tools/build_windows.sh and
+# tools/build_android.sh; the old program builds for Linux only)
+if(WIN32 OR ANDROID)
   set(REEL_CORE_DEFAULT ON)
 else()
   set(REEL_CORE_DEFAULT OFF)

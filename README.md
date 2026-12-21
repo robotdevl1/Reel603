@@ -39,6 +39,7 @@ cmake -S . -B build-core -G Ninja -DREEL_CORE=ON && ninja -C build-core reel603
 build-core/reel603               # put getbassur.zip in roms/ first, or give it on its ROMs screen
 tools/build_ubuntu24.sh          # a package for any Linux (glibc 2.38+), in a container: dist/Reel603.tar.gz
 core/tools/build_windows.sh --package    # Windows, cross-compiled with MinGW-w64: dist/Reel603-win64.zip
+core/tools/build_android.sh --app        # Android (ARM64, a game pad; not yet tried on a phone): build-android-app/reel603.apk
 ```
 
 The packages hold no part of the game (each build checks it): the player
