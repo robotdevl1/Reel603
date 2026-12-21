@@ -694,6 +694,14 @@ the game.
   under water in it but HOW TO PLAY's boxed views. Close-ups (3825, 3930)
   show hard colour bands in the fish's skin: our texture decoding or the
   game's own, not yet compared.
+  HOW TO PLAY's scenes (e.g. 14800, the vibration lure over a rock in clear
+  blue water) are viewport 1, a band 496x256 at y 72 (~1.94:1, wider than
+  16:9), behind 2D captions; the second, bigger lure at the lower left is
+  2D. Core's `draw_title_picture` draws the whole screen and keeps its top,
+  so such a band comes out with black above and below: using one needs a
+  cut to the viewport's band (a core change). Its 2D also holds English
+  captions ("HOW TO USE THE VIBRATION", "HOW TO USE THE LURES" tiled
+  behind), worth a look for the font (ROADMAP 2 step 2).
 
 ## 14. The look compared: Supermodel, MAME, the PC port (2026-12-20)
 
