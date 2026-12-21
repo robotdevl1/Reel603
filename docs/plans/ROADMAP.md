@@ -66,6 +66,15 @@ and 2, `data/logo.png`). To do, as Cab603 10c did for Daytona:
    4:3. For a picture at the window's size, wide, an attract moment in 3D
    (the bass jumping, the jetty at dawn), chosen by the user; core's
    `ArcadeLook::title_frame` then names it (`src/reel/reel_look.cpp`).
+   **Chosen** (user, 2026-12-21): the tutorial's bite scene, frame
+   **10816** (the bass with the lure in its mouth, full-screen 3D),
+   **mirrored** so the fish faces the menu on the left, its plain blue
+   backdrop (one flat colour, RGB 37,140,255, 39% of the picture) replaced
+   by a gradient, soft light shafts, a faint shimmer at the top and a few
+   motes: mock-up E of `tools/dev/title_backdrop_mock.py` (TECHNICAL 13).
+   To build: core's `ArcadeLook` gains a flip and a game hook on the drawn
+   picture (Reel603's backdrop in `src/reel/`), done once when the title
+   is made, no per-frame cost; an animated shader could come later.
 4. Menus in that look (font, colours from the HUD's blue bars, the yellow
    HOW TO PLAY panels), our own background shader retired.
 
