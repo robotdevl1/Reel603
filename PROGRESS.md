@@ -12,12 +12,13 @@ old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
 **Hand-over (2026-12-22, thirty-fourth): start here.**
-Branch **`main`** (not pushed; core603 in `core/`, not pushed either).
+Branch **`main`**, pushed 2026-12-22 with core603 (`core/`).
 **core603's two lines are one** (TECHNICAL 15m): GitHub's `e8cdf44`
 (`--game SET`, front ends) merged in `core/`; both games built and tested on
-it. `core/`'s `main` now holds all of GitHub's, so it can be pushed when the
-user asks: core603 first, then Reel603 (check both for ROM data and names
-first), then Cab603's own bump.
+it; GitHub's two later ones (the sample ROM's upper half) merged too before
+the push. Not done: Cab603's own bump to this core; the Windows and Android
+packages were built before the last merge. `../core603` here is behind
+GitHub: `git fetch` there before trusting it.
 **Next**: Reel603's own regression runs (ROADMAP 1 item 6): a
 `tools/dev/regress.sh` as Cab603's (`../Cab603/tools/dev/regress.sh`, ours;
 `core/tools/dev/regress_compare.py` compares): scripted runs into fishing

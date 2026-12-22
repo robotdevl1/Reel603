@@ -1676,3 +1676,10 @@ Cab603 on this core: `regress.sh`'s seven races, recompiler = interpreter and
 poll-loop skip = none (3000 frames each, run by hand on this build:
 `jit_exact.sh` always takes the game's own `build/`, whatever
 `REGRESS_BUILD` says), core603_tests, cab603_tests.
+
+Before the push GitHub's core603 had two more (`5bd6f33`, `6da358f`: bit 4 of
+the sound board's control word shows a big sample ROM's upper half), merged
+as well. Get Bass's samples are 8 MB, so nothing changes: the scripted game to
+frame 4200, sound (`--wav`), RAM and picture byte-equal before and after. The
+Cab603 checks above were made again on the final core and pass (its races run
+without sound); core603_tests now has `sample_bank`.
