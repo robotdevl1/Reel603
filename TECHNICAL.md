@@ -1683,3 +1683,21 @@ as well. Get Bass's samples are 8 MB, so nothing changes: the scripted game to
 frame 4200, sound (`--wav`), RAM and picture byte-equal before and after. The
 Cab603 checks above were made again on the final core and pass (its races run
 without sound); core603_tests now has `sample_bank`.
+
+### 15n. The attract's faults seen on the phone (2026-12-22; core TECHNICAL 5 "Scroll fog", "The tile layers' colour offsets", 5g)
+- Reported on the Pixel 3, the same on the PC (headless, `--wide`), so in the
+  shared picture code, not the phone's:
+  - **a strip of sky in the distance under water** (frames 3120-3300,
+    4080-4260): the gap between the surface's far edge and the lake bed's is
+    the game's; the board lays the water's fog colour over the sky layer
+    there. Put right by core603 `1e0f264` (scroll fog).
+  - **white at the catch** (4350-4490): the game does fade to white, but all of
+    it (Supermodel's picture at 83 s); ours left the sky and the words. The
+    sky by the scroll fog and the layers' colour offsets, the words by the
+    offsets. The same at 1700-1900, white into the lake.
+  - **the title's sides** (4500-4850 and 8130-8380): `photo_sides`.
+- The scroll fog also gives the sky the lake's violet haze in the attract, and
+  a paler sky in LODGE's cast view: the attract's is now as Supermodel's; the
+  cast view not compared (no game started there, TECHNICAL 14).
+- Checked: attract to 8900 and a game to 6000, old and new builds: RAM the
+  same; the recompiler, the interpreter and no loop skip give the same RAM.

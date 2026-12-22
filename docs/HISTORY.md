@@ -940,3 +940,13 @@ warnings in the app's `log.txt` (the PC's too?) can be looked at then;
 **Open, small**: menu music without the front end's fade (TECHNICAL 15h); the six arcade settings are not read back from the EEPROM after a game (TECHNICAL 15g); the window does not reach fishing with the headless `RACE` presses (TECHNICAL 15i); `core/tools/dev/jit_exact.sh` wants a
 `JIT_RACE` in `core603.conf` (TECHNICAL 15d); Supermodel does not start a game from our pad
 presses (TECHNICAL 14).
+
+**Hand-over (2026-12-22, thirty-fourth)**
+Branch **`main`**, pushed 2026-12-22 with core603 (`core/`).
+**core603's two lines are one** (TECHNICAL 15m): GitHub's `e8cdf44`
+(`--game SET`, front ends) merged in `core/`; both games built and tested on
+it; GitHub's two later ones (the sample ROM's upper half) merged too before
+the push. Not done: Cab603's own bump to this core; the Windows
+package was built before the last merge (the Android app was rebuilt after it
+and installed on the phone 2026-12-22, not yet started there). `../core603` here is behind
+GitHub: `git fetch` there before trusting it.
