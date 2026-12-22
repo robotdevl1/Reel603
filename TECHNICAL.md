@@ -1014,7 +1014,8 @@ from an empty folder without `--data` (with it there is no ROMs screen).
 - The surface is `tex0 009230` (flags 1031, colour alpha 0x8f, four shades,
   ~170 polygons) in the world's viewport. Left out (`BASS_SKIP_TEX=009230`)
   only the mirrored world shows: **no lake bed and no bass models are
-  sent** in that view; small dark-blue fish shapes near the jetty are drawn
+  sent** in that view (but they are loaded: "The real bass during the
+  cast"); small dark-blue fish shapes near the jetty are drawn
   over it. To see fish while casting needs more than a clearer surface
   (docs/plans/ROADMAP.md 3.2).
 
@@ -1053,9 +1054,9 @@ from an empty folder without `--data` (with it there is no ROMs screen).
   opaque with the alpha test, no fog, in the fish's viewport. The opaque
   ones are drawn first, so the translucent surface lies over them. Found
   with `M3_PICK` and `M3_PRINT_MODELS` on a `.pic` of frame 4200.
-- In LODGE, CAPE and INLET (frames 3600-4700) they swim at **two depths
-  only**, about 25 and 78 units under the surface (distance to the
-  surface's plane). Whether they follow the real bass is not known.
+- In LODGE, CAPE and INLET (frames 3600-4700) they show at two levels
+  only, their middles about 25 and 78 units under the surface. **Not
+  depths**: the level goes with the way the shape faces (next section).
 - Arcade cuts some in half along a slanted line (CAPE, frame 4300): the
   quad is whole, but the opaque mirrored bank hides part of it.
 - **Clear** draws each as nine faint copies over a small disc (a blur
@@ -1074,6 +1075,39 @@ from an empty folder without `--data` (with it there is no ROMs screen).
 - Bands whose copies would be under 0.05 use five (the middle, the outer
   four): the shader drops translucent pixels under 1/32: more copies or a fainter
   shape would lose its edges (nine at 0.45 are 0.064 each).
+
+### The real bass during the cast (studied 2026-12-22, LODGE, headless)
+- **The shapes are the real bass.** The game keeps 15 fish in RAM, 0x39c
+  bytes each, the first's position at `0x13a044` (x, y, z floats; y up, the
+  surface near 0, the bed about -150). In 50 samples (frames 3710-4200) each
+  shape lay over one fish's x and z. Found by searching RAM dumps
+  (`M3_RAM_AT`) for floats moving as the shapes of `M3_PRINT_MODELS` do.
+- Heading: the 16-bit word at +0x0e, a full turn = 65536, is atan2(dx, dz)
+  of the fish's own motion (246 moving samples). The one at +0x0c is
+  probably the pitch, at +0x10 the roll (guesses). Only checked in LODGE;
+  the addresses may be another area's too (not looked at).
+- **The depth is not shown.** A fish at y -148 and one at -25 have the same
+  level. Facing one way (matrix x scale +20) the quad's middle is 25 units
+  down, the other way (-20) 77.5: the model turned half round, its offset
+  with it. Each fish is shown for ~120 frames, then hidden for a while.
+- So **Clear's blur and fade by "depth" (`soften_shapes`) really go by the
+  facing**: fish facing one way are drawn fainter (0.45) than the other
+  (0.85). To be put right with the real y, or with the item below.
+- **The bass models are in reach during the cast.** In a lure view (frame
+  4900) the bass are sent as culling nodes of fixed address: a near one a
+  body (`065ff4`, model `0dadcc2`, or `04d326`, a mesh in polygon RAM) and
+  loose fins; the farthest (~980 units) mainly one model, node `04fbfa`,
+  `0b2a579`, 852 vertices, with small parts (`04ca70`, `04b6f2`). The nodes
+  checked and the bass's textures (`10d810`, `10da00`, `1e9a08`) are the
+  same at frame 4200 (cast) as at 4900; both texture sheets are equal
+  whole. Only the nodes' links and matrices (display list) are missing.
+  Not found: which model goes with which fish (size or kind), and the
+  model's scale and forward axis.
+- Models of 19 small parts (nodes `058b1a`-`058f8e`, four sets) near the
+  bed, sent in the cast view too, are not in the fish table (crayfish by
+  their parts and place: a guess).
+- To draw them: `SceneExtras::built` has only the scene; the fish table is
+  in main RAM, so the positions must be copied with the frame's memories.
 
 ### The linked footage
 - youtube NPwK7-k8Q64 is "Sega Bass Fishing (PC) Playthrough", 4 h 20 min:

@@ -11,20 +11,22 @@ of every task rewrite the Hand-over block (CLAUDE.md "How to work" 1); the
 old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
-**Hand-over (2026-12-22, twenty-fourth): start here.**
+**Hand-over (2026-12-22, twenty-fifth): start here.**
 Branch **`main`** (not pushed; core603 still at `f48ea2d` in `core/`, not
-pushed). **The fish shapes of the cast view softened in Clear water**
-(ROADMAP 3 step 2, the look; TECHNICAL 14 "The fish shapes"): blurred and
-faded, the deep ones more, thinning towards the belly, and no longer cut by the mirrored bank;
-`soften_shapes` in `src/reel/reel_water.cpp`, no core change. Arcade
-byte-equal at frame 4200. Checked headless in LODGE and CAPE close up
-(INLET at small size), LODGE with MSAA + Sharp and with motion smoothing;
-core603_tests pass. Not checked: the shapes in the window (scripts do not
-reach fishing), the SER8, Android, Windows.
-**Next**: ROADMAP 3 step 2's open questions (do the shapes follow the real
-bass; are the bass models in reach during the cast), or the "Left" of
-ROADMAP 2 step 3 (the faint blue round the weeds' tips; a moving
-backdrop): ask the user which.
+pushed). **Study only, no code changed** (ROADMAP 3 step 2 a and b;
+TECHNICAL 14 "The real bass during the cast"): the cast view's shapes are
+the 15 real bass (table at RAM `0x13a044`, 0x39c each; heading at +0x0e),
+at their true x and z but not their depth; the bass models and textures
+are loaded during the cast. **Found wrong**: Clear's blur by depth goes by
+the way a fish faces, so half of them are too faint. Checked headless in
+LODGE only.
+**Next** (waits on the user's choice): **A** (proposed) draw the real bass
+models under the surface in Clear, by plan first (core must hand the fish
+table to `SceneExtras::built`); first find the far model's scale and
+forward axis and which model goes with which fish. **B**: keep the shapes,
+softened by the true depth from the table. Test run: `--press
+2000:coin,2100:cast,2400:cast,2700:cast,3600-3630:cast,4210-4240:cast,4650-5000:reel`,
+4200 the cast, 4900 a bass by the lure.
 **Waits on the user**: how Clear water and its fish look in play (the numbers are at the top of `reel_water.cpp`); Android with a pad (`adb install -r build-android-app/reel603.apk`, a
 game, the recompiler's speed; the log by Wi-Fi debugging, `adb pair` /
 `adb connect`, while the pad holds the USB port); the MIR "out of range"
