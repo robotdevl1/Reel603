@@ -18,11 +18,16 @@ constexpr float UNDER_FOG = 0.5f;        // the fog's density under water; its s
 // shader of its own), wider apart and fainter the deeper the fish.
 constexpr uint32_t SHAPE_TEX = 0x10571c;
 constexpr float SHAPE_DEEP = 80.0f;                           // from this depth on (the game's units) no softer
-constexpr float SHAPE_BLUR_TOP = 1.0f, SHAPE_BLUR_DEEP = 2.8f; // the disc's radius (a shape is ~40 long)
+constexpr float SHAPE_BLUR_TOP = 1.0f, SHAPE_BLUR_DEEP = 2.8f; // the disc's radius (a shape is ~100 long)
 constexpr float SHAPE_SEEN_TOP = 0.85f, SHAPE_SEEN_DEEP = 0.45f; // how much of the water behind it hides
 constexpr float SHAPE_AT[][2] = {{0, 0}, {0.5f, 0}, {0, 0.5f}, {-0.5f, 0}, {0, -0.5f},
                                  {0.7f, 0.7f}, {-0.7f, 0.7f}, {-0.7f, -0.7f}, {0.7f, -0.7f}};
 constexpr uint32_t SHAPE_COPIES = uint32_t(std::size(SHAPE_AT));
+// towards its underside a shape thins out: whole down to FADE_FROM of its
+// height, SHAPE_BELLY of itself at the bottom, in level bands
+constexpr uint32_t SHAPE_BANDS = 16;
+constexpr float SHAPE_FADE_FROM = 0.3f, SHAPE_BELLY = 0.3f;
+constexpr float SHAPE_LEAST = 0.05f;   // a copy fainter than this loses its edges (the shader drops alpha under 1/32): fewer copies then
 
 constexpr float SHAPE_NEARER = 60.0f;                         // see soften_shapes
 
@@ -42,7 +47,7 @@ void soften_shapes(m3::Scene& s, size_t surface_vp, const m3::SceneVertex& top) 
     const uint32_t at = s.viewports[surface_vp].first_alpha + s.viewports[surface_vp].alpha_count;
     std::vector<m3::SceneInstance*> moved;
     for (auto& in : s.instances) {
-        if (!in.opaque_count || in.alpha_count) continue;
+        if (in.opaque_count != 6 || in.alpha_count) continue;   // (one quad: corners 0, 1, 2, 5)
         auto* v = &s.opaque[in.first_opaque];
         if (v->tex0 != SHAPE_TEX) continue;
         const float depth = level - (n[0] * in.m[3][0] + n[1] * in.m[3][1] + n[2] * in.m[3][2]);
@@ -54,22 +59,43 @@ void soften_shapes(m3::Scene& s, size_t surface_vp, const m3::SceneVertex& top) 
         const float near = w > 4 * SHAPE_NEARER ? 1.0f - SHAPE_NEARER / w : 1.0f;
         const float r = SHAPE_BLUR_TOP + (SHAPE_BLUR_DEEP - SHAPE_BLUR_TOP) * k;
         const float seen = SHAPE_SEEN_TOP + (SHAPE_SEEN_DEEP - SHAPE_SEEN_TOP) * k;
-        // each copy's alpha: all of them over each other hide `seen`
-        const uint32_t a = uint32_t(std::lround(255.0f * (1.0f - std::pow(1.0f - seen, 1.0f / float(SHAPE_COPIES)))));
         in.first_alpha = at + uint32_t(soft.size());   // (its own, for the motion smoothing)
-        in.alpha_count = in.opaque_count * SHAPE_COPIES;
         moved.push_back(&in);
-        for (const auto& o : SHAPE_AT)
-            for (uint32_t i = 0; i < in.opaque_count; i++) {
-                auto t = v[i];
-                t.pos[0] += o[0] * r;
-                t.pos[1] += o[1] * r;
-                for (float& p : t.pos) p *= near;
-                t.color = (t.color & 0xffffff) | a << 24;
-                // see-through by the texture's alpha, not cut out by it; no fog (its own viewport has none on it)
-                t.flags = (t.flags & ~(8u | 0x1f00u | 1u << 29)) | 32u | 64u;
-                soft.push_back(t);
+        // its two upright sides, each from the top down (the view's y is down)
+        const m3::SceneVertex side[2][2] = {{v[0], v[1]}, {v[5], v[2]}};
+        const bool turned = v[0].pos[1] > v[1].pos[1];   // corner 0 at the bottom
+        auto corner = [&](int which, float h) {
+            const auto &p = side[which][turned], &q = side[which][!turned];
+            auto t = p;
+            for (int j = 0; j < 3; j++) t.pos[j] += (q.pos[j] - p.pos[j]) * h;
+            for (int j = 0; j < 2; j++) t.uv[j] += (q.uv[j] - p.uv[j]) * h;
+            // see-through by the texture's alpha, not cut out by it; no fog (its own viewport has none on it)
+            t.flags = (t.flags & ~(8u | 0x1f00u | 1u << 29)) | 32u | 64u;
+            return t;
+        };
+        for (uint32_t b = 0; b < SHAPE_BANDS; b++) {
+            const float h0 = float(b) / SHAPE_BANDS, h1 = float(b + 1) / SHAPE_BANDS;
+            float f = std::clamp(((h0 + h1) * 0.5f - SHAPE_FADE_FROM) / (1.0f - SHAPE_FADE_FROM), 0.0f, 1.0f);
+            f = f * f * (3.0f - 2.0f * f);
+            const float hide = seen * (1.0f - (1.0f - SHAPE_BELLY) * f);
+            // each copy's alpha: all of them over each other hide `hide`
+            auto each = [&](uint32_t copies) { return 1.0f - std::pow(1.0f - hide, 1.0f / float(copies)); };
+            const bool few = each(SHAPE_COPIES) < SHAPE_LEAST;   // the middle and the outer four
+            const uint32_t a = uint32_t(std::lround(255.0f * each(few ? 5 : SHAPE_COPIES)));
+            const m3::SceneVertex c[4] = {corner(0, h0), corner(0, h1), corner(1, h1), corner(1, h0)};
+            for (uint32_t o = 0; o < SHAPE_COPIES; o++) {
+                if (few && o >= 1 && o <= 4) continue;
+                for (int i : {0, 1, 2, 0, 2, 3}) {
+                    auto t = c[i];
+                    t.pos[0] += SHAPE_AT[o][0] * r;
+                    t.pos[1] += SHAPE_AT[o][1] * r;
+                    for (float& p : t.pos) p *= near;
+                    t.color = (t.color & 0xffffff) | a << 24;
+                    soft.push_back(t);
+                }
             }
+        }
+        in.alpha_count = at + uint32_t(soft.size()) - in.first_alpha;
         for (uint32_t i = 1; i < in.opaque_count; i++) std::copy(v->pos, v->pos + 3, v[i].pos);   // nothing left of the cut-out
     }
     if (soft.empty()) return;

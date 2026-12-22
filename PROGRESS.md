@@ -11,11 +11,11 @@ of every task rewrite the Hand-over block (CLAUDE.md "How to work" 1); the
 old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
-**Hand-over (2026-12-22, twenty-third): start here.**
+**Hand-over (2026-12-22, twenty-fourth): start here.**
 Branch **`main`** (not pushed; core603 still at `f48ea2d` in `core/`, not
 pushed). **The fish shapes of the cast view softened in Clear water**
 (ROADMAP 3 step 2, the look; TECHNICAL 14 "The fish shapes"): blurred and
-faded, the deep ones more, and no longer cut by the mirrored bank;
+faded, the deep ones more, thinning towards the belly, and no longer cut by the mirrored bank;
 `soften_shapes` in `src/reel/reel_water.cpp`, no core change. Arcade
 byte-equal at frame 4200. Checked headless in LODGE and CAPE close up
 (INLET at small size), LODGE with MSAA + Sharp and with motion smoothing;

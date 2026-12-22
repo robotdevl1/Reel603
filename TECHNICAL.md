@@ -1048,7 +1048,7 @@ from an empty folder without `--data` (with it there is no ROMs screen).
   2240-2250:stickright` is CAPE; `stickleft` INLET.
 
 ### The fish shapes (2026-12-22; `soften_shapes` in `src/reel/reel_water.cpp`)
-- Each is one VROM model (word 0x91771b, 40 units long): a flat quad
+- Each is one VROM model (word 0x91771b): a flat quad, 100 x 50 units,
   facing the camera, texture `tex0 10571c` (128x64, RGB555 + alpha bit),
   opaque with the alpha test, no fog, in the fish's viewport. The opaque
   ones are drawn first, so the translucent surface lies over them. Found
@@ -1067,7 +1067,12 @@ from an empty folder without `--data` (with it there is no ROMs screen).
   60 units nearer along the lines of sight (same place on the screen), so
   the mirrored bank does not cut them. The new vertices stay the
   instance's own, for the motion smoothing.
-- The shader drops translucent pixels under 1/32: more copies or a fainter
+- **The underside** (user, 2026-12-22): a polygon has one alpha, so each
+  quad is cut into 16 level bands, whole down to 0.3 of its height, then
+  thinning (smoothstep) to 0.3 of itself at the bottom of the screen's
+  up and down. No band shows at 6x, with MSAA or motion smoothing.
+- Bands whose copies would be under 0.05 use five (the middle, the outer
+  four): the shader drops translucent pixels under 1/32: more copies or a fainter
   shape would lose its edges (nine at 0.45 are 0.064 each).
 
 ### The linked footage
