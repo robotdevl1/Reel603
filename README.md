@@ -84,11 +84,16 @@ can.
 | Test / service | F2 / F3 | |
 | Widescreen on/off | F9 | |
 | Fullscreen | F11, Alt+Enter | |
+| Mouse rod on/off | M: the mouse moves the rod, left button casts, right button reels | |
 | Picture of the screen | F12 (saved in `save/shots/`) | |
 | Pause menu | Esc | Start |
 
 On the Upright cabinet the cast button starts a game; the start keys
 press it too.
+
+With the mouse rod on, the rod stays where the mouse leaves it; press M
+again to put it back in the middle and free the mouse. The pause menu frees
+the mouse too, and hands it back when you resume.
 
 The picture is drawn at your screen's resolution; widescreen (default)
 shows more of the 3D world at the sides, the text and gauges stay in the

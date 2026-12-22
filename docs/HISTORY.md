@@ -892,3 +892,26 @@ warnings in the app's `log.txt` (the PC's too?) can be looked at then;
 **Open, small**: menu music without the front end's fade (TECHNICAL 15h); the six arcade settings are not read back from the EEPROM after a game (TECHNICAL 15g); no mouse rod (old `M`) in reel603 (TECHNICAL 15f); the window does not reach fishing with the headless `RACE` presses (TECHNICAL 15i); `core/tools/dev/jit_exact.sh` wants `build/` and
 `JIT_RACE` (TECHNICAL 15d); Supermodel does not start a game from our pad
 presses (TECHNICAL 14).
+
+**Hand-over (2026-12-22, thirty-second).**
+Branch **`main`** (not pushed; core603 in `core/`, not pushed either).
+**Reel603 is the only program** (ROADMAP 4 done; TECHNICAL 15k): the first
+one (`SegaBass`, `bass_headless`) is on the local branch `old-program`;
+`./build.sh` gives `build/reel603`, and `build-core/` is no longer used.
+RAM and pictures byte-equal before and after; the window, the unit tests, a
+fresh checkout, and the Linux, Windows and Android packages checked to build.
+Not checked: the phone, a real Windows PC, the SER8.
+**Next**: the **mouse rod** (the old `M` key: the mouse moves the rod, left
+button casts, right button reels), the one thing players lost. The old way:
+`git show old-program:src/main.cpp | grep -n mouse`; core's window
+(`core/src/core/app/run.cpp`) gives a game's cabinet no mouse yet, so a
+small hook in core first (Cab603 unchanged), then `reel_cabinet.cpp`; the
+Controls page and README say it. Short plan first (it changes core).
+**Waits on the user**: the title's movement (`motion`, `ripple`, `sway` in `reel_backdrop.cpp`); how Clear and Enhanced water and the fish look in play (numbers at the top of `reel_water.cpp` and `reel_bass.cpp`; all fish show all the time, the arcade shows each now and then); Android with a pad (`adb install -r build-android-app/reel603.apk`, a
+game, the recompiler's speed; the log by Wi-Fi debugging, `adb pair` /
+`adb connect`, while the pad holds the USB port); the MIR "out of range"
+warnings in the app's `log.txt` (the PC's too?) can be looked at then;
+`Reel603-win64.zip` on a real Windows PC and the Linux package on the SER8.
+**Open, small**: menu music without the front end's fade (TECHNICAL 15h); the six arcade settings are not read back from the EEPROM after a game (TECHNICAL 15g); the window does not reach fishing with the headless `RACE` presses (TECHNICAL 15i); `core/tools/dev/jit_exact.sh` wants a
+`JIT_RACE` in `core603.conf` (TECHNICAL 15d); Supermodel does not start a game from our pad
+presses (TECHNICAL 14).

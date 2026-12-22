@@ -116,6 +116,7 @@ private:
     struct Positions { float rod_x = 0, rod_y = 0, stick_x = 0, stick_y = 0, reel = 0; };
     std::mutex pos_mu;
     Positions pos;
+    float mouse_x = 0, mouse_y = 0;   // the mouse rod's place, -1..1 (main thread)
 };
 
 } // namespace reel

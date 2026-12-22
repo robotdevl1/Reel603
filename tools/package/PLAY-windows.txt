@@ -27,8 +27,10 @@ save/settings.ini, which lists every one)
   Choose a lure       X                    B
   Lure stick          arrow keys           right stick
   Start / coin        1 / 5                - / Back
+  Mouse rod on / off  M
   Pause menu          Esc                  Start (hold)
   Test / service      F2 / F3
+  Mouse rod: the mouse moves the rod, left button casts, right button reels
   Widescreen on/off: F9      Fullscreen: F11       Picture: F12
 The arcade's own INPUT TEST (F2, then F3 to move, F2 to choose) shows
 what the game reads from each control.

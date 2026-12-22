@@ -1439,8 +1439,7 @@ and the reel wound; the Controls page shows the table. One coin gives
 9 credits, as `reel603_headless --press 2000:coin` (the EEPROM's coin
 setting, not the window). Not checked: a pad (none connected); the
 headless baselines (the headless tool does not use these hooks).
-Not carried over: the old `M` mouse rod (the core has no mouse for a
-game's cabinet); `--help`'s key list is still the driving cabinet's (the
+The old `M` mouse rod came back in 15l; `--help`'s key list is still the driving cabinet's (the
 core's text).
 
 ### 15g. Item 3c: Game options in reel603 (2026-12-21)
@@ -1630,6 +1629,31 @@ Each checked in the real program, nothing of Bass's own needed for it:
   commit before against the new one: RAM equal to
   `ref/baseline/game_ram6000.bin`, ten pictures (every 600 frames, 640x360,
   widescreen) byte-equal.
-- **Lost with it** (nothing in core does the same): the mouse rod (15f);
+- **Lost with it** (nothing in core does the same): the mouse rod (15f; back in 15l);
   `BASS_SCENE_STATS`, `BASS_DUMP_SHEETS`, `BASS_DUMP_TILEGEN`,
   `--jukebox` (one piece of music), `--pcs` (unique PCs).
+
+### 15l. The mouse rod (2026-12-22)
+
+An action of the table like the others ("Mouse rod on / off", `mouse_rod`,
+default `M`, so the Controls page lists it and it can be rebound), named as
+`ActionSet::mouse`: core then holds the mouse in play and gives its movement
+and buttons in `ActionState::mouse` (core docs/TECHNICAL 2q).
+`Module::cabinet` adds the movement up to a rod place (`MOUSE_REACH` = 200
+window points from the middle to the end, the first program's), adds keys
+and stick to it, left button = cast, right = reel at full. Off: the rod
+back to the middle. Under the pause menu the mouse is free and the place
+kept (the first program turned the mouse rod off there).
+`M3_LOG_PAD=1` prints what the cabinet gets when it changes ("cabinet: rod
++0.50 -0.25 reel 0.00 in2 fe mouse").
+
+**Rod X aims the cast too**, not only the lure stick: three headless runs
+alike to frame 3850, then nothing / rod left / stick left to 3990: the last
+two show the same view, turned left. So the mouse alone can play; the
+arrows (rod and stick) are still needed to choose an area or a lure.
+
+Checked in the window with a scripted mouse (`M3_UI_SCRIPT`
+`T:Mouse+DX+DY`, `MouseLeft`, `MouseRight`): from the coin to the cast's
+aim at the LODGE with clicks alone, the view following the mouse; `M`, moves
+and clicks in the menus do nothing. Not checked: a real mouse in the hand
+(its speed), the lure in the water by mouse.

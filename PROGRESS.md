@@ -11,21 +11,23 @@ of every task rewrite the Hand-over block (CLAUDE.md "How to work" 1); the
 old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
-**Hand-over (2026-12-22, thirty-second): start here.**
+**Hand-over (2026-12-22, thirty-third): start here.**
 Branch **`main`** (not pushed; core603 in `core/`, not pushed either).
-**Reel603 is the only program** (ROADMAP 4 done; TECHNICAL 15k): the first
-one (`SegaBass`, `bass_headless`) is on the local branch `old-program`;
-`./build.sh` gives `build/reel603`, and `build-core/` is no longer used.
-RAM and pictures byte-equal before and after; the window, the unit tests, a
-fresh checkout, and the Linux, Windows and Android packages checked to build.
-Not checked: the phone, a real Windows PC, the SER8.
-**Next**: the **mouse rod** (the old `M` key: the mouse moves the rod, left
-button casts, right button reels), the one thing players lost. The old way:
-`git show old-program:src/main.cpp | grep -n mouse`; core's window
-(`core/src/core/app/run.cpp`) gives a game's cabinet no mouse yet, so a
-small hook in core first (Cab603 unchanged), then `reel_cabinet.cpp`; the
-Controls page and README say it. Short plan first (it changes core).
-**Waits on the user**: the title's movement (`motion`, `ripple`, `sway` in `reel_backdrop.cpp`); how Clear and Enhanced water and the fish look in play (numbers at the top of `reel_water.cpp` and `reel_bass.cpp`; all fish show all the time, the arcade shows each now and then); Android with a pad (`adb install -r build-android-app/reel603.apk`, a
+**The mouse rod is back** (TECHNICAL 15l; core TECHNICAL 2q): `M` in play,
+the mouse moves the rod (it aims the cast too), left button casts, right
+reels; a row of the Controls page. Checked in the window with a scripted
+mouse, coin to cast; Cab603 on this core passes its tests and `regress.sh`;
+Windows and Android build. Not checked: a real mouse, the lure in the water
+by mouse, the phone, a real Windows PC.
+**Before core603 is pushed**: its `main` in `../core603` (as GitHub's) has a
+commit that `core/` lacks (`e8cdf44`, `--game SET`), and `core/` has 15 that it
+lacks: merge first (both touch `run.cpp`).
+**Next**: that merge, in `core/` (`git -C core fetch ../../core603 main`,
+`git -C core merge FETCH_HEAD`), then both games built and tested on it
+(Cab603: `cmake -S ../Cab603 -B DIR -DCORE_DIR=$PWD/core`, then in its folder
+`REGRESS_BUILD=DIR tools/dev/regress.sh`), the bump here; no push without
+the user.
+**Waits on the user**: the mouse rod in the hand (its speed: `MOUSE_REACH` in `reel_cabinet.cpp`); the title's movement (`motion`, `ripple`, `sway` in `reel_backdrop.cpp`); how Clear and Enhanced water and the fish look in play (numbers at the top of `reel_water.cpp` and `reel_bass.cpp`; all fish show all the time, the arcade shows each now and then); Android with a pad (`adb install -r build-android-app/reel603.apk`, a
 game, the recompiler's speed; the log by Wi-Fi debugging, `adb pair` /
 `adb connect`, while the pad holds the USB port); the MIR "out of range"
 warnings in the app's `log.txt` (the PC's too?) can be looked at then;
