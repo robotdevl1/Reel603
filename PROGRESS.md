@@ -16,8 +16,9 @@ Branch **`main`**, pushed 2026-12-22 with core603 (`core/`).
 **core603's two lines are one** (TECHNICAL 15m): GitHub's `e8cdf44`
 (`--game SET`, front ends) merged in `core/`; both games built and tested on
 it; GitHub's two later ones (the sample ROM's upper half) merged too before
-the push. Not done: Cab603's own bump to this core; the Windows and Android
-packages were built before the last merge. `../core603` here is behind
+the push. Not done: Cab603's own bump to this core; the Windows
+package was built before the last merge (the Android app was rebuilt after it
+and installed on the phone 2026-12-22, not yet started there). `../core603` here is behind
 GitHub: `git fetch` there before trusting it.
 **Next**: Reel603's own regression runs (ROADMAP 1 item 6): a
 `tools/dev/regress.sh` as Cab603's (`../Cab603/tools/dev/regress.sh`, ours;
