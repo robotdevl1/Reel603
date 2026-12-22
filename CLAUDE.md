@@ -80,7 +80,7 @@ core/tools/build_android.sh --app                  # Android APK -> build-androi
 core/tools/build_windows.sh --package              # Windows (MinGW) -> dist/Reel603-win64.zip; core/tools/dev/win_check.sh under Wine
 cmake -S . -B build -DCORE_DIR=../core603          # to change core and game together
 ```
-More: the rule for the area being edited; the skills.
+More: the rule for the area being edited; the skills (`token-check`: where the tokens go).
 
 ## How to work
 
@@ -100,6 +100,10 @@ More: the rule for the area being edited; the skills.
    contact sheet (`magick montage`) instead of many pictures; long
    searches and trace diffs in a subagent that returns only the answer;
    long runs (MAME, Supermodel) in the background.
+   Every request re-reads the whole context, so also: **independent commands go
+   together** in one reply (or one Bash call); find the lines with `grep -n`, then
+   read that range once (about 150 lines at most); past about 120k of context, finish
+   the step in hand, hand over and advise `/clear`. Usage check: skill `token-check`.
 4. **Log every finding** in TECHNICAL.md (what, where, how found; own
    words; each under its own `###` heading so it can be read alone);
    README when the player's view changes; this file and the rules when a
