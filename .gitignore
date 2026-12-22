@@ -7,7 +7,6 @@
 /out/
 /save/
 /dist/
-/SegaBass
 # References (MAME source and its reference runs), not ours
 /ref/
 __pycache__/
@@ -22,3 +21,5 @@ __pycache__/
 build-win/
 build-android/
 build-android-app/
+# the first program, before Reel603 (branch old-program)
+/SegaBass

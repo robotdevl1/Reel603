@@ -1,9 +1,7 @@
-# Reel603: Get Bass on core603 (docs/plans/CORE_SPLIT.md phase 3), built in
-# its own build folder while the old program (the rest of CMakeLists.txt)
-# still builds beside it:
-#   cmake -S . -B build-core -G Ninja -DREEL_CORE=ON [-DCORE_DIR=../core603]
-#   ninja -C build-core reel603_headless
-# Included by CMakeLists.txt, which stops after it.
+# Reel603: Get Bass on core603 (docs/plans/CORE_SPLIT.md phase 3):
+#   cmake -S . -B build -G Ninja [-DCORE_DIR=../core603]
+#   ninja -C build reel603_headless
+# Included by CMakeLists.txt.
 
 # a*b+c never fused into one rounding: the interpreter and the translated
 # code (MIR, which does not fuse) must give the same results on any CPU
@@ -62,7 +60,7 @@ add_executable(reel603_headless src/reel_headless_main.cpp)
 target_link_libraries(reel603_headless core603_headless reel603_game)
 
 # ---- the window: core603_app (app::run, SDL) around reel::Module
-#   ninja -C build-core reel603
+#   ninja -C build reel603
 # Android (core/tools/build_android.sh --app): SDL's Java activity loads
 # libmain.so and calls SDL_main (SDL_main.h renames our main); SDL is static
 # inside it; libadrenotools' hooks go in the APK beside it

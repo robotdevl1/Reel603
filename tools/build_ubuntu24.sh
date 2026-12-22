@@ -30,7 +30,7 @@ if [ -z "$ENGINE" ]; then
         if command -v "$e" >/dev/null; then ENGINE="$e"; break; fi
     done
 fi
-[ -n "$ENGINE" ] || { echo "Docker or Podman is needed (or build build-core/ for this machine only: CLAUDE.md)."; exit 1; }
+[ -n "$ENGINE" ] || { echo "Docker or Podman is needed (or run ./build.sh for this machine only: CLAUDE.md)."; exit 1; }
 [ -f core/CMakeLists.txt ] || { echo "core603 is missing: git submodule update --init"; exit 1; }
 
 # the ROMs are unpacked on this side (python3 is here for certain)
@@ -54,11 +54,11 @@ RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-ins
     && rm -rf /var/lib/apt/lists/*
 IMG
 
-BUILD=build-core/ubuntu24
+BUILD=build/ubuntu24
 echo "[container] building"
 "$ENGINE" run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp \
     -v "$PWD:/src:z" -w /src "$IMAGE" bash -c \
-    "cmake -S . -B $BUILD -G Ninja -DCMAKE_BUILD_TYPE=Release -DREEL_CORE=ON -DD2_FETCH_SDL=ON -DCORE603_TESTS=OFF >/dev/null && ninja -C $BUILD reel603"
+    "cmake -S . -B $BUILD -G Ninja -DCMAKE_BUILD_TYPE=Release -DD2_FETCH_SDL=ON -DCORE603_TESTS=OFF >/dev/null && ninja -C $BUILD reel603"
 
 [ -f "$BUILD/reel603" ] || { echo "Nothing was built."; exit 1; }
 OUT=dist/Reel603
