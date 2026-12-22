@@ -11,21 +11,22 @@ of every task rewrite the Hand-over block (CLAUDE.md "How to work" 1); the
 old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
-**Hand-over (2026-12-22, twenty-first): start here.**
-Branch **`main`** (not pushed; core603 at `fd0ef9e` in `core/`, not
-pushed). **The rest of the menus in the look** (ROADMAP 2 step 4, done;
-TECHNICAL 13 "The rest of the menus in the look", core docs/TECHNICAL
-2m): the first start's ROMs screen in the ranking's colours, not Cab603's
-chequers; racing words gone (`ProgramText::resume_help` / `arcade_help` /
-`controls_help`); ROMs' label whole; the pause's foot darker. Checked in
-the window at 1920x1080, 1440x1080 and 960x540, a first start included;
-core603_tests pass. Not checked: the pause during fishing, Android,
-Windows, Cab603 against this core (its regress not run).
-**Next**: the "Left" of ROADMAP 2 step 3 (the faint blue round the
-weeds' tips on the title picture: `src/reel/reel_backdrop.cpp`; then a
-moving backdrop), or ROADMAP 3 step 1 (Settings > Water: Arcade /
-Clear): ask the user which.
-**Waits on the user**: Android with a pad (`adb install -r build-android-app/reel603.apk`, a
+**Hand-over (2026-12-22, twenty-second): start here.**
+Branch **`main`** (not pushed; core603 at `f48ea2d` in `core/`, not
+pushed). **Settings > Water: Arcade / Clear** (ROADMAP 3 step 1, done;
+TECHNICAL 14 "Clear water", core docs/TECHNICAL 2n): Clear draws the
+lake's surface more transparent and halves the fog under water; Arcade is
+the default, byte-equal to before (`src/reel/reel_water.*`). Checked
+headless in LODGE, CAPE and INLET; in the window the menu row, its saving
+and the intro; core603_tests pass. Not checked: fishing with Clear in the
+window (scripts do not reach it), areas after the first three, the speed
+on the SER8, Android, Windows, Cab603 against this core.
+**Next**: ROADMAP 3 step 2 (fish seen while casting: study first, what
+the dark-blue shapes are and whether they follow the real bass; start
+from `reel603_headless --dump-3d` at frame 4200 and `M3_PICK`), or the
+"Left" of ROADMAP 2 step 3 (the faint blue round the weeds' tips; a
+moving backdrop): ask the user which.
+**Waits on the user**: how Clear water looks in play (its three numbers are at the top of `reel_water.cpp`); Android with a pad (`adb install -r build-android-app/reel603.apk`, a
 game, the recompiler's speed; the log by Wi-Fi debugging, `adb pair` /
 `adb connect`, while the pad holds the USB port); the MIR "out of range"
 warnings in the app's `log.txt` (the PC's too?) can be looked at then;

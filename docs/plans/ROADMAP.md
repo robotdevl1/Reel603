@@ -172,7 +172,8 @@ LODGE fog (start 0.28, lavender), not a fault of ours; the footage the
 user linked is the **PC port** (Dreamcast conversion: "DC STAFF" in its
 credits), whose darker, more opaque teal water is not the arcade's look.
 
-1. **Settings > Water: Arcade / Clear** (small). Clear: the surface mesh
+1. **Settings > Water: Arcade / Clear** (small). **Done 2026-12-22**
+   (TECHNICAL 14 "Clear water"; under water too: half the fog). The plan was: the surface mesh
    (`tex0 009230`, translucent 18/32, facing up) drawn more transparent,
    the game's lake fog lighter on what is below it.
 2. **Fish seen while casting** (study first). In the cast view the game

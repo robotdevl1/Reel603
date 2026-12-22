@@ -1018,6 +1018,35 @@ from an empty folder without `--data` (with it there is no ROMs screen).
   over it. To see fish while casting needs more than a clearer surface
   (docs/plans/ROADMAP.md 3.2).
 
+### Clear water (Settings > Water, 2026-12-22; `src/reel/reel_water.*`)
+- Texture `tex0 9230` is on three things, told apart by the vertex flags:
+  the surface facing up (translucent, alpha 0x8f, unlit: flags bit 28
+  clear), the same mesh facing down (opaque, unlit; culled from above, so
+  any of it left in the scene means **the eye is under water**), and the
+  lake's floor (opaque, lit, bit 28 set; one such polygon is also sent in
+  the cast view, so smooth shading alone does not tell them apart).
+- Fog (LODGE): from above the surface has its own viewport and fog (0.27,
+  0.33,0.48, start 0.106, density 0.00066; the world's is the lavender one);
+  under water the lake's viewport (density 0.0018) and the fish's and lure's
+  (0.0011, start -0.216) share one colour, and the lake's start rises with
+  the depth (-0.15 at the surface to 0.24 deep).
+- **Clear**: from above, the surface's alpha x 0.6 and its fog (density and
+  start) x 0.5: the mirrored world and the dark fish shapes stronger, the
+  jetty's lavender haze kept. Under water, the density x 0.5 in every
+  viewport of the lake's fog colour, the start kept (deep is still darker):
+  posts, stumps and the surface show where Arcade has plain blue. Chosen by
+  eye from x 0.7 / 0.45 / 0.2 (alpha) and 0.6 / 0.45 / 0.35 (density).
+- **Arcade** (the default) sets no scene extras: frames 3500 and 4200
+  byte-equal to the build before. Clear was looked at in LODGE, CAPE and
+  INLET (cast view, in flight, under water), the attract's intro and HOW TO
+  PLAY. The lure tutorials do not change (no surface in them); nor do the
+  title and area cards (2D).
+- It works on the built scene through core's `SceneExtras::built` (core
+  TECHNICAL 2n). Headless: `reel603_headless --water clear`, also with
+  `--from-3d`. Changed in the pause menu, it shows once the game runs on.
+- Area choice for tests (free of the 2400 cast that takes it): `--press
+  2240-2250:stickright` is CAPE; `stickleft` INLET.
+
 ### The linked footage
 - youtube NPwK7-k8Q64 is "Sega Bass Fishing (PC) Playthrough", 4 h 20 min:
   the PC port of the Dreamcast conversion ("DC STAFF" in the credits; LINE

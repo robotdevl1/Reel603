@@ -18,6 +18,7 @@ void Options::into(BassSettings& g) const {
 
 bool Options::load_line(const char* key, const std::string&, int v) {
     if (!strcmp(key, "menu_track")) menu_track = std::clamp(v, -1, 0x3f);
+    else if (!strcmp(key, "clear_water")) clear_water = v != 0;
     else if (!strcmp(key, "region")) region = std::clamp(v, 0, 3);
     else if (!strcmp(key, "free_play")) free_play = v != 0;
     else if (!strcmp(key, "difficulty")) difficulty = std::clamp(v, 0, 4);
@@ -30,7 +31,7 @@ bool Options::load_line(const char* key, const std::string&, int v) {
 }
 
 void Options::save_lines(FILE* f) const {
-    fprintf(f, "menu_track = %d\n", menu_track);
+    fprintf(f, "menu_track = %d\nclear_water = %d\n", menu_track, int(clear_water));
     fprintf(f, "region = %d\nfree_play = %d\ndifficulty = %d\ngame_time = %d\ncontinue_time = %d\nattract_sound = %d\ncoin_setting = %d\n",
             region, int(free_play), difficulty, game_time, continue_time, int(attract_sound), coin_setting);
 }

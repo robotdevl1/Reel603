@@ -695,3 +695,18 @@ regress not run).
 **Next**: ROADMAP 2 step 4 (menus in that look: what is left of it) or
 the "Left" of step 3 (the faint blue round the weeds' tips; a moving
 backdrop): ask the user which.
+
+**Hand-over (2026-12-22, twenty-first): start here.**
+Branch **`main`** (not pushed; core603 at `fd0ef9e` in `core/`, not
+pushed). **The rest of the menus in the look** (ROADMAP 2 step 4, done;
+TECHNICAL 13 "The rest of the menus in the look", core docs/TECHNICAL
+2m): the first start's ROMs screen in the ranking's colours, not Cab603's
+chequers; racing words gone (`ProgramText::resume_help` / `arcade_help` /
+`controls_help`); ROMs' label whole; the pause's foot darker. Checked in
+the window at 1920x1080, 1440x1080 and 960x540, a first start included;
+core603_tests pass. Not checked: the pause during fishing, Android,
+Windows, Cab603 against this core (its regress not run).
+**Next**: the "Left" of ROADMAP 2 step 3 (the faint blue round the
+weeds' tips on the title picture: `src/reel/reel_backdrop.cpp`; then a
+moving backdrop), or ROADMAP 3 step 1 (Settings > Water: Arcade /
+Clear): ask the user which.

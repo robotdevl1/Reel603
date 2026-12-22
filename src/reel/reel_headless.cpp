@@ -4,12 +4,15 @@
 #include "core/board/model3.h"
 #include "core/ui/logo.h"
 #include "reel_look.h"
+#include "reel_water.h"
+#include "core/video/scene.h"
 
 namespace reel {
 
 std::string Headless::usage() const {
     return "Get Bass's --press names: cast (IN2 bit 0), select (IN2 bit 1); left right up down (the rod),\n"
-           "  reel reelback, stickleft stickright stickup stickdown (on the game's calibration)\n";
+           "  reel reelback, stickleft stickright stickup stickdown (on the game's calibration)\n"
+           "  --water arcade|clear: Settings' Water\n";
 }
 
 bool Headless::press(m3::Model3& b, const std::string& n) {
@@ -30,6 +33,16 @@ void Headless::inputs(m3::Model3& b) {
     // the channels Get Bass has no control on: MAME's AN2, AN6, AN7 (unused, active low)
     b.inputs.analog[2] = b.inputs.analog[6] = b.inputs.analog[7] = 0xff;
     rx = ry = reel = sx = sy = 0;
+}
+
+bool Headless::arg(const std::string& a, const std::function<std::string()>& next) {
+    if (a != "--water") return false;
+    clear_water = next() == "clear";
+    return true;
+}
+
+void Headless::scene(m3::Model3&, m3::Scene& s) {
+    if (!s.extras && clear_water) s.extras = std::make_shared<ClearWater>();
 }
 
 ui::LogoBoard Headless::logo_board() { return reel::logo_board(); }

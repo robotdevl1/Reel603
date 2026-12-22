@@ -60,7 +60,7 @@ public:
     bool fast(m3::Model3&) override { return false; }
     void inputs(m3::Model3&) override;                     // reel_cabinet.cpp
     void after_frame(m3::Model3&) override {}
-    void scene(m3::Model3&, m3::Scene&) override {}
+    void scene(m3::Model3&, m3::Scene&) override;          // Water: Clear (reel_water.h)
     std::string slow_status(m3::Model3&) override { return ""; }
     void numbers(m3::Model3&, app::GameNumbers&) override {}
     std::string dump_state(m3::Model3&) override { return ""; }
@@ -103,6 +103,7 @@ private:
     // chosen (main thread: settings_changed) and the one playing (-1 none)
     m3::SoundBoard menu_sound;
     bool have_menu_sound = false;
+    std::atomic<bool> clear_water{false};                 // Settings' Water (main thread: settings_changed)
     std::atomic<int> menu_track{-1};
     std::atomic<float> music_gain{1.0f};                  // Settings' music volume, 0..1
     int track_playing = -1;

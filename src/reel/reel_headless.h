@@ -11,8 +11,12 @@ public:
     std::string usage() const override;
     bool press(m3::Model3&, const std::string& name) override;
     void inputs(m3::Model3&) override;
+    bool arg(const std::string&, const std::function<std::string()>&) override;
+    void scene(m3::Model3&, m3::Scene&) override;
+    void from_3d(m3::Model3& b, m3::Scene& s) override { scene(b, s); }
     ui::LogoBoard logo_board() override;
 private:
+    bool clear_water = false;                         // --water clear
     float rx = 0, ry = 0, reel = 0, sx = 0, sy = 0;   // this frame's presses
 };
 

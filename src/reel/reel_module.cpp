@@ -2,6 +2,8 @@
 #include "reel_module.h"
 #include "version.h"
 #include "reel_look.h"
+#include "reel_water.h"
+#include "core/video/scene.h"
 #include "core/ui/frontend.h"
 #include "core/board/model3.h"
 #include "core/ui/prepare.h"
@@ -60,10 +62,17 @@ void Module::prepare(app::Shell& s) {
     settings_changed();
 }
 
-// main thread: the menu's track and level for music()
+// main thread: the menu's track and level for music(), the water for scene()
 void Module::settings_changed() {
     menu_track = opts.menu_track;
+    clear_water = opts.clear_water;
     music_gain = float(sh->settings.music_volume) / 100.0f;
+}
+
+// game thread: a new 3D scene, before it is built (the scene thread builds it)
+void Module::scene(m3::Model3&, m3::Scene& s) {
+    if (!clear_water) s.extras.reset();
+    else if (!s.extras) s.extras = std::make_shared<ClearWater>();
 }
 
 // game thread: the menus' music board, from the game's own sound ROMs

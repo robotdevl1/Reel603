@@ -62,7 +62,8 @@ style), in the ranking's colours too (its blue-to-red title bar, its gold).
 boots the arcade board; **Game options** has the arcade board's own
 settings: region (English or Japanese text), free play, difficulty and
 the game and continue times; **Settings** has fullscreen, widescreen, a frame
-counter, the volume and the menu's music (saved in `save/settings.ini`);
+counter, the water (Arcade, or Clear: a clearer surface, and you see further
+under water), the volume and the menu's music (saved in `save/settings.ini`);
 **Controls** lists every input with its key and gamepad button: select
 one and press the key or button you want (Esc cancels, Delete unbinds,
 "Reset to defaults" puts them back). In the game, **Esc** (or the

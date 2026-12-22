@@ -1,6 +1,6 @@
 // Reel603's rows in the core's menus (core split phase 3 item 3c): the Game
 // options page (the arcade's settings, with the old program's texts) and
-// Settings' Menu music (played from item 3d). The front end asks for them
+// Settings' Water and Menu music (played from item 3d). The front end asks for them
 // through ui::GameRows; the values live in reel::Options (reel_settings.h).
 // Our code (MIT).
 #pragma once
