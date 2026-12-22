@@ -1169,6 +1169,16 @@ from an empty folder without `--data` (with it there is no ROMs screen).
   a ripple texture; its HUD differs. Not the arcade's look: a picture of
   the port, not a target.
 
+### The area cards in widescreen (2026-12-22; core TECHNICAL 5f)
+- AREA 1 LODGE / CAPE / INLET with CLEAR WEIGHT are **one tile layer**
+  (photograph, bars, words; frame 2560 with the presses above). In 16:9 the
+  sides showed "CLEAR" backwards and torn white strips. Now the bars run on
+  to the edges, the words show once, and the photograph is mirrored beside
+  them (made up: the game has no more of it).
+- Checked headless: the three cards at 16:9 and 21:9; 4:3 byte-equal; the
+  attract to frame 16000 at 16:9 (80 pictures) byte-equal. Not seen: the
+  cards of areas 2 and 3 in a game, and the cards in the window.
+
 ## 15. Bass on core603 (core split phase 3; `src/reel/`, `cmake/reel603.cmake`)
 
 ### 15a. Step 1: the board boots on the core, headless (2026-12-21)
