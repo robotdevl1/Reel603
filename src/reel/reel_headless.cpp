@@ -41,8 +41,8 @@ bool Headless::arg(const std::string& a, const std::function<std::string()>& nex
     return true;
 }
 
-void Headless::scene(m3::Model3&, m3::Scene& s) {
-    if (!s.extras && clear_water) s.extras = std::make_shared<ClearWater>();
+void Headless::scene(m3::Model3& b, m3::Scene& s) {
+    if (clear_water) s.extras = std::make_shared<ClearWater>(b, bass_seen);
 }
 
 ui::LogoBoard Headless::logo_board() { return reel::logo_board(); }

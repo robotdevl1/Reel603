@@ -6,6 +6,8 @@
 // music (a second sound board, reel_module.cpp).
 // Our code (MIT).
 #pragma once
+#include "reel_bass.h"
+#include <memory>
 #include "core/app/game_module.h"
 #include "core/sound/sound_board.h"
 #include "core/video/wide_layout.h"
@@ -104,6 +106,7 @@ private:
     m3::SoundBoard menu_sound;
     bool have_menu_sound = false;
     std::atomic<bool> clear_water{false};                 // Settings' Water (main thread: settings_changed)
+    std::shared_ptr<Bass::Seen> bass_seen = std::make_shared<Bass::Seen>();   // Clear water's (reel_bass.h)
     std::atomic<int> menu_track{-1};
     std::atomic<float> music_gain{1.0f};                  // Settings' music volume, 0..1
     int track_playing = -1;

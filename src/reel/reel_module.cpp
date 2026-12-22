@@ -70,9 +70,9 @@ void Module::settings_changed() {
 }
 
 // game thread: a new 3D scene, before it is built (the scene thread builds it)
-void Module::scene(m3::Model3&, m3::Scene& s) {
+void Module::scene(m3::Model3& b, m3::Scene& s) {
     if (!clear_water) s.extras.reset();
-    else if (!s.extras) s.extras = std::make_shared<ClearWater>();
+    else s.extras = std::make_shared<ClearWater>(b, bass_seen);
 }
 
 // game thread: the menus' music board, from the game's own sound ROMs

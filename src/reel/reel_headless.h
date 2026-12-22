@@ -2,6 +2,8 @@
 // headless.h): Get Bass's --press names (the cabinet's buttons and the
 // rod, reel and stick on the game's own calibration). Our code (MIT).
 #pragma once
+#include "reel_bass.h"
+#include <memory>
 #include "core/app/headless.h"
 
 namespace reel {
@@ -17,6 +19,7 @@ public:
     ui::LogoBoard logo_board() override;
 private:
     bool clear_water = false;                         // --water clear
+    std::shared_ptr<Bass::Seen> bass_seen = std::make_shared<Bass::Seen>();
     float rx = 0, ry = 0, reel = 0, sx = 0, sy = 0;   // this frame's presses
 };
 

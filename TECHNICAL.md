@@ -1059,22 +1059,8 @@ from an empty folder without `--data` (with it there is no ROMs screen).
   depths**: the level goes with the way the shape faces (next section).
 - Arcade cuts some in half along a slanted line (CAPE, frame 4300): the
   quad is whole, but the opaque mirrored bank hides part of it.
-- **Clear** draws each as nine faint copies over a small disc (a blur
-  without touching the shared shader), by the texture's alpha instead of
-  the test: radius 1.0 to 2.8 units, together hiding 0.85 to 0.45 of what
-  is behind, from the surface to 80 deep. They go to the end of the
-  surface's viewport's translucent list, drawn first, so the surface still
-  lies over them; the cut-outs are collapsed to a point. Copies are moved
-  60 units nearer along the lines of sight (same place on the screen), so
-  the mirrored bank does not cut them. The new vertices stay the
-  instance's own, for the motion smoothing.
-- **The underside** (user, 2026-12-22): a polygon has one alpha, so each
-  quad is cut into 16 level bands, whole down to 0.3 of its height, then
-  thinning (smoothstep) to 0.3 of itself at the bottom of the screen's
-  up and down. No band shows at 6x, with MSAA or motion smoothing.
-- Bands whose copies would be under 0.05 use five (the middle, the outer
-  four): the shader drops translucent pixels under 1/32: more copies or a fainter
-  shape would lose its edges (nine at 0.45 are 0.064 each).
+- Clear softened them for a day (blurred, faded by level); replaced by the
+  real bass (next sections, 2026-12-22). `soften_shapes` is gone.
 
 ### The real bass during the cast (studied 2026-12-22, LODGE, headless)
 - **The shapes are the real bass.** The game keeps 15 fish in RAM, 0x39c
@@ -1090,9 +1076,6 @@ from an empty folder without `--data` (with it there is no ROMs screen).
   level. Facing one way (matrix x scale +20) the quad's middle is 25 units
   down, the other way (-20) 77.5: the model turned half round, its offset
   with it. Each fish is shown for ~120 frames, then hidden for a while.
-- So **Clear's blur and fade by "depth" (`soften_shapes`) really go by the
-  facing**: fish facing one way are drawn fainter (0.45) than the other
-  (0.85). To be put right with the real y, or with the item below.
 - **The bass models are in reach during the cast.** In a lure view (frame
   4900) the bass are sent as culling nodes of fixed address: a near one a
   body (`065ff4`, model `0dadcc2`, or `04d326`, a mesh in polygon RAM) and
@@ -1101,13 +1084,50 @@ from an empty folder without `--data` (with it there is no ROMs screen).
   checked and the bass's textures (`10d810`, `10da00`, `1e9a08`) are the
   same at frame 4200 (cast) as at 4900; both texture sheets are equal
   whole. Only the nodes' links and matrices (display list) are missing.
-  Not found: which model goes with which fish (size or kind), and the
-  model's scale and forward axis.
+  The models have scale 1. Not found: whether the middle and the far
+  model go by distance alone or by the fish too.
+- The table's address is the same in LODGE, CAPE and INLET (15, 15 and 13
+  fish). At `0x139ff8` two addresses: the second record's link
+  (`0x13a370`) and the last's, 0x39c apart each, so the count is known.
 - Models of 19 small parts (nodes `058b1a`-`058f8e`, four sets) near the
   bed, sent in the cast view too, are not in the fish table (crayfish by
   their parts and place: a guess).
-- To draw them: `SceneExtras::built` has only the scene; the fish table is
-  in main RAM, so the positions must be copied with the frame's memories.
+
+### The real bass drawn in Clear (2026-12-22; `src/reel/reel_bass.*`)
+- User's choice (A of ROADMAP 3 step 2). `ClearWater` is made anew for each
+  scene and copies the fish table on the game thread; the scene walk draws
+  each fish as the game's **far model** through core's `SceneDraw::draw`
+  at the end of the world's first viewport (priority 1; all of them have
+  the same world -> view matrix), and the game's shapes are left out.
+- The model is 16 culling nodes: the front `04fbfa`, body pieces `04fc1c`,
+  `04fc3e`, `04fc60`, `04fc82`, the tail `04fca4`, eyes and fins. Their
+  places were measured from the game's own straight body at frame 4900
+  (`M3_PRINT_MODELS`). The tail beat (four joints, a turn in 50 frames) is
+  ours: the game's joint angles are not sent during the cast.
+- **When**: a shape was sent in the last 180 frames and the eye is above
+  the water. All fish show all the time; the arcade shows each ~2 s, then
+  hides it.
+- **Size** x1.5 (user, from pictures of 1, 1.5 and 2). **Depth**: the fish
+  get a viewport of their own whose fog is the water's colour, and each
+  takes 0.25 (surface) to 0.7 (150 deep) of it by the vertices' light
+  modifier (sixteenths). Drawn 60 units nearer along the line of sight,
+  for the mirrored bank, as the shapes were.
+- No table (an odd address, `--from-3d`): the game's shapes stay as they are.
+- Looked at headless: LODGE, CAPE, INLET, the attract's HOW TO PLAY
+  (the game sends no shapes there: no fish), under water (unchanged), MSAA with motion smoothing. 4300 frames headless take
+  ~0.8 s more than Arcade on the laptop. Not seen in the window's fishing.
+
+### The bass's missing body pieces (2026-12-22, a fault put right in core)
+- Two of the six body pieces of the middle and the far bass (`04fc60`,
+  `04fca4`; `0540fc` likewise) start with a vertex shared with the polygon
+  before the model, and the walk dropped such models whole (as MAME does):
+  **distant bass had gaps in the tail in Arcade too**. Supermodel notes the
+  same of this game.
+- The vertex meant is the last polygon's of the model stored just before,
+  the piece's own lower detail level: it is found through the node's table
+  of levels (core TECHNICAL 2o). Arcade: 20 of 21 frames byte-equal to the
+  build before, the other (4900) has distant bass. The old `src/video/`
+  (`SegaBass`, `bass_headless`) still drops them.
 
 ### The linked footage
 - youtube NPwK7-k8Q64 is "Sega Bass Fishing (PC) Playthrough", 4 h 20 min:

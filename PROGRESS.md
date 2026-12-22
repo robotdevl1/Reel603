@@ -11,23 +11,20 @@ of every task rewrite the Hand-over block (CLAUDE.md "How to work" 1); the
 old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
-**Hand-over (2026-12-22, twenty-fifth): start here.**
-Branch **`main`** (not pushed; core603 still at `f48ea2d` in `core/`, not
-pushed). **Study only, no code changed** (ROADMAP 3 step 2 a and b;
-TECHNICAL 14 "The real bass during the cast"): the cast view's shapes are
-the 15 real bass (table at RAM `0x13a044`, 0x39c each; heading at +0x0e),
-at their true x and z but not their depth; the bass models and textures
-are loaded during the cast. **Found wrong**: Clear's blur by depth goes by
-the way a fish faces, so half of them are too faint. Checked headless in
-LODGE only.
-**Next** (waits on the user's choice): **A** (proposed) draw the real bass
-models under the surface in Clear, by plan first (core must hand the fish
-table to `SceneExtras::built`); first find the far model's scale and
-forward axis and which model goes with which fish. **B**: keep the shapes,
-softened by the true depth from the table. Test run: `--press
-2000:coin,2100:cast,2400:cast,2700:cast,3600-3630:cast,4210-4240:cast,4650-5000:reel`,
-4200 the cast, 4900 a bass by the lure.
-**Waits on the user**: how Clear water and its fish look in play (the numbers are at the top of `reel_water.cpp`); Android with a pad (`adb install -r build-android-app/reel603.apk`, a
+**Hand-over (2026-12-22, twenty-sixth): start here.**
+Branch **`main`** (not pushed; core603 at `d1f2f36` in `core/`, not pushed).
+**The real bass under the surface in Clear water** (ROADMAP 3 step 2 done;
+TECHNICAL 14 "The real bass drawn in Clear"): `src/reel/reel_bass.*`, the
+shapes' softening removed. **A fault put right in core603**: distant bass
+had gaps in the tail, in Arcade too (TECHNICAL 14 "The bass's missing body
+pieces"). Checked headless in LODGE, CAPE, INLET and the attract;
+core603_tests pass. Not checked: fishing in the window (scripts do not
+reach it), the SER8, Android, Windows, Cab603 on this core (its `regress`
+before it takes the bump).
+**Next**: ask the user which: ROADMAP 3 step 3 (a modern water shader; a
+plan first), or the "Left" of ROADMAP 2 step 3 (the faint blue round the
+weeds' tips; a moving backdrop).
+**Waits on the user**: how Clear water and its fish look in play (numbers at the top of `reel_water.cpp` and `reel_bass.cpp`; all fish show all the time, the arcade shows each now and then); Android with a pad (`adb install -r build-android-app/reel603.apk`, a
 game, the recompiler's speed; the log by Wi-Fi debugging, `adb pair` /
 `adb connect`, while the pad holds the USB port); the MIR "out of range"
 warnings in the app's `log.txt` (the PC's too?) can be looked at then;

@@ -47,7 +47,7 @@ add_library(reel603_game STATIC
   src/reel/reel_cabinet.cpp
   src/reel/reel_settings.cpp
   src/reel/reel_rows.cpp
-  src/reel/reel_backdrop.cpp src/reel/reel_water.cpp
+  src/reel/reel_backdrop.cpp src/reel/reel_water.cpp src/reel/reel_bass.cpp
   src/reel/reel_font.cpp
   src/reel/reel_look.cpp
   ${ROMSETS_C}

@@ -181,10 +181,10 @@ credits), whose darker, more opaque teal water is not the arcade's look.
    blurred; Clear only; TECHNICAL 14 "The fish shapes"). **(a) and (b)
    answered 2026-12-22** (TECHNICAL 14 "The real bass during the cast"):
    the shapes are the real 15 bass (true x and z, not their depth), and the
-   bass models and textures are loaded during the cast. To choose (user):
-   **A** the real bass models drawn under the surface at their true place
-   and depth in Clear (proposed), or **B** the shapes kept, softened by
-   the true depth. The plan: In the cast view the game
+   bass models and textures are loaded during the cast. **Done
+   2026-12-22** (user's choice A): the real bass drawn under the surface at
+   their place, depth and heading, x1.5 (TECHNICAL 14 "The real bass drawn
+   in Clear"). The plan: In the cast view the game
    sends only the mirrored world (the reflection), the surface and small
    dark-blue fish shapes: no lake bed, no bass models. Find out (a) what
    the blue shapes are and whether they follow the real bass, (b) whether
