@@ -17,9 +17,7 @@ GitHub's `tile_wait` and `real3d_pingpong` (off here) with the colour offsets
 and `photo_sides` of the last task. Get Bass before and after: RAM, sound and
 pictures byte-equal, a game to 4200 and the attract to 4600; core's tests
 pass. The app on the phone is the build before the merge (the same picture).
-Not done: Cab603's bump to this core (its `sb` and `scud_medium` recordings
-change at frame 3000, a fade to black now drawn: look, then
-`regress.sh --accept`); the Windows and Linux packages are older.
+Cab603 has taken this core too, its recordings accepted. Not done: the Windows and Linux packages are older.
 **Next**: Reel603's own regression runs (ROADMAP 1 item 6): a
 `tools/dev/regress.sh` as Cab603's (`../Cab603/tools/dev/regress.sh`, ours;
 `core/tools/dev/regress_compare.py` compares): scripted runs into fishing
@@ -28,6 +26,25 @@ recording in `ref/regress/` (not in git), the runs side by side; and the
 `JIT_RACE` in `core603.conf` for `jit_exact.sh`, which should also take a
 build folder (TECHNICAL 15m). First: `cat ../Cab603/tools/dev/regress.sh
 core603.conf`.
+**To take: core603's new renderer** (from Cab603, 2026-12-22), after the regression runs
+below, recorded on the present core, so that they show what the bump changes.
+core603 `bd49da3` (its `main`, pushed; released in Cab603 v0.2.0) has the renderer's
+new effects. How each works, costs and is switched: `core/docs/TECHNICAL.md` 5h-5o after
+the bump (before it: `../Cab603/core/docs/TECHNICAL.md`); the `M3_*` switches to try them on a
+`.pic`: `../Cab603/.claude/skills/video-debug/SKILL.md`.
+- **Comes with the bump**: 3D resolution (5i), ambient occlusion (5j, off), two frames in
+  work (5l, faster), HDR (5m, off), Settings' Quality and Back to the title with "Quit?" (5o).
+- **Asks for the game's code**: live shadows (5k: `Scene::shadow`, `mark_caster`, in
+  `SceneExtras::built`); the game's own picture rows in Quality (`GameRows::set_quality`,
+  `quality_is`, `keep_quality`, `restore_quality`); an engine slider (`BoardHooks::engine_samples`).
+  Cab603's: `src/games/daytona/race_extras.*`, `src/games/cab_rows.*`.
+- **Changed**: bloom is off by default and at every Quality level (the maintainer).
+- **Here**: this game's program compiles against it unchanged (built in a scratch folder; not
+  run, no picture looked at). To look at: ambient occlusion with the water, weeds and the
+  HUD's 3D; bloom now off for new players, though its glow was tuned here (TECHNICAL's "Bloom
+  was wrong here"): the maintainer's to say whether this game keeps it on; whether
+  Water belongs in Quality; `bloom_help`-like words for the new rows (`ui::ProgramText`).
+
 **Waits on the user**: the mouse rod in the hand (its speed: `MOUSE_REACH` in `reel_cabinet.cpp`); the title's movement (`motion`, `ripple`, `sway` in `reel_backdrop.cpp`); how Clear and Enhanced water and the fish look in play (numbers at the top of `reel_water.cpp` and `reel_bass.cpp`; all fish show all the time, the arcade shows each now and then); Android with a pad (`adb install -r build-android-app/reel603.apk`, a
 game, the recompiler's speed; the log by Wi-Fi debugging, `adb pair` /
 `adb connect`, while the pad holds the USB port); the MIR "out of range"
