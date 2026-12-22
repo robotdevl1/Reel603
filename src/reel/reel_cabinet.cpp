@@ -1,5 +1,5 @@
 // Get Bass's cabinet on the core's controls (reel_module.h; TECHNICAL 15f):
-// its actions (the old program's src/ui/bindings.cpp, same names and
+// its actions (the first program's src/ui/bindings.cpp, branch old-program, same names and
 // defaults) and their values turned into the board's bytes (the old
 // apply() in src/main.cpp). Our code (MIT).
 #include "reel_module.h"

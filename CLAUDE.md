@@ -10,14 +10,13 @@ never whole. Nothing important may live only in a conversation.
 
 ## The project
 
-A native Linux port of **Get Bass: Sega Bass Fishing (Upright)** (Sega Model 3
+A native port (Linux, Windows, Android) of **Get Bass: Sega Bass Fishing (Upright)** (Sega Model 3
 **Step 1.0**, 1997; MAME set `getbassur`, parent `bassdx`) that can be
 **shared**: the project holds only our own code and the player brings their
-own ROMs. Our PowerPC 603e interpreter and model of the board; the Real3D's
-3D and the tile generator's 2D drawn by **our own Vulkan renderer** (any
+own ROMs. The board (PowerPC 603e interpreter and recompiler) is **core603**
+(`core/`, ours, shared with Cab603); the Real3D's 3D and the tile generator's 2D drawn by **our own Vulkan renderer** (any
 resolution, widescreen); **SDL3** for window, sound and controls. The plan
-for what comes next (Cab603's pieces, Android, menus from the game, water,
-a new name): `docs/plans/ROADMAP.md`.
+for what comes next: `docs/plans/ROADMAP.md`.
 
 The user's zip `roms/bass.zip` **is** MAME's `getbassur` (TECHNICAL 1); it
 lacks only the billboard's Z80 ROM `epr-18022` (not needed).
@@ -57,34 +56,29 @@ home paths), never a `PROMPT.md`. Our code is MIT (holder "robotdevl1").
 
 | Path | What |
 |---|---|
-| `src/cpu/` | PowerPC 603e interpreter (rule `cpu-board`) |
-| `src/board/` | Model 3 board: map, IRQs, MPC106, 53C810, Real3D DMA, JTAG, EEPROM, RTC, I/O (rule `cpu-board`) |
-| `src/video/` | tile generator, scene walk, Vulkan renderer, `shaders/` (rule `video`) |
-| `src/sound/` | 68000 (Musashi) + SCSP (rule `sound`) |
-| `src/ui/`, `src/main.cpp` | front end, settings, bindings, logo; the window `SegaBass` (rule `ui`) |
-| `src/tools/` | `bass_headless` (no window; `--gpu` pictures), `press.h` input scripts |
-| `core/` (submodule: core603), `src/reel/`, `cmake/reel603.cmake`, `core603.conf` | Reel603 on core603 (core split phase 3; TECHNICAL 15): `reel603_headless`, the window `reel603` in `build-core/` |
+| `core/` (submodule: core603) | the Model 3 board, CPU and recompiler, video, sound, front end, app shell (`core/src/core/`), and tools (`core/tools/`: `romtool.py`, Windows, Android builds) (rule `core`) |
+| `src/reel/`, `src/reel_main.cpp`, `src/reel_headless_main.cpp` | Get Bass's part: module, cabinet, settings, look, water, fish (rule `reel`; TECHNICAL 15) -> `build/reel603` (window), `build/reel603_headless` |
+| `cmake/reel603.cmake`, `core603.conf` | the build; what core's tools need to know of this game |
 | `src/reel/android/`, `tools/dev/make_icon.py` | the Android app's part (id, activity, name, icon; the icon made by the script; TECHNICAL 15j) |
-| `tools/romtool.py` | zip -> `data/*.bin` (chips by CRC) |
+| `tools/romsets.json` | the set's chips by CRC (built into the program) |
 | `tools/mame/`, `tools/dev/` | MAME Lua (`shots.lua`, `trace.lua`, `pcs.lua`, `dump.lua`); `vpad.py` (a uinput pad for Supermodel) |
 | `tools/package/`, `tools/build_ubuntu24.sh` | Reel603's packages (Linux; `PLAY-windows.txt` for core's `build_windows.sh`) -> `dist/` |
+| branch `old-program` (local) | the first program (`SegaBass`, `bass_headless`; TECHNICAL 15k), before core603 |
 | `docs/HISTORY.md`, `docs/plans/` | finished work by stage; plans for big work |
-| `assets/fonts/` | Outfit (OFL), embedded at build time |
-| `roms/`, `data/`, `build/`, `build-core/`, `build-win/`, `build-android*/`, `cache/`, `out/`, `save/`, `ref/`, `dist/`, `SegaBass` | not in git |
+| `roms/`, `data/`, `build/`, `build-win/`, `build-android*/`, `cache/`, `out/`, `save/`, `ref/`, `dist/` | not in git |
 
 ## Core commands
 
 ```
-./build.sh                                         # roms -> data/, build/, ./SegaBass
-cmake --build build --parallel 2>&1 | grep -E "error|warning:"   # rebuild, errors only
-build/bass_headless --frames 3600 --shot-every 300 --out out/t1          # 2D layers only
-build/bass_headless --frames 4200 --no-sound --press 2000:coin,2100:cast,2400:cast,2700:cast,3600-3630:cast \
-  --shot 4200 --gpu 640x360 --wide --out out/g     # into fishing at the LODGE; GPU picture
-timeout 60 ./SegaBass --windowed --size 960x540 --frames 1500   # a short window test
+./build.sh                                         # roms -> data/getbassur/, build/reel603
+ninja -C build 2>&1 | grep -E "error|warning:"     # rebuild, errors only
+P=2000:coin,2100:cast,2400:cast,2700:cast,3600-3630:cast      # into fishing at the LODGE
+build/reel603_headless --save out/g/s --frames 4200 --no-sound --press $P --shot 4200 --gpu 640x360 --wide --out out/g
+timeout 40 build/reel603 --save out/w --size 960x540          # a short window test (M3_UI_SCRIPT, M3_UI_SHOTS: rule core)
 tools/build_ubuntu24.sh                            # Reel603 package (shareable) -> dist/Reel603.tar.gz
 core/tools/build_android.sh --app                  # Android APK -> build-android-app/reel603.apk (no --app: ARM64 reel603_headless)
 core/tools/build_windows.sh --package              # Windows (MinGW) -> dist/Reel603-win64.zip; core/tools/dev/win_check.sh under Wine
-cmake -S . -B build-core -G Ninja -DREEL_CORE=ON && ninja -C build-core reel603 reel603_headless   # on core603 (submodule core/; -DCORE_DIR=../core603 to change both)
+cmake -S . -B build -DCORE_DIR=../core603          # to change core and game together
 ```
 More: the rule for the area being edited; the skills.
 
@@ -124,9 +118,12 @@ More: the rule for the area being edited; the skills.
 - MAME's `init_bass` sets `m_step15_with_mpc106`: the **MPC106** layout and
   the 53C810 at `0xF9000000`, though Step 1.0 (66 MHz).
 - On the Upright the game starts with **cast** (IN2 bit 0), not start.
-- Headless runs repeat exactly (fixed RTC; `BASS_RTC=0` for the host's);
-  the window's do not.
-- `bass_headless` shots are the tile layers only; `--gpu WxH` for the 3D.
+- Headless runs repeat exactly (fixed RTC; `--rtc 1764590400` and
+  `M3_NEW_EEPROM=1` with a new `--save` to equal `ref/baseline/`:
+  TECHNICAL 15b); the window's do not.
+- `reel603_headless` shots are the tile layers only; `--gpu WxH` for the 3D.
+- A git tag shows in the program's version (`git describe --tags`): tag
+  releases only.
 - Looks and speed are aimed at the user's Beelink SER8 (Radeon 780M,
   Bazzite); keep this laptop (Intel HD 620) working.
 - Python here has `python-pillow` and `python-numpy`; `magick` and ffmpeg too.

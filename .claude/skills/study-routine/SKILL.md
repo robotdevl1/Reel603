@@ -8,9 +8,9 @@ The context is the cost: never dump or read a whole listing or a long log.
 
 1. Look in TECHNICAL 12 ("Game program facts") first.
 2. Find the place by behaviour, with a one-line answer:
-   - I/O reads / writes with the pc: `BASS_LOG_IO_FRAMES=A-B build/bass_headless ... 2>&1 | sort | uniq -c | sort -rn | head`
-   - sound commands: `BASS_LOG_UART=1 ... | head`
-   - where the CPU runs: `--pcs A-B` (-> `OUT/pcs.txt`), MAME's `pcs.lua` to compare
+   - I/O reads / writes with the pc: `M3_IO_LOG=A-B build/reel603_headless ... 2>&1 | sort | uniq -c | sort -rn | head`
+   - sound commands: `M3_LOG_UART=1 ... | head`
+   - where the CPU runs: `--pc-hist FRAME` (the PC at each slice's end from that frame on); who touches an address: `--watch`, `--break PC`, `M3_RAM_WATCH=ADDR[,LEN]`
    - a routine: `--dump-ram out/r.bin`, then `unidasm -arch powerpc -basepc ADDR`
      on a cut of it (`dd`), 20-40 lines at most.
    Always end such pipelines with a count, `head` or `tail`.

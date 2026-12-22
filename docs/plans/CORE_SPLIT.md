@@ -2,7 +2,7 @@
 
 The user chose (2026-12-20) ROADMAP 0's **option 3**: the game-independent
 half of `../Cab603` becomes a core of its own; Cab603 keeps the racing
-games, this project (to be renamed: ROADMAP 4) the fishing game; each has
+games, this project (Reel603) the fishing game; each has
 its own name, menus, releases and Android app. A "cartridge shelf"
 collection app (Mario All-Stars style) may follow on top (phase 5).
 Android: a game controller only, no touch buttons (user, 2026-12-20).
@@ -110,7 +110,8 @@ Each step one commit, gate passed.
 ## Phase 3: Bass on the core (medium)
 
 In this repo (renamed when the user decides; history kept). The old
-`src/` (cpu, board, video, sound) is retired once the gate below passes.
+`src/` (cpu, board, video, sound) is retired once the gate below passes
+(**done 2026-12-22**, TECHNICAL 15k; `build-core/` below is now `build/`).
 1. **Step 1.0 in the core** (**done 2026-12-21**, core603 1598e5a;
    TECHNICAL 15a: boots, attract and game reached, two RAM bytes and the
    3D's look differ): Bass's set in a `romsets.json`

@@ -22,6 +22,7 @@ the billboard ROM.
 2. CPU trace: `-debug -debugger none -autoboot_script ../tools/mame/trace.lua`
    (env `TRACE_FILE`; 2.6 M lines a second: diff in a subagent, keep only
    the first divergence). Unique PCs: `tools/mame/pcs.lua` (`PCS_FROM`,
-   `PCS_TO`, `PCS_FILE`) against ours `--pcs A-B`.
+   `PCS_TO`, `PCS_FILE`); ours: `M3_PC_FILE=FILE` with `--pc-hist 0` (the PC
+   and cycle count at each slice's end, not every PC).
 3. MAME's Real3D has no translucency for the water and runs from the
    host's clock (runs do not repeat): compare the look with Supermodel.

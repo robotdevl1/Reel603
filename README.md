@@ -1,7 +1,7 @@
 # Reel603
 
-(formerly SegaBassNative.) A native Linux port of **Get Bass: Sega Bass Fishing** (Sega Model 3, 1997),
-in progress. The game's PowerPC program runs natively inside a model of
+(formerly SegaBassNative.) A native port of **Get Bass: Sega Bass Fishing** (Sega Model 3, 1997)
+for Linux, Windows and Android, in progress. The game's PowerPC program runs natively inside a model of
 the Model 3 board; the 3D is drawn by a modern Vulkan renderer at any
 resolution, widescreen included; SDL3 gives the window, sound and controls.
 
@@ -16,35 +16,31 @@ the ROMs, files made from them, or the compiled game.
 
 Linux with CMake, Ninja or make, a C++20 compiler, Python 3, SDL3, a
 Vulkan 1.3 driver and `glslc` (shaderc). The Vulkan headers are fetched if
-missing.
+missing. The Model 3 board itself is [core603](https://github.com/robotdevl1/core603),
+the core Reel603 shares with Cab603, a submodule: clone with `--recursive`
+(`build.sh` fetches it if you did not).
 
 ```
 mkdir -p roms && cp /path/to/getbassur.zip roms/
 ./build.sh
-./SegaBass            # fullscreen; ./SegaBass --windowed for a window
+build/reel603         # build/reel603 --size 1280x720 for a window
 ```
 
-The first build also runs the attract mode once (about a minute) to take
-the game's logo for the menu (`data/logo.png`).
+Or build without the ROMs, and give the program your zip on its ROMs
+screen. The first start makes the menu's logo, letters and picture from
+the game (a few seconds).
 
-## Reel603 on core603 (the new program, being finished)
-
-The same game on [core603](https://github.com/robotdevl1/core603), the
-Model 3 core it shares with Cab603: the PowerPC code translated to native
-code, the program reads your zip itself, and it builds for Windows too.
-Clone with `--recursive` (or `git submodule update --init`), then:
+Packages:
 
 ```
-cmake -S . -B build-core -G Ninja -DREEL_CORE=ON && ninja -C build-core reel603
-build-core/reel603               # put getbassur.zip in roms/ first, or give it on its ROMs screen
-tools/build_ubuntu24.sh          # a package for any Linux (glibc 2.38+), in a container: dist/Reel603.tar.gz
+tools/build_ubuntu24.sh                  # any Linux (glibc 2.38+), in a container: dist/Reel603.tar.gz
 core/tools/build_windows.sh --package    # Windows, cross-compiled with MinGW-w64: dist/Reel603-win64.zip
-core/tools/build_android.sh --app        # Android (ARM64, a game pad; not yet tried on a phone): build-android-app/reel603.apk
+core/tools/build_android.sh --app        # Android (ARM64, a game pad): build-android-app/reel603.apk
 ```
 
-The packages hold no part of the game (each build checks it): the player
-puts their own zip in the package's `roms/` and the program makes its
-data from it at the first start.
+They hold no part of the game (each build checks it): the player puts
+their own zip in the package's `roms/` and the program makes its data
+from it at the first start.
 
 ## The menu
 
@@ -79,9 +75,9 @@ can.
 
 | | Keyboard | Gamepad |
 |---|---|---|
-| Rod | arrow keys (or M: mouse) | left stick |
-| Reel | Space (or right mouse button) | right trigger |
-| Cast | Z (or left mouse button) | A |
+| Rod | arrow keys | left stick |
+| Reel | Space | right trigger |
+| Cast | Z | A |
 | Select | X | B |
 | Lure stick | arrow keys | right stick |
 | Start (= cast) / coin | 1 / 5 | A / Back |

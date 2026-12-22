@@ -3,6 +3,12 @@
 Every finding with where it came from. Our own words; MAME 0.289 source
 (`ref/mame-src`) unless said otherwise.
 
+**Paths:** sections 1-14 began with the first program (`SegaBass`,
+`bass_headless`, the `BASS_*` switches), removed on 2026-12-22 (15k). A
+path `src/cpu`, `src/board`, `src/video`, `src/sound`, `src/ui` or
+`src/tools` there means the branch `old-program`; the same part of the
+program today is in `core/src/core/`. `build-core/` is now `build/`.
+
 ## 1. The ROM set (MAME 0.289 `-listxml`)
 
 `roms/bass.zip` (35 files) is MAME's **`getbassur`** "Get Bass: Sega Bass
@@ -28,7 +34,7 @@ a light-up sign on the cabinet, not needed by the game.
 0x800000 + bank*0x800000, where bank = `(~written) & 0xF` of the byte
 written to `0xF0100008` (sys reg 0x08, top byte); reset bank 0.
 
-### 1a. `data/` (made by `tools/romtool.py`)
+### 1a. `data/` (made by the first program's `tools/romtool.py`; now `core/tools/romtool.py`, `data/getbassur/`)
 
 - `crom.bin` 8 MB = CPU `0xFF800000-0xFFFFFFFF`, big-endian bytes. Each 64-bit
   word takes 16 bits from each of four chips (.20 high ... .17 low); each
@@ -497,9 +503,9 @@ right reel).
 Since 2026-12-21 it packs **Reel603** (the program on core603), not the
 old `SegaBass`: TECHNICAL 15i. Inside `ubuntu:24.04` (apt: g++, cmake,
 ninja, python3, libvulkan-dev, glslc, SDL3's X11/Wayland/PipeWire/Pulse/
-ALSA/udev/dbus headers) CMake builds `reel603` with `-DREEL_CORE=ON
--DD2_FETCH_SDL=ON` (SDL 3.2.26 static, libstdc++/libgcc static) into
-`build-core/ubuntu24`, then packs `dist/Reel603/` (no game data by
+ALSA/udev/dbus headers) CMake builds `reel603` with
+`-DD2_FETCH_SDL=ON` (SDL 3.2.26 static, libstdc++/libgcc static) into
+`build/ubuntu24`, then packs `dist/Reel603/` (no game data by
 default). The program needs only libvulkan.so.1, libm, libc (glibc 2.38)
 at run time. The container sees the project folder only, the `core/`
 submodule included.
@@ -1261,7 +1267,8 @@ from an empty folder without `--data` (with it there is no ROMs screen).
 
 ### 15a. Step 1: the board boots on the core, headless (2026-12-21)
 
-Built apart from the old program: `cmake -S . -B build-core -G Ninja
+(Since 15k `./build.sh`, or `cmake -S . -B build -G Ninja`; then:) built
+apart from the old program: `cmake -S . -B build-core -G Ninja
 -DREEL_CORE=ON && ninja -C build-core reel603_headless` (core603 is the
 submodule `core/`, pinned; `git submodule update --init`;
 `-DCORE_DIR=../core603` builds against the working checkout) (the root CMakeLists.txt includes `cmake/reel603.cmake`
@@ -1387,7 +1394,7 @@ the RAM (`--dump-ram`) compared with `cmp`:
   blocks checked, 0 failed. Across a power on (`M3_REBOOT_AT=1500`, 3200
   frames): **exact**.
 - `core/tools/dev/jit_exact.sh` does not run here as it is: it takes the
-  tool from `build/` (ours is in `build-core/` until the old build goes) and
+  tool from `build/` (where ours is too since 15k) and
   `JIT_RACE` from `core603.conf` (ours has `RACE`). The commands above
   are its steps by hand.
 
@@ -1534,8 +1541,8 @@ Each checked in the real program, nothing of Bass's own needed for it:
   fast as it can) on this laptop's Intel HD 620, 24 run late. The scene thread and the
   recompiler's threads run as in Cab603.
 - **Windows** (`core/tools/build_windows.sh --package`, MinGW-w64):
-  `CMakeLists.txt` turns `REEL_CORE` on by default for Windows (the old
-  program builds for Linux only) and `core603.conf` names the Windows
+  `CMakeLists.txt` turned `REEL_CORE` on by default for Windows (the old
+  program built for Linux only; both gone since 15k) and `core603.conf` names the Windows
   `PLAY.txt` (`WIN_PLAY`) and the Linux build folder for Wine's checks
   (`LINUX_BUILD=build-core`, a new key of the core's `win_check.sh`).
   `dist/Reel603-win64.zip` 3.1 MB, checked as the Linux one. **Found:**
@@ -1576,7 +1583,7 @@ Each checked in the real program, nothing of Bass's own needed for it:
   line, splashes, on lake water with wave bands; 64 x 64 pixels in the
   66 dp safe circle, one vector square per pixel. `--preview F.ppm` shows
   it as a launcher does.
-- **CMake.** `CMakeLists.txt` turns `REEL_CORE` on by default for
+- **CMake.** `CMakeLists.txt` turned `REEL_CORE` (gone since 15k) on by default for
   Android too (the core's `build_android.sh` passes no options of ours);
   `cmake/reel603.cmake` on Android makes `reel603` a shared library
   `libmain.so` (SDL's Java activity loads it and calls our `main` through
@@ -1605,3 +1612,24 @@ Each checked in the real program, nothing of Bass's own needed for it:
   with a pad, the recompiler's speed; the headless program over `adb`
   against the PC's pictures. Bass's controls on a pad come from the core
   (TECHNICAL 15f); there are no touch buttons (user, 2026-12-20).
+
+### 15k. The first program removed (2026-12-22; ROADMAP 4)
+
+- **Gone:** `src/cpu`, `src/board`, `src/video`, `src/sound`, `src/ui`,
+  `src/tools`, `src/main.cpp` (`SegaBass`, `bass_headless`), and the copies
+  core603 has: `assets/fonts`, `tools/embed.cmake`, `tools/romtool.py`.
+  All on the local branch `old-program` (a branch, not a tag: the version
+  shown on the title is `git describe --tags`, which would name the tag).
+- **The build:** the root `CMakeLists.txt` includes `cmake/reel603.cmake`
+  with no switch (`REEL_CORE` is gone) into `build/` (`build-core/` is
+  gone from the docs and `core603.conf`). `build.sh` fetches the
+  submodule, unpacks a zip newer than `data/getbassur/`, builds; without a
+  zip it still builds (the program reads the zip itself). From clean: 2 min
+  11 s on this laptop (i5, 4 threads).
+- **Checked:** the scripted game of 15b to frame 6000, the tool of the
+  commit before against the new one: RAM equal to
+  `ref/baseline/game_ram6000.bin`, ten pictures (every 600 frames, 640x360,
+  widescreen) byte-equal.
+- **Lost with it** (nothing in core does the same): the mouse rod (15f);
+  `BASS_SCENE_STATS`, `BASS_DUMP_SHEETS`, `BASS_DUMP_TILEGEN`,
+  `--jukebox` (one piece of music), `--pcs` (unique PCs).

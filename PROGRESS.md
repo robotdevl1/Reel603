@@ -11,25 +11,27 @@ of every task rewrite the Hand-over block (CLAUDE.md "How to work" 1); the
 old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
-**Hand-over (2026-12-22, thirty-first): start here.**
+**Hand-over (2026-12-22, thirty-second): start here.**
 Branch **`main`** (not pushed; core603 in `core/`, not pushed either).
-**The title picture's water moves** (ROADMAP 2 step 3 done; TECHNICAL 13
-"The title picture's water moves", core TECHNICAL 2p): the light overhead,
-the shafts and the motes, drawn by core's `ui.frag` behind the picture; and
-the fish, reeds and rocks ripple, each a layer in its own time. Clip:
-`out/title/title_ripple.mp4`. Cab603
-passes its `regress` on this core, so it can take the bump (not done).
-Not checked: the phone (`build-android-app/reel603.apk` is this build, not
-installed), a real Windows PC.
-**Next**: ask the user: ROADMAP 4 (a new name), Cab603's core bump, or
-something from the lists below.
+**Reel603 is the only program** (ROADMAP 4 done; TECHNICAL 15k): the first
+one (`SegaBass`, `bass_headless`) is on the local branch `old-program`;
+`./build.sh` gives `build/reel603`, and `build-core/` is no longer used.
+RAM and pictures byte-equal before and after; the window, the unit tests, a
+fresh checkout, and the Linux, Windows and Android packages checked to build.
+Not checked: the phone, a real Windows PC, the SER8.
+**Next**: the **mouse rod** (the old `M` key: the mouse moves the rod, left
+button casts, right button reels), the one thing players lost. The old way:
+`git show old-program:src/main.cpp | grep -n mouse`; core's window
+(`core/src/core/app/run.cpp`) gives a game's cabinet no mouse yet, so a
+small hook in core first (Cab603 unchanged), then `reel_cabinet.cpp`; the
+Controls page and README say it. Short plan first (it changes core).
 **Waits on the user**: the title's movement (`motion`, `ripple`, `sway` in `reel_backdrop.cpp`); how Clear and Enhanced water and the fish look in play (numbers at the top of `reel_water.cpp` and `reel_bass.cpp`; all fish show all the time, the arcade shows each now and then); Android with a pad (`adb install -r build-android-app/reel603.apk`, a
 game, the recompiler's speed; the log by Wi-Fi debugging, `adb pair` /
 `adb connect`, while the pad holds the USB port); the MIR "out of range"
 warnings in the app's `log.txt` (the PC's too?) can be looked at then;
 `Reel603-win64.zip` on a real Windows PC and the Linux package on the SER8.
-**Open, small**: menu music without the front end's fade (TECHNICAL 15h); the six arcade settings are not read back from the EEPROM after a game (TECHNICAL 15g); no mouse rod (old `M`) in reel603 (TECHNICAL 15f); the window does not reach fishing with the headless `RACE` presses (TECHNICAL 15i); `core/tools/dev/jit_exact.sh` wants `build/` and
-`JIT_RACE` (TECHNICAL 15d); Supermodel does not start a game from our pad
+**Open, small**: menu music without the front end's fade (TECHNICAL 15h); the six arcade settings are not read back from the EEPROM after a game (TECHNICAL 15g); the window does not reach fishing with the headless `RACE` presses (TECHNICAL 15i); `core/tools/dev/jit_exact.sh` wants a
+`JIT_RACE` in `core603.conf` (TECHNICAL 15d); Supermodel does not start a game from our pad
 presses (TECHNICAL 14).
 
 ## Goal
@@ -43,7 +45,7 @@ and a portable build made in the Ubuntu 24.04 container
 ## The plan (stages; each ends with docs updated and a commit)
 
 0. **Set-up** (done): repo, docs, git identity, MAME reference running.
-1. **ROMs**: `tools/romtool.py`: identify chips by CRC, write `data/` as the
+1. **ROMs**: `core/tools/romtool.py`: identify chips by CRC, write `data/` as the
    board sees it: `crom.bin` (fixed 8 MB at `0xFF800000`), `crom_bank.bin`
    (banked CROM0-2), `vrom.bin` (interleaved video ROM), `snd_prog.bin`
    (68000), `snd_samples.bin`.
@@ -72,7 +74,7 @@ and a portable build made in the Ubuntu 24.04 container
    interpreter kept as the fallback (as in SmashTVNative). **On hold**: the
    interpreter runs at full speed and a build-time translation could not
    be shared (see Decisions); the user decides.
-9. **Package**: `tools/build_ubuntu24.sh` -> `dist/SegaBass/` + tar.gz; an Esc
+9. **Package**: `tools/build_ubuntu24.sh` -> `dist/Reel603/` + tar.gz; an Esc
    menu (video, audio, controls), widescreen HUD placement.
 
 ## Decisions and why
