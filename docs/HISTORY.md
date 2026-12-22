@@ -497,7 +497,7 @@ pushed, Cab603's `core/` not bumped). ROADMAP 2 step 1 done, and step 3
 bass taking the lure), mirrored, its blue backdrop painted with the game's
 own caustic texture, gradient, shafts and motes (user's choice, mock-up J2;
 `src/reel/reel_backdrop.*`, TECHNICAL 13 "The title picture built"; core
-TECHNICAL 2i: `title_mirror`, `title_finish`, the logo run past the
+TECHNICAL 2r: `title_mirror`, `title_finish`, the logo run past the
 logo's frame). Checked: headless `--arcade-pieces`, the window's PREPARE,
 title and main menu; Cab603's titles, fonts byte-equal against this core.
 Left (ROADMAP 2 step 3): the checkered strip on the core's title screen,
@@ -908,6 +908,31 @@ button casts, right button reels), the one thing players lost. The old way:
 small hook in core first (Cab603 unchanged), then `reel_cabinet.cpp`; the
 Controls page and README say it. Short plan first (it changes core).
 **Waits on the user**: the title's movement (`motion`, `ripple`, `sway` in `reel_backdrop.cpp`); how Clear and Enhanced water and the fish look in play (numbers at the top of `reel_water.cpp` and `reel_bass.cpp`; all fish show all the time, the arcade shows each now and then); Android with a pad (`adb install -r build-android-app/reel603.apk`, a
+game, the recompiler's speed; the log by Wi-Fi debugging, `adb pair` /
+`adb connect`, while the pad holds the USB port); the MIR "out of range"
+warnings in the app's `log.txt` (the PC's too?) can be looked at then;
+`Reel603-win64.zip` on a real Windows PC and the Linux package on the SER8.
+**Open, small**: menu music without the front end's fade (TECHNICAL 15h); the six arcade settings are not read back from the EEPROM after a game (TECHNICAL 15g); the window does not reach fishing with the headless `RACE` presses (TECHNICAL 15i); `core/tools/dev/jit_exact.sh` wants a
+`JIT_RACE` in `core603.conf` (TECHNICAL 15d); Supermodel does not start a game from our pad
+presses (TECHNICAL 14).
+
+**Hand-over (2026-12-22, thirty-third).**
+Branch **`main`** (not pushed; core603 in `core/`, not pushed either).
+**The mouse rod is back** (TECHNICAL 15l; core TECHNICAL 2q): `M` in play,
+the mouse moves the rod (it aims the cast too), left button casts, right
+reels; a row of the Controls page. Checked in the window with a scripted
+mouse, coin to cast; Cab603 on this core passes its tests and `regress.sh`;
+Windows and Android build. Not checked: a real mouse, the lure in the water
+by mouse, the phone, a real Windows PC.
+**Before core603 is pushed**: its `main` in `../core603` (as GitHub's) has a
+commit that `core/` lacks (`e8cdf44`, `--game SET`), and `core/` has 15 that it
+lacks: merge first (both touch `run.cpp`).
+**Next**: that merge, in `core/` (`git -C core fetch ../../core603 main`,
+`git -C core merge FETCH_HEAD`), then both games built and tested on it
+(Cab603: `cmake -S ../Cab603 -B DIR -DCORE_DIR=$PWD/core`, then in its folder
+`REGRESS_BUILD=DIR tools/dev/regress.sh`), the bump here; no push without
+the user.
+**Waits on the user**: the mouse rod in the hand (its speed: `MOUSE_REACH` in `reel_cabinet.cpp`); the title's movement (`motion`, `ripple`, `sway` in `reel_backdrop.cpp`); how Clear and Enhanced water and the fish look in play (numbers at the top of `reel_water.cpp` and `reel_bass.cpp`; all fish show all the time, the arcade shows each now and then); Android with a pad (`adb install -r build-android-app/reel603.apk`, a
 game, the recompiler's speed; the log by Wi-Fi debugging, `adb pair` /
 `adb connect`, while the pad holds the USB port); the MIR "out of range"
 warnings in the app's `log.txt` (the PC's too?) can be looked at then;

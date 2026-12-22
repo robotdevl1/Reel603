@@ -10,6 +10,8 @@ game's logo is drawn from it for the menu (data/getbassur/logo.png).
 
 Run Reel603.exe (fullscreen at first; the menu's Settings change it), or
 from a command prompt Reel603.exe --size 1280x720 (a window, this time only).
+From LaunchBox, Steam or another front end: Reel603.exe --game getbassur
+--no-menu goes straight into the game, and Esc quits.
 It opens on the menu while the arcade board boots behind it; PLAY shows
 the board: cast (Z or A) to start fishing. Game options set the arcade's
 own settings (region and language, free play: no coin needed, difficulty,

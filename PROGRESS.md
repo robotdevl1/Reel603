@@ -11,22 +11,21 @@ of every task rewrite the Hand-over block (CLAUDE.md "How to work" 1); the
 old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
-**Hand-over (2026-12-22, thirty-third): start here.**
+**Hand-over (2026-12-22, thirty-fourth): start here.**
 Branch **`main`** (not pushed; core603 in `core/`, not pushed either).
-**The mouse rod is back** (TECHNICAL 15l; core TECHNICAL 2q): `M` in play,
-the mouse moves the rod (it aims the cast too), left button casts, right
-reels; a row of the Controls page. Checked in the window with a scripted
-mouse, coin to cast; Cab603 on this core passes its tests and `regress.sh`;
-Windows and Android build. Not checked: a real mouse, the lure in the water
-by mouse, the phone, a real Windows PC.
-**Before core603 is pushed**: its `main` in `../core603` (as GitHub's) has a
-commit that `core/` lacks (`e8cdf44`, `--game SET`), and `core/` has 15 that it
-lacks: merge first (both touch `run.cpp`).
-**Next**: that merge, in `core/` (`git -C core fetch ../../core603 main`,
-`git -C core merge FETCH_HEAD`), then both games built and tested on it
-(Cab603: `cmake -S ../Cab603 -B DIR -DCORE_DIR=$PWD/core`, then in its folder
-`REGRESS_BUILD=DIR tools/dev/regress.sh`), the bump here; no push without
-the user.
+**core603's two lines are one** (TECHNICAL 15m): GitHub's `e8cdf44`
+(`--game SET`, front ends) merged in `core/`; both games built and tested on
+it. `core/`'s `main` now holds all of GitHub's, so it can be pushed when the
+user asks: core603 first, then Reel603 (check both for ROM data and names
+first), then Cab603's own bump.
+**Next**: Reel603's own regression runs (ROADMAP 1 item 6): a
+`tools/dev/regress.sh` as Cab603's (`../Cab603/tools/dev/regress.sh`, ours;
+`core/tools/dev/regress_compare.py` compares): scripted runs into fishing
+(CLAUDE.md's `$P`), arcade and Clear water, RAM and pictures against a
+recording in `ref/regress/` (not in git), the runs side by side; and the
+`JIT_RACE` in `core603.conf` for `jit_exact.sh`, which should also take a
+build folder (TECHNICAL 15m). First: `cat ../Cab603/tools/dev/regress.sh
+core603.conf`.
 **Waits on the user**: the mouse rod in the hand (its speed: `MOUSE_REACH` in `reel_cabinet.cpp`); the title's movement (`motion`, `ripple`, `sway` in `reel_backdrop.cpp`); how Clear and Enhanced water and the fish look in play (numbers at the top of `reel_water.cpp` and `reel_bass.cpp`; all fish show all the time, the arcade shows each now and then); Android with a pad (`adb install -r build-android-app/reel603.apk`, a
 game, the recompiler's speed; the log by Wi-Fi debugging, `adb pair` /
 `adb connect`, while the pad holds the USB port); the MIR "out of range"

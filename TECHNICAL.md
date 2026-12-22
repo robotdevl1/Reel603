@@ -724,7 +724,7 @@ the game.
   The tutorial's backdrop is one flat colour, RGB 37,140,255 at our output,
   39% of frame 10816 (a polygon: `M3_CLEAR_MAGENTA` leaves none).
 - **The title picture built** (2026-12-21; `src/reel/reel_look.cpp`,
-  `reel_backdrop.*`; core TECHNICAL 2i): `ArcadeLook` title frame 10816,
+  `reel_backdrop.*`; core TECHNICAL 2r): `ArcadeLook` title frame 10816,
   mirrored (**not mirrored** since 2026-12-21, the user's choice: the
   fish's body on the left, behind the menu's list), `title_finish` = `reel::title_backdrop` (mock-up J2 of
   `tools/dev/title_backdrop_mock.py` in C++). The backdrop is found as the
@@ -1657,3 +1657,22 @@ Checked in the window with a scripted mouse (`M3_UI_SCRIPT`
 aim at the LODGE with clicks alone, the view following the mouse; `M`, moves
 and clicks in the menus do nothing. Not checked: a real mouse in the hand
 (its speed), the lure in the water by mouse.
+
+### 15m. core603's two lines merged: `--game SET` here too (2026-12-22)
+
+`core/` had 15 commits of ours, GitHub's core603 one (`e8cdf44`, for Cab603's
+issue #4); merged in `core/`. The code joined without a conflict; both had a
+"2i" in core's docs/TECHNICAL: the published one keeps it, our title
+picture's section is now **2r** (older commit messages say 2i).
+Reel603 gains `--game getbassur`, `--no-menu` with Esc to quit, and works in
+its own folder when started from another (core TECHNICAL 2i).
+
+Checked, Reel603: core603_tests; a copy of the program started from an empty
+folder with `--game getbassur --no-menu`: its games and save found beside it,
+the boat at the LODGE drawn at 26 s, Esc ends it; no game made: it stays open
+in the menus (no picture of them taken); an unknown set, or `--data` too,
+ends with a message; the Windows and Android packages build (not run).
+Cab603 on this core: `regress.sh`'s seven races, recompiler = interpreter and
+poll-loop skip = none (3000 frames each, run by hand on this build:
+`jit_exact.sh` always takes the game's own `build/`, whatever
+`REGRESS_BUILD` says), core603_tests, cab603_tests.

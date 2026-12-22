@@ -67,7 +67,9 @@ sun's glints), the volume and the menu's music (saved in `save/settings.ini`);
 one and press the key or button you want (Esc cancels, Delete unbinds,
 "Reset to defaults" puts them back). In the game, **Esc** (or the
 pad's Start) opens the pause menu: resume, settings, back to the menu or
-quit. `--no-menu` goes straight to the game. After **Play** the arcade
+quit. `--no-menu` goes straight to the game, Esc then quits (for LaunchBox,
+Steam or another front end: `reel603 --game getbassur --no-menu`; started
+from another folder, it finds its games beside the program). After **Play** the arcade
 board's boot (a black screen on the cabinet) runs as fast as the machine
 can.
 
