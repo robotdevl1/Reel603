@@ -1047,6 +1047,29 @@ from an empty folder without `--data` (with it there is no ROMs screen).
 - Area choice for tests (free of the 2400 cast that takes it): `--press
   2240-2250:stickright` is CAPE; `stickleft` INLET.
 
+### The fish shapes (2026-12-22; `soften_shapes` in `src/reel/reel_water.cpp`)
+- Each is one VROM model (word 0x91771b, 40 units long): a flat quad
+  facing the camera, texture `tex0 10571c` (128x64, RGB555 + alpha bit),
+  opaque with the alpha test, no fog, in the fish's viewport. The opaque
+  ones are drawn first, so the translucent surface lies over them. Found
+  with `M3_PICK` and `M3_PRINT_MODELS` on a `.pic` of frame 4200.
+- In LODGE, CAPE and INLET (frames 3600-4700) they swim at **two depths
+  only**, about 25 and 78 units under the surface (distance to the
+  surface's plane). Whether they follow the real bass is not known.
+- Arcade cuts some in half along a slanted line (CAPE, frame 4300): the
+  quad is whole, but the opaque mirrored bank hides part of it.
+- **Clear** draws each as nine faint copies over a small disc (a blur
+  without touching the shared shader), by the texture's alpha instead of
+  the test: radius 1.0 to 2.8 units, together hiding 0.85 to 0.45 of what
+  is behind, from the surface to 80 deep. They go to the end of the
+  surface's viewport's translucent list, drawn first, so the surface still
+  lies over them; the cut-outs are collapsed to a point. Copies are moved
+  60 units nearer along the lines of sight (same place on the screen), so
+  the mirrored bank does not cut them. The new vertices stay the
+  instance's own, for the motion smoothing.
+- The shader drops translucent pixels under 1/32: more copies or a fainter
+  shape would lose its edges (nine at 0.45 are 0.064 each).
+
 ### The linked footage
 - youtube NPwK7-k8Q64 is "Sega Bass Fishing (PC) Playthrough", 4 h 20 min:
   the PC port of the Dreamcast conversion ("DC STAFF" in the credits; LINE

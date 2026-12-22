@@ -710,3 +710,19 @@ Windows, Cab603 against this core (its regress not run).
 weeds' tips on the title picture: `src/reel/reel_backdrop.cpp`; then a
 moving backdrop), or ROADMAP 3 step 1 (Settings > Water: Arcade /
 Clear): ask the user which.
+
+**Hand-over (2026-12-22, twenty-second): start here.**
+Branch **`main`** (not pushed; core603 at `f48ea2d` in `core/`, not
+pushed). **Settings > Water: Arcade / Clear** (ROADMAP 3 step 1, done;
+TECHNICAL 14 "Clear water", core docs/TECHNICAL 2n): Clear draws the
+lake's surface more transparent and halves the fog under water; Arcade is
+the default, byte-equal to before (`src/reel/reel_water.*`). Checked
+headless in LODGE, CAPE and INLET; in the window the menu row, its saving
+and the intro; core603_tests pass. Not checked: fishing with Clear in the
+window (scripts do not reach it), areas after the first three, the speed
+on the SER8, Android, Windows, Cab603 against this core.
+**Next**: ROADMAP 3 step 2 (fish seen while casting: study first, what
+the dark-blue shapes are and whether they follow the real bass; start
+from `reel603_headless --dump-3d` at frame 4200 and `M3_PICK`), or the
+"Left" of ROADMAP 2 step 3 (the faint blue round the weeds' tips; a
+moving backdrop): ask the user which.

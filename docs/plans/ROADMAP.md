@@ -176,7 +176,10 @@ credits), whose darker, more opaque teal water is not the arcade's look.
    (TECHNICAL 14 "Clear water"; under water too: half the fog). The plan was: the surface mesh
    (`tex0 009230`, translucent 18/32, facing up) drawn more transparent,
    the game's lake fog lighter on what is below it.
-2. **Fish seen while casting** (study first). In the cast view the game
+2. **Fish seen while casting** (study first). **The look done
+   2026-12-22** (the user's wish: faded into the water with depth, a little
+   blurred; Clear only; TECHNICAL 14 "The fish shapes"); (a)'s "follow the
+   real bass" and (b) are open. The plan: In the cast view the game
    sends only the mirrored world (the reflection), the surface and small
    dark-blue fish shapes: no lake bed, no bass models. Find out (a) what
    the blue shapes are and whether they follow the real bass, (b) whether
