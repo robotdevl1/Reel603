@@ -153,7 +153,8 @@ and 2, `data/logo.png`). To do, as Cab603 10c did for Daytona:
    layer 1 x 240-311, cut on the font's run; mock-ups A-D shown, TECHNICAL
    13 "The ranking's lure icons"); **built** with the user's choice D
    (the lures bare at 2x, every other one turned); the
-   faint blue round the weeds' tips; a moving backdrop (a shader) later.
+   faint blue round the weeds' tips (**done** 2026-12-22, TECHNICAL 13 "The
+   title picture's fogged weeds and rocks"); a moving backdrop (a shader) later.
    To build: core's `ArcadeLook` gains a flip and a game hook on the drawn
    picture (Reel603's backdrop in `src/reel/`), done once when the title
    is made, no per-frame cost; an animated shader could come later.

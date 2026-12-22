@@ -733,6 +733,25 @@ the game.
   picture behind the logo and the menu, the fish facing the list. Not
   checked: Android, Windows; the SER8.
 
+### The title picture's fogged weeds and rocks (2026-12-22)
+
+The blue round the weeds' tips was not only at the edges: the game fogs the
+far weeds and rocks towards the same flat blue as the backdrop (37,140,255),
+so they kept it over the painted water, and the mask by colour distance ate
+blotches out of the far rock. `title_backdrop` now finds each pixel's share
+of that blue and swaps just the share: (blue - 0.4 red - 0.6 green) over the
+backdrop's own value of that, which is 0 for greys and close to it for the weeds' green.
+Measured in frame 10816 at 1920x1080 (medians): far rock 0.87, left rock
+0.80, near rock ~0.4, fish 0.01 or less (its white and dark blue up to
+0.15). Shares under 0.12 are left alone, eased in to 0.32; the caustics and motes are
+weighted by the share cubed, so they stay on open water. Tried and dropped:
+blue over the stronger of red and green, held to what red allows (blotches
+on the rocks, a tint on the fish's belly).
+Checked: open water within 1 level of before; the fish's body unchanged (the
+mouth's inside and the low fin's edge change a little); 1024x768 and
+1260x540; the window's title at 960x540; core603_tests pass. Not checked:
+Android, Windows. `tools/dev/title_backdrop_mock.py` keeps the old mask.
+
 ### The game has no letter font of its own in tile RAM (2026-12-21)
 
 Looked for ROADMAP 2 step 2 (core's `ArcadeLook::font_base` wants an 8x16

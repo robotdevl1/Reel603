@@ -97,23 +97,31 @@ void title_backdrop(std::vector<uint32_t>& rgba, int w, int h, const std::vector
         for (int x = 0; x < w; x++) {
             uint32_t& p = rgba[size_t(y) * w + x];
             const float r = float(p & 255), gr = float((p >> 8) & 255), b = float((p >> 16) & 255);
-            const float d = std::fabs(r - br) + std::fabs(gr - bgc) + std::fabs(b - bb);
-            const float m = std::clamp(1.0f - d / 60.0f, 0.0f, 1.0f);
+            // how much of the backdrop's blue is in this pixel: all of it, or
+            // a share at the edges and in what the game fogs towards it (the
+            // far weeds and rocks). Blue over 0.4 red + 0.6 green, which is
+            // 0 for greys and for the weeds' own green, as a share of the
+            // backdrop's own; the fish's white and dark blue (under 0.15) kept
+            const float key = std::clamp((b - 0.4f * r - 0.6f * gr) / (bb - 0.4f * br - 0.6f * bgc), 0.0f, 1.0f);
+            const float in = std::clamp((key - 0.12f) / 0.2f, 0.0f, 1.0f);
+            const float m = key * in * in * (3 - 2 * in);
             if (m <= 0.0f) continue;
+            const float open = m * m * m;   // the light's pattern and the motes: open water, little on what is only fogged
             const float s = shaft(x, y) * shaft_k;
             Rgb c{grad.r + s * shaft_col.r, grad.g + s * shaft_col.g, grad.b + s * shaft_col.b};
-            if (fade > 0.0f) {
+            if (const float k = 0.55f * fade * open; k > 0.0f) {
                 const float u = (float(x) - w * 0.5f) / w * TILES * depth * TEX, v = depth * TILES * SQUASH * TEX;
                 const Rgb tc = sample(u, v);
                 const float lit = std::clamp(((tc.r + tc.g + tc.b) / (3 * 255.0f) - 0.55f) * 2.2f, 0.0f, 1.0f);
-                c = {c.r * (1 - 0.55f * fade) + tc.r * 0.55f * fade + lit * fade * line_col.r,
-                     c.g * (1 - 0.55f * fade) + tc.g * 0.55f * fade + lit * fade * line_col.g,
-                     c.b * (1 - 0.55f * fade) + tc.b * 0.55f * fade + lit * fade * line_col.b};
+                const float l = lit * fade * open;
+                c = {c.r * (1 - k) + tc.r * k + l * line_col.r, c.g * (1 - k) + tc.g * k + l * line_col.g,
+                     c.b * (1 - k) + tc.b * k + l * line_col.b};
             }
-            const float mo = motes[size_t(y) * w + x] * 60.0f;
+            const float mo = motes[size_t(y) * w + x] * 60.0f * open;
             c = {c.r + mo, c.g + mo, c.b + mo};
-            auto ch = [&](float old, float v) { return uint32_t(std::clamp(old * (1 - m) + v * m, 0.0f, 255.0f) + 0.5f); };
-            p = 0xff000000u | ch(r, c.r) | ch(gr, c.g) << 8 | ch(b, c.b) << 16;
+            // the blue's share taken out, the same share of the new backdrop put in
+            auto ch = [&](float old, float blue, float v) { return uint32_t(std::clamp(old + (v - blue) * m, 0.0f, 255.0f) + 0.5f); };
+            p = 0xff000000u | ch(r, br, c.r) | ch(gr, bgc, c.g) << 8 | ch(b, bb, c.b) << 16;
         }
     }
 }
