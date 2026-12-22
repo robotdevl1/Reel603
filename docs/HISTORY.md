@@ -950,3 +950,13 @@ the push. Not done: Cab603's own bump to this core; the Windows
 package was built before the last merge (the Android app was rebuilt after it
 and installed on the phone 2026-12-22, not yet started there). `../core603` here is behind
 GitHub: `git fetch` there before trusting it.
+
+**Hand-over (2026-12-22, thirty-fifth).**
+Branch **`main`**, not pushed: core603 (`core/`, its `main` two commits ahead of
+GitHub) first, then this. **The attract's faults the user saw on the phone put
+right** (TECHNICAL 15n): the strip of sky under water, the fade to white that
+left the sky, the title's sides in widescreen. They were the PC's too. The
+app on the phone is this build. Not done: Cab603's bump to this core (its
+`sb` and `scud_medium` recordings change at frame 3000, a fade to black now
+drawn: look, then `regress.sh --accept`); the Windows and Linux packages are
+older.

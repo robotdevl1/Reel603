@@ -11,15 +11,15 @@ of every task rewrite the Hand-over block (CLAUDE.md "How to work" 1); the
 old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
-**Hand-over (2026-12-22, thirty-fifth): start here.**
-Branch **`main`**, not pushed: core603 (`core/`, its `main` two commits ahead of
-GitHub) first, then this. **The attract's faults the user saw on the phone put
-right** (TECHNICAL 15n): the strip of sky under water, the fade to white that
-left the sky, the title's sides in widescreen. They were the PC's too. The
-app on the phone is this build. Not done: Cab603's bump to this core (its
-`sb` and `scud_medium` recordings change at frame 3000, a fade to black now
-drawn: look, then `regress.sh --accept`); the Windows and Linux packages are
-older.
+**Hand-over (2026-12-22, thirty-sixth): start here.**
+Branch **`main`**, pushed, core603 too. **core603's two lines merged** (`c9dfa95`):
+GitHub's `tile_wait` and `real3d_pingpong` (off here) with the colour offsets
+and `photo_sides` of the last task. Get Bass before and after: RAM, sound and
+pictures byte-equal, a game to 4200 and the attract to 4600; core's tests
+pass. The app on the phone is the build before the merge (the same picture).
+Not done: Cab603's bump to this core (its `sb` and `scud_medium` recordings
+change at frame 3000, a fade to black now drawn: look, then
+`regress.sh --accept`); the Windows and Linux packages are older.
 **Next**: Reel603's own regression runs (ROADMAP 1 item 6): a
 `tools/dev/regress.sh` as Cab603's (`../Cab603/tools/dev/regress.sh`, ours;
 `core/tools/dev/regress_compare.py` compares): scripted runs into fishing
