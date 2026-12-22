@@ -1,6 +1,8 @@
 // The title picture's water (reel_backdrop.h). Our code (MIT).
 #include "reel_backdrop.h"
+#include "core/video/scene.h"
 #include <algorithm>
+#include <cmath>
 #include <unordered_map>
 
 namespace reel {
@@ -20,7 +22,17 @@ ui::TitleWater title_water() {
     set(t.line, 120, 170, 180);
     t.horizon = 0.45f; t.tiles = 2.2f; t.squash = 0.8f;
     t.motion = 1.0f;
+    // the fish (and its lure), the reeds, the rocks (title_layer)
+    t.ripple[0] = 1.9f; t.ripple[1] = 2.0f; t.ripple[2] = 1.3f;
+    t.sway[1] = 11.0f;
     return t;
+}
+
+int title_layer(const m3::SceneVertex& v) {
+    const float depth = std::fabs(v.pos[2]);
+    if (depth < 400) return 0;                                  // the bass and the lure, ~190-210 away
+    if (!(v.flags & 1) && depth > 1390 && depth < 1410) return -1;   // the blue backdrop, flat at 1400
+    return (v.tex0 & 0xffffu) == 0x9220u ? 1 : 2;
 }
 
 bool title_split(std::vector<uint32_t>& rgba, int w, int h, const std::vector<uint16_t>& sheet0,

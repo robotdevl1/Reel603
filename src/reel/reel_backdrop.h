@@ -18,5 +18,9 @@ namespace reel {
 bool title_split(std::vector<uint32_t>& rgba, int w, int h, const std::vector<uint16_t>& sheet0,
                  const std::vector<uint16_t>& sheet1, ui::TitleLight& light);
 ui::TitleWater title_water();
+// core's ArcadeLook::title_layer, by the scene of the title's frame: 0 the
+// bass and its lure, 1 the reeds, 2 the rocks and the lake's floor, -1 the backdrop
+constexpr int TITLE_LAYERS = 3;
+int title_layer(const m3::SceneVertex& first);
 
 } // namespace reel

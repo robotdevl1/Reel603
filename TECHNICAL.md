@@ -761,10 +761,19 @@ frame (core TECHNICAL 2p) with the numbers of `reel::title_water`: mock-up
 J2's, and `motion` 1 (0: still). The game's caustic texture is handed over
 as the pattern. Seen on the title, the main menu and its pages. `title.scene` is as it was: nothing
 is prepared again.
-Checked in the window: with motion 0 against the still picture at 1920x1080,
+**The fish, reeds and rocks ripple too** (the user's wish, the same day): three
+layers (`reel::title_layer`, by a model's first vertex): under 400 away the
+bass, the lure and its hook (they lie at 190-210), texture word 0x9220 the
+reeds, the flat untextured polygon at 1400 the backdrop, the rest the rocks
+(0xda10) and the floor (0x9230). `title_water`: ripple 1.9 / 2.0 / 1.3 and the
+reeds' sway 11, thousandths of the picture's height. With no motion the same
+as in one picture (fish, reeds, water: 99% of pixels equal); at a ripple of
+1.3 / 1.6 / 1.0 the sideways movements of fish and reeds did not correlate
+(-0.07); Vulkan's validation layer finds nothing.
+Checked in the window (before the layers): with motion 0 against the still picture at 1920x1080,
 the fish the same, open water within 1 level but for the motes (made anew),
 the surface 3 levels (median: far rows are now smoothed); 80 pictures over
-8 s with no jump and the fish still; 1280x720, 800x600 and 1260x540, title,
+8 s with no jump and the fish still then; 1280x720, 800x600 and 1260x540, title,
 the fade to the menu, main menu and Game options.
 Cost on this laptop: 3.5 ms of GPU a picture at 1920x1080, 60 a second held
 (core TECHNICAL 2p). The Android and Windows builds are made.

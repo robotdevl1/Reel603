@@ -33,6 +33,8 @@ void register_looks() {
     bass.title_mirror = false;
     bass.title_split = title_split;
     bass.title_water = title_water();
+    bass.title_layers = TITLE_LAYERS;
+    bass.title_layer = title_layer;
     // the menus' font: the BIG BASS RANKING's letters (reel_font.h; ROADMAP 2 step 2)
     font_look(bass);
     // the menus' colours, the BIG BASS RANKING's (user's choice C, 2026-12-21;
