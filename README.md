@@ -50,7 +50,8 @@ data from it at the first start.
 
 The game opens on its own front end: the logo over a picture from the
 game's own tutorial (a bass taking a lure, drawn at the window's size and
-shape, with the light of the lake's surface from the game's own texture;
+shape, with the light of the lake's surface, from the game's own texture,
+moving overhead;
 made from your ROMs at the first start) and a row of the game's nine
 lures (its ranking's icons) above PRESS START BUTTON, with a piece of the game's own
 music played by its sound board. The menus are written in the game's own

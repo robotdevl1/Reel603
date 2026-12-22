@@ -851,3 +851,23 @@ warnings in the app's `log.txt` (the PC's too?) can be looked at then;
 **Open, small**: menu music without the front end's fade (TECHNICAL 15h); the six arcade settings are not read back from the EEPROM after a game (TECHNICAL 15g); no mouse rod (old `M`) in reel603 (TECHNICAL 15f); the window does not reach fishing with the headless `RACE` presses (TECHNICAL 15i); `core/tools/dev/jit_exact.sh` wants `build/` and
 `JIT_RACE` (TECHNICAL 15d); Supermodel does not start a game from our pad
 presses (TECHNICAL 14).
+
+**Hand-over (2026-12-22, thirtieth).**
+Branch **`main`** (not pushed; core603 in `core/`, not pushed either).
+**The blue round the title picture's weeds gone** (ROADMAP 2 step 3's "Left";
+TECHNICAL 13 "The title picture's fogged weeds and rocks"): the far weeds
+and rocks now fade into the painted water; `src/reel/reel_backdrop.cpp`
+only, core unchanged. Checked at 16:9, 4:3 and 21:9 and in the window.
+Not checked: Android (the user's Pixel 3 has the build before this one),
+Windows; Cab603 on this core (its `regress` before it takes the bump).
+**Next**: ask the user: a moving backdrop for the title (ROADMAP 2 step 3:
+a shader; plan first, it changes core's title drawing), or ROADMAP 4 (a new
+name), or something from the lists below.
+**Waits on the user**: how Clear and Enhanced water and the fish look in play (numbers at the top of `reel_water.cpp` and `reel_bass.cpp`; all fish show all the time, the arcade shows each now and then); Android with a pad (`adb install -r build-android-app/reel603.apk`, a
+game, the recompiler's speed; the log by Wi-Fi debugging, `adb pair` /
+`adb connect`, while the pad holds the USB port); the MIR "out of range"
+warnings in the app's `log.txt` (the PC's too?) can be looked at then;
+`Reel603-win64.zip` on a real Windows PC and the Linux package on the SER8.
+**Open, small**: menu music without the front end's fade (TECHNICAL 15h); the six arcade settings are not read back from the EEPROM after a game (TECHNICAL 15g); no mouse rod (old `M`) in reel603 (TECHNICAL 15f); the window does not reach fishing with the headless `RACE` presses (TECHNICAL 15i); `core/tools/dev/jit_exact.sh` wants `build/` and
+`JIT_RACE` (TECHNICAL 15d); Supermodel does not start a game from our pad
+presses (TECHNICAL 14).

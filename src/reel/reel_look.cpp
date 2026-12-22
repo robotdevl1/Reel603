@@ -28,10 +28,11 @@ void register_looks() {
     // the title picture: the tutorial's bite scene (the bass with the lure in
     // its mouth, full-screen 3D), as the game draws it (its body on the left,
     // its head on the right: the user's choice, 2026-12-21, over the mirrored
-    // one), its plain blue backdrop painted over (reel_backdrop.h; ROADMAP 2 step 3)
+    // one), moving water in place of its plain blue backdrop (reel_backdrop.h; ROADMAP 2 step 3)
     bass.title_frame = 10816;
     bass.title_mirror = false;
-    bass.title_finish = title_backdrop;
+    bass.title_split = title_split;
+    bass.title_water = title_water();
     // the menus' font: the BIG BASS RANKING's letters (reel_font.h; ROADMAP 2 step 2)
     font_look(bass);
     // the menus' colours, the BIG BASS RANKING's (user's choice C, 2026-12-21;

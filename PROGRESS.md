@@ -11,18 +11,18 @@ of every task rewrite the Hand-over block (CLAUDE.md "How to work" 1); the
 old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
-**Hand-over (2026-12-22, thirtieth): start here.**
+**Hand-over (2026-12-22, thirty-first): start here.**
 Branch **`main`** (not pushed; core603 in `core/`, not pushed either).
-**The blue round the title picture's weeds gone** (ROADMAP 2 step 3's "Left";
-TECHNICAL 13 "The title picture's fogged weeds and rocks"): the far weeds
-and rocks now fade into the painted water; `src/reel/reel_backdrop.cpp`
-only, core unchanged. Checked at 16:9, 4:3 and 21:9 and in the window.
-Not checked: Android (the user's Pixel 3 has the build before this one),
-Windows; Cab603 on this core (its `regress` before it takes the bump).
-**Next**: ask the user: a moving backdrop for the title (ROADMAP 2 step 3:
-a shader; plan first, it changes core's title drawing), or ROADMAP 4 (a new
-name), or something from the lists below.
-**Waits on the user**: how Clear and Enhanced water and the fish look in play (numbers at the top of `reel_water.cpp` and `reel_bass.cpp`; all fish show all the time, the arcade shows each now and then); Android with a pad (`adb install -r build-android-app/reel603.apk`, a
+**The title picture's water moves** (ROADMAP 2 step 3 done; TECHNICAL 13
+"The title picture's water moves", core TECHNICAL 2p): the light overhead,
+the shafts and the motes, drawn by core's `ui.frag` behind the picture; the
+fish, weeds and rocks still. Clip: `out/title/title_water.mp4`. Cab603
+passes its `regress` on this core, so it can take the bump (not done).
+Not checked: the phone (`build-android-app/reel603.apk` is this build, not
+installed), a real Windows PC.
+**Next**: ask the user: ROADMAP 4 (a new name), Cab603's core bump, or
+something from the lists below.
+**Waits on the user**: the water's pace on the title (`motion` in `reel_backdrop.cpp`, 1 now); how Clear and Enhanced water and the fish look in play (numbers at the top of `reel_water.cpp` and `reel_bass.cpp`; all fish show all the time, the arcade shows each now and then); Android with a pad (`adb install -r build-android-app/reel603.apk`, a
 game, the recompiler's speed; the log by Wi-Fi debugging, `adb pair` /
 `adb connect`, while the pad holds the USB port); the MIR "out of range"
 warnings in the app's `log.txt` (the PC's too?) can be looked at then;

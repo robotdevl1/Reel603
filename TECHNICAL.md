@@ -752,6 +752,24 @@ mouth's inside and the low fin's edge change a little); 1024x768 and
 1260x540; the window's title at 960x540; core603_tests pass. Not checked:
 Android, Windows. `tools/dev/title_backdrop_mock.py` keeps the old mask.
 
+### The title picture's water moves (2026-12-22)
+
+`reel::title_split` (`src/reel/reel_backdrop.*`; it took `title_backdrop`'s
+place) finds the blue and the key as above, but takes each pixel's share out
+and keeps it in the alpha; core's `ui.frag` draws the water there every
+frame (core TECHNICAL 2p) with the numbers of `reel::title_water`: mock-up
+J2's, and `motion` 1 (0: still). The game's caustic texture is handed over
+as the pattern. Seen on the title, the main menu and its pages. `title.scene` is as it was: nothing
+is prepared again.
+Checked in the window: with motion 0 against the still picture at 1920x1080,
+the fish the same, open water within 1 level but for the motes (made anew),
+the surface 3 levels (median: far rows are now smoothed); 80 pictures over
+8 s with no jump and the fish still; 1280x720, 800x600 and 1260x540, title,
+the fade to the menu, main menu and Game options.
+Cost on this laptop: 3.5 ms of GPU a picture at 1920x1080, 60 a second held
+(core TECHNICAL 2p). The Android and Windows builds are made.
+Not checked: the phone, a real Windows PC.
+
 ### The game has no letter font of its own in tile RAM (2026-12-21)
 
 Looked for ROADMAP 2 step 2 (core's `ArcadeLook::font_base` wants an 8x16
