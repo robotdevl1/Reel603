@@ -12,7 +12,7 @@ old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
 **Hand-over (2026-12-22, thirty-fifth): start here.**
-Branch **`main`**, not pushed: core603 (`core/`, its `main` one commit ahead of
+Branch **`main`**, not pushed: core603 (`core/`, its `main` two commits ahead of
 GitHub) first, then this. **The attract's faults the user saw on the phone put
 right** (TECHNICAL 15n): the strip of sky under water, the fade to white that
 left the sky, the title's sides in widescreen. They were the PC's too. The

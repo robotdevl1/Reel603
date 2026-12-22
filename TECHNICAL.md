@@ -1701,3 +1701,7 @@ without sound); core603_tests now has `sample_bank`.
   cast view not compared (no game started there, TECHNICAL 14).
 - Checked: attract to 8900 and a game to 6000, old and new builds: RAM the
   same; the recompiler, the interpreter and no loop skip give the same RAM.
+- **Look at both regions' titles**: headless runs with a new `--save` are the
+  Japanese set (GetBass), the window and the phone the English one (a wider
+  logo; the title at 3950-4240 and 7510-7766). An `eeprom.bin` from a window's
+  `save/getbassur/` put in the `--save` folder gives the English set.
