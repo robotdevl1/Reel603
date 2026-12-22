@@ -29,7 +29,8 @@ struct Bass {
     void viewport_done(m3::SceneDraw& d, const Seen& seen) const;   // the fish, at the end of the world's first
     // the scene built: the fish get a viewport of their own, whose fog is the
     // water's colour (each fish takes its share of it by its depth)
-    void own_viewport(m3::Scene& s) const;
+    // (under: marked for the water pass, m3::WATER_UNDER)
+    void own_viewport(m3::Scene& s, bool under) const;
 
 private:
     struct Fish { float at[3], pitch, yaw; };

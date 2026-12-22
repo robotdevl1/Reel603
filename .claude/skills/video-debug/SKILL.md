@@ -26,6 +26,9 @@ the LODGE's cast view at 4200.
   every 300 frames. `BASS_DUMP_SHEETS=1`: both texture pages as PNG.
 - `BASS_GPU_CPU=1`: prefer a CPU Vulkan device (llvmpipe).
 
+reel603_headless (on core): `M3_WATER_PLAIN=1` (Enhanced water drawn as Clear's
+surface: the pass alone), `REEL_WATER=slope,speed,down,glint` (its numbers).
+
 2D switches: `BASS_SHOW_TILEGEN=1` (layer registers, per-layer pictures),
 `BASS_DUMP_TILEGEN=1` (scroll registers, line tables, stencil ->
 `OUT/tilegen_fN.txt`), `BASS_PRINT_MASK=1`, `BASS_MASK_MAME=1` (MAME's

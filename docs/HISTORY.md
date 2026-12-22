@@ -768,3 +768,22 @@ game, the recompiler's speed; the log by Wi-Fi debugging, `adb pair` /
 `adb connect`, while the pad holds the USB port); the MIR "out of range"
 warnings in the app's `log.txt` (the PC's too?) can be looked at then;
 `Reel603-win64.zip` on a real Windows PC and the Linux package on the SER8.
+
+**Hand-over (2026-12-22, twenty-sixth).**
+Branch **`main`** (not pushed; core603 at `d1f2f36` in `core/`, not pushed).
+**The real bass under the surface in Clear water** (ROADMAP 3 step 2 done;
+TECHNICAL 14 "The real bass drawn in Clear"): `src/reel/reel_bass.*`, the
+shapes' softening removed. **A fault put right in core603**: distant bass
+had gaps in the tail, in Arcade too (TECHNICAL 14 "The bass's missing body
+pieces"). Checked headless in LODGE, CAPE, INLET and the attract;
+core603_tests pass. Not checked: fishing in the window (scripts do not
+reach it), the SER8, Android, Windows, Cab603 on this core (its `regress`
+before it takes the bump).
+**Next**: ask the user which: ROADMAP 3 step 3 (a modern water shader; a
+plan first), or the "Left" of ROADMAP 2 step 3 (the faint blue round the
+weeds' tips; a moving backdrop).
+**Waits on the user**: how Clear water and its fish look in play (numbers at the top of `reel_water.cpp` and `reel_bass.cpp`; all fish show all the time, the arcade shows each now and then); Android with a pad (`adb install -r build-android-app/reel603.apk`, a
+game, the recompiler's speed; the log by Wi-Fi debugging, `adb pair` /
+`adb connect`, while the pad holds the USB port); the MIR "out of range"
+warnings in the app's `log.txt` (the PC's too?) can be looked at then;
+`Reel603-win64.zip` on a real Windows PC and the Linux package on the SER8.

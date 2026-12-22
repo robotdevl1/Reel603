@@ -159,7 +159,7 @@ void Bass::viewport_done(m3::SceneDraw& d, const Seen& seen) const {
     alpha_count = uint32_t(s.alpha.size()) - first_alpha;
 }
 
-void Bass::own_viewport(m3::Scene& s) const {
+void Bass::own_viewport(m3::Scene& s, bool under) const {
     if (!drawn || !count || vp >= s.viewports.size()) return;
     m3::SceneViewport& from = s.viewports[vp];
     if (from.first_opaque + from.opaque_count != first + count || from.first_alpha + from.alpha_count != first_alpha + alpha_count) return;
@@ -174,6 +174,7 @@ void Bass::own_viewport(m3::Scene& s) const {
     own.fog_density = 0;
     own.fog_start = 1;
     own.fog_ambient = 1;
+    if (under) for (uint32_t k = first; k < first + count; k++) s.opaque[k].flags |= m3::WATER_UNDER;
     s.viewports.insert(s.viewports.begin() + vp + 1, own);
     for (size_t i = 0; i < s.instances.size(); i++)
         if (s.instances[i].viewport > vp || (s.instances[i].viewport == vp && i >= first_instance)) s.instances[i].viewport++;

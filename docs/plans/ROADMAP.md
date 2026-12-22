@@ -192,7 +192,9 @@ credits), whose darker, more opaque teal water is not the arcade's look.
    could draw them under the surface, (c) else make the shapes stronger.
    With a surface lure the view already shows the bass below (checked
    2026-12-01); check again with Clear water.
-3. **A modern water shader** (Enhanced, the arcade's kept as default):
+3. **A modern water shader** (Enhanced, the arcade's kept as default).
+   **Done 2026-12-22** (TECHNICAL 14 "Enhanced water"; core TECHNICAL 5e).
+   Left, if wanted: a rippling surface seen from below. The plan was:
    the surface drawn by our own shader: animated normals from the game's
    microtexture, Fresnel between the game's reflection viewport (drawn to
    a texture) and what is under the surface, depth tint, sun glints.

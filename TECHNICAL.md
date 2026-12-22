@@ -1117,6 +1117,39 @@ from an empty folder without `--data` (with it there is no ROMs screen).
   (the game sends no shapes there: no fish), under water (unchanged), MSAA with motion smoothing. 4300 frames headless take
   ~0.8 s more than Arcade on the laptop. Not seen in the window's fishing.
 
+### Enhanced water (Settings > Water, 2026-12-22; `src/reel/reel_water.*`)
+- Clear, with the surface seen from above drawn by core's water pass (core
+  TECHNICAL 5e): ripples, the reflection bent by them, glints. **Medium**
+  chosen by the user from three (slope 0.08 / 0.16 / 0.28); the numbers are
+  at the top of `reel_water.cpp`, `REEL_WATER=slope,speed,down,glint` tries
+  others. Under water it is Clear.
+- **The mirrored world and sky are in the picture before the surface**: the
+  mirrored world in the world's viewport, the sky in the 2D layer below.
+- The surface is one flat model at height 0 in all three areas (519, 648 and
+  216 vertices, up to 18000 x 16000 units). Its texture coordinates are fixed
+  to it but **stretched on some triangles**, so the ripples go by the place
+  on the lake, from the model's matrix.
+- What the game draws in viewports after the surface's (the cast marker, the
+  lure, its fish, the angler) is flagged as under the water: unflagged, the
+  marker was reflected in broken pieces.
+- The game's sun is behind the player, where no ripple would glint; the
+  glints' sun is put opposite, as high. A choice of ours, not the game's.
+- Ripple time is the board's frame count: it stops with the game, and
+  headless runs repeat.
+- Settings: `water = 0 / 1 / 2` in settings.ini; an old `clear_water = 1` is
+  read as Clear.
+- Checked: Arcade and Clear byte-equal to the build before (frames 3500,
+  4200, 4260, 4500, 4900 in LODGE, CAPE, INLET); Enhanced headless in the
+  three areas, 4:3 and wide, cast in flight, under water, with motion
+  smoothing; HOW TO PLAY in the window too. Not seen: fishing in the window.
+
+### The clock and the conditions (2026-12-22, the user's question)
+- The game's conditions do not go by the board's clock: LODGE to the first
+  cast (frame 4200) with `--rtc` at 0, 6, 12 and 20 h, January and July 2000,
+  and June 2026: same picture, water temperature and fish table; of the
+  8 MB of RAM only the year and month (at most 3 bytes) differ. A whole game
+  was not tried.
+
 ### The bass's missing body pieces (2026-12-22, a fault put right in core)
 - Two of the six body pieces of the middle and the far bass (`04fc60`,
   `04fca4`; `0540fc` likewise) start with a vertex shared with the polygon

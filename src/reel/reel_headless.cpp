@@ -12,7 +12,7 @@ namespace reel {
 std::string Headless::usage() const {
     return "Get Bass's --press names: cast (IN2 bit 0), select (IN2 bit 1); left right up down (the rod),\n"
            "  reel reelback, stickleft stickright stickup stickdown (on the game's calibration)\n"
-           "  --water arcade|clear: Settings' Water\n";
+           "  --water arcade|clear|enhanced: Settings' Water\n";
 }
 
 bool Headless::press(m3::Model3& b, const std::string& n) {
@@ -37,12 +37,13 @@ void Headless::inputs(m3::Model3& b) {
 
 bool Headless::arg(const std::string& a, const std::function<std::string()>& next) {
     if (a != "--water") return false;
-    clear_water = next() == "clear";
+    const std::string w = next();
+    water = w == "enhanced" ? 2 : w == "clear" ? 1 : 0;
     return true;
 }
 
 void Headless::scene(m3::Model3& b, m3::Scene& s) {
-    if (clear_water) s.extras = std::make_shared<ClearWater>(b, bass_seen);
+    if (water) s.extras = std::make_shared<ClearWater>(b, bass_seen, water == 2);
 }
 
 ui::LogoBoard Headless::logo_board() { return reel::logo_board(); }

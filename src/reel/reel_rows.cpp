@@ -13,7 +13,7 @@ enum Id { MENU_MUSIC, WATER, REGION, FREE_PLAY, DIFFICULTY, GAME_TIME, CONTINUE_
 const int BACK = -1;   // the page's Back (ui::GameRow)
 
 const std::vector<GameRow> display_rows = {
-    {"Water", "Arcade: as the cabinet draws it. Clear: a clearer surface, and you see further under water.", GameRow::CHOICE, WATER},
+    {"Water", "Arcade: as the cabinet draws it. Clear: a clearer surface, and you see further under water. Enhanced: Clear, with moving ripples and reflections.", GameRow::CHOICE, WATER},
 };
 const std::vector<GameRow> sound_rows = {
     {"Menu music", "A piece of the game's own music, played by its sound board, for the menus.", GameRow::CHOICE, MENU_MUSIC},
@@ -55,7 +55,7 @@ std::string Rows::value_text(const std::string&, int id, int) const {
         snprintf(b, sizeof b, "Track %02X", opt.menu_track);
         return b;
     }
-    case WATER: return opt.clear_water ? "Clear" : "Arcade";
+    case WATER: return opt.water == 2 ? "Enhanced" : opt.water ? "Clear" : "Arcade";
     case REGION: {
         static const char* names[] = {"Japan", "USA", "Export", "Australia"};
         return names[std::clamp(opt.region, 0, 3)];
@@ -91,7 +91,7 @@ Request Rows::activate(const std::string&, int id, int, int dir, ui::PageMove&) 
         opt.menu_track = opts[size_t(at)];
         return Request::SettingsChanged;
     }
-    case WATER: opt.clear_water = !opt.clear_water; return Request::SettingsChanged;
+    case WATER: step(opt.water, 0, 2); return Request::SettingsChanged;
     case FREE_PLAY: opt.free_play = !opt.free_play; return Request::ArcadeChanged;
     case ATTRACT_SOUND: opt.attract_sound = !opt.attract_sound; return Request::ArcadeChanged;
     case REGION: step(opt.region, 0, 3); return Request::ArcadeChanged;
