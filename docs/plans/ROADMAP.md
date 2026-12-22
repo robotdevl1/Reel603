@@ -199,7 +199,9 @@ credits), whose darker, more opaque teal water is not the arcade's look.
    microtexture, Fresnel between the game's reflection viewport (drawn to
    a texture) and what is under the surface, depth tint, sun glints.
 4. From Cab603's renderer: MSAA with alpha to coverage, Smooth / Sharp
-   texture filtering, enhanced light with the Real3D's specular, bloom.
+   texture filtering, enhanced light with the Real3D's specular, bloom:
+   **done** (2026-12-22; TECHNICAL 14 "The look's settings in Get Bass"):
+   in core already; bloom tuned for the lake, the rest right as it was.
 5. Widescreen: the area card ("AREA 1 LODGE") shown once: **done**
    (2026-12-22; TECHNICAL 14 "The area cards in widescreen"). Marquees drawn
    whole (Cab603 "Only marquees are drawn whole"): in core already.

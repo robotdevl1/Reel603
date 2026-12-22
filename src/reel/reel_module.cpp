@@ -35,6 +35,10 @@ ui::ProgramText Module::program_text() const {
     p.resume_help = "Back to the game.";
     p.arcade_help = "The arcade's own settings: difficulty, game time, free play, region, the attract's sound.";
     p.controls_help = "See and change the keys and the gamepad's buttons and sticks.";
+    p.lighting_help = "Enhanced: light worked out for every pixel, and the Real3D's own shine on the angler, the lures and the boat. Arcade: as MAME draws it.";
+    p.bloom_help = "A soft glow where the sun is brightest on the water, seen from above and from below. Off: the arcade's picture.";
+    p.music_help = "The menu's music. The game's own goes with Effects: one board plays it all.";
+    p.effects_help = "All that the game itself plays: its sounds, its voices and its music.";
     p.program = "reel603";
     p.headless = "reel603_headless";
     p.zips = "your Get Bass zip (MAME's getbassur)";
@@ -72,7 +76,7 @@ void Module::settings_changed() {
 // game thread: a new 3D scene, before it is built (the scene thread builds it)
 void Module::scene(m3::Model3& b, m3::Scene& s) {
     const int w = water;
-    if (!w) s.extras.reset();
+    if (!w) s.extras = std::make_shared<Glow>();
     else s.extras = std::make_shared<ClearWater>(b, bass_seen, w == 2);
 }
 

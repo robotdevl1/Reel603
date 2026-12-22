@@ -1179,6 +1179,38 @@ from an empty folder without `--data` (with it there is no ROMs screen).
   attract to frame 16000 at 16:9 (80 pictures) byte-equal. Not seen: the
   cards of areas 2 and 3 in a game, and the cards in the window.
 
+### The look's settings in Get Bass (2026-12-22; ROADMAP 3 step 4)
+- Core's Lighting, Textures, Anti-aliasing and Bloom looked at one at a time
+  on `.pic` frames (the attract; the cast view and under water in LODGE,
+  CAPE and INLET). **Enhanced lighting**: changes the angler, the lures,
+  the outboard motor and the reel, nothing else (the world asks for no
+  specular): right as it is. **Smooth** calms the far jetties, trees and
+  water; **Sharp** a little crisper close up; **4x** smooths the weeds
+  (alpha to coverage) and the jetty's edges: right as they are.
+- **Bloom was wrong here**: the lake is self-lit and pale, so at core's
+  threshold (luma 0.75) the whole surface glowed: a white veil from above,
+  detail lost from below (INLET frame 4200, CAPE 4950) and the timer washed
+  out with it; the 3D HUD (timer, lever, arrows) had haloes of its own.
+  Now (`Glow` in `src/reel/reel_water.*`, set for all three Water choices
+  through core's `SceneViewport::glow_self`) the world glows from **0.85**
+  and the HUD's viewport (always **priority 2**) never. Mean difference from
+  bloom off, of 65535, before -> now: INLET 4200 2970 -> 1074, CAPE 4950
+  1631 -> 251, LODGE 3900 448 -> 95. Chosen by eye among 0.75 / 0.80 / 0.85
+  / 0.90 (at 0.90 next to nothing is left).
+- Checked: bloom off byte-equal to the build before in 27 of 27 (9 frames,
+  Arcade / Clear / Enhanced); a window run and the Settings page. So Arcade
+  water now has a scene object too (it draws the same).
+- Time a 1920x1080 picture (this laptop's HD 620, read back included,
+  `M3_DRAW_REPEAT=40`; LODGE 3900 / INLET 4200, ms): arcade look 15.5 /
+  15.5; each alone: lighting 15.4 / 15.1, Smooth 20.9 / 15.4, Sharp 26.5 /
+  32.6, 4x 20.7 / 16.6, bloom 17.7 / 16.5; the defaults 32.2 / 23.8.
+- The hints under Lighting, Bloom, Music and Effects spoke of cars and
+  engines: now this game's own words (`Module::program_text`). Music is
+  the menu's only: one sound board plays all of the game, under Effects.
+- Frames of play for such tests: `--press 2000:coin,2100:cast,2400:cast,
+  2700:cast,3600-3630:cast,4000-4030:cast,4500-5400:reel` (after 2100 the
+  area's stick press, above): the lure lands by 4200, back at the boat by 5100.
+
 ## 15. Bass on core603 (core split phase 3; `src/reel/`, `cmake/reel603.cmake`)
 
 ### 15a. Step 1: the board boots on the core, headless (2026-12-21)

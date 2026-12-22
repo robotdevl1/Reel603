@@ -21,6 +21,8 @@ constexpr float REFLECT_DOWN = 0.35f, REFLECT_FAR = 0.95f;   // reflected lookin
 constexpr float FISH = 0.75f;                                // how strongly the bass show
 constexpr float GLINT = 0.8f;
 constexpr float BODY[3] = {0.13f, 0.34f, 0.40f};             // the water's own colour
+constexpr float GLOW_FROM = 0.85f;       // bloom: the luma from which the water glows (the core's own: 0.75)
+constexpr int HUD = 2;                   // the viewport priority of the 3D HUD
 constexpr float TEXTURE = 0.35f;                             // the game's surface texture in it
 
 // the water's texture: the surface's two meshes and the lake's floor
@@ -86,8 +88,13 @@ m3::SceneExtras::Car ClearWater::at_car_node(const CarNode& n, m3::SceneDraw&) c
     return bass.node(n, *seen) ? Car::Hide : Car::Walk;
 }
 
+void Glow::built(m3::Scene& s) const {
+    for (auto& v : s.viewports) v.glow_self = v.priority >= HUD ? -1.0f : GLOW_FROM;
+}
+
 void ClearWater::built(m3::Scene& s) const {
     bass.own_viewport(s, enhanced);
+    Glow::built(s);   // (the bass's viewport too)
     // the opaque surface faces down (culled from above): any of it left
     // means the eye is under water
     const m3::SceneViewport* under = nullptr;

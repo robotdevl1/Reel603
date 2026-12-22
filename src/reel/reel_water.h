@@ -1,7 +1,7 @@
 // Settings > Water: Clear and Enhanced (ROADMAP 3 steps 1-3; TECHNICAL 14 "Clear water",
 // "Enhanced water").
-// Arcade, the default, is the game's scene as it is: no object of this kind is
-// set. Clear: seen from above, the lake's surface lets more through and takes
+// Arcade, the default, is the game's scene as it is, but for what may glow
+// (Glow, all three have it). Clear: seen from above, the lake's surface lets more through and takes
 // less fog, and the real bass are drawn under it (reel_bass.h); under water the
 // lake's fog thickens half as fast. Enhanced: the same, but the surface seen from
 // above is drawn by the core's water pass (m3::SceneWater): moving ripples, the
@@ -14,8 +14,15 @@
 
 namespace reel {
 
+// Settings > Bloom, in this game (TECHNICAL 14 "The look's settings"): the lake
+// is self-lit and pale, so only its brightest streaks glow, and the 3D
+// HUD (the timer, the lever, the lure's box) never does
+struct Glow : m3::SceneExtras {
+    void built(m3::Scene& s) const override;
+};
+
 // one for each scene: it holds the fish of its frame
-struct ClearWater : m3::SceneExtras {
+struct ClearWater : Glow {
     // game thread; seen: the same for every scene of the board
     ClearWater(const m3::Model3& b, std::shared_ptr<Bass::Seen> kept, bool enhanced_ = false);
     void begin(uint32_t) const override { bass.begin(); }
