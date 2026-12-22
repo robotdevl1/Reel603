@@ -43,6 +43,14 @@ void register_looks() {
     bass.menu_bar_r = 0x73008C;
     bass.menu_labels_small = true;
     ui::set_arcade_look("getbassur", bass);
+    // no game made yet (the first start's ROMs screen): the colours alone
+    ui::ArcadeLook first;
+    first.menu_band = bass.menu_band;
+    first.menu_edge = bass.menu_edge;
+    first.menu_bar_l = bass.menu_bar_l;
+    first.menu_bar_r = bass.menu_bar_r;
+    first.menu_labels_small = bass.menu_labels_small;
+    ui::set_arcade_look("", first);
 }
 
 ui::LogoBoard logo_board() {

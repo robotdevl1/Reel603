@@ -679,3 +679,19 @@ the logo's run, as `font_cut`, saved beside `font.png`, drawn in place
 of the chequered rows in `frontend.cpp` ~1757); Reel603's cut in
 `src/reel/reel_font.cpp` (rows at 7372 + 8n carry lure (49 - n) mod 9;
 x 240-311, y 132-163 of layer 1); raise `logo_version`.
+
+**Hand-over (2026-12-21, twentieth): start here.**
+Branch **`main`** (not pushed; core603 at `543db6a` in `core/`, not
+pushed). **The title's strip of lures built** (user's choice D; TECHNICAL
+13 "The ranking's lure icons", core docs/TECHNICAL 2l): core's
+`GameFont::strip` / `strip.png` / `ArcadeLook::strip_k`, drawn in place
+of the chequered band; Reel603's `font_cut` cuts the nine lures from the
+ranking's rows and lays them out (alternating kinds, every other one
+turned, 2x at 1080 lines); `logo_version` 3. Checked in the window at
+1920x1080, 960x540 and 1024x768 (the pieces remade on start);
+core603_tests pass; font.png byte-equal. Not checked: Android, Cab603
+against this core (it makes no strip: its band unchanged by reading; its
+regress not run).
+**Next**: ROADMAP 2 step 4 (menus in that look: what is left of it) or
+the "Left" of step 3 (the faint blue round the weeds' tips; a moving
+backdrop): ask the user which.

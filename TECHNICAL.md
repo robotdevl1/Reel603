@@ -950,6 +950,31 @@ For the title's strip of lures (ROADMAP 2 step 3, the user's idea):
   3. The font byte-equal. Checked in the window: the pieces made again
   on start (PREPARE), the title at 1920x1080, 960x540 (1x) and 1024x768.
 
+### The rest of the menus in the look (2026-12-22)
+
+ROADMAP 2 step 4. Every screen of `reel603` looked at in the window; what
+was not yet in the look, or wrong, and is now right (core docs/TECHNICAL
+2m; ours in `src/reel/reel_look.cpp`, `reel_module.cpp`):
+- **The first start's ROMs screen** was Cab603's (chequered band, red
+  bar: no set chosen yet); now the ranking's band, gold lines, purple bar
+  (the colours registered for the set `""`). Its letters stay Outfit: the
+  game's are cut from the ROMs it asks for.
+- While the menus are being made its labels were tiny; now full size.
+- **ROMs**: "(UPRIGH" cut by a big READY; the status is now small.
+- **Racing words**: "Back to the race.", "race, laps ... the announcer",
+  "wheel inputs", "PAD OR WHEEL": now the game's own.
+- **Pause**: the attract's PRESS START BUTTON / FREE PLAY read through the
+  key hints; its foot is darker.
+- The core's old animated background is no longer drawn anywhere (the
+  title picture, darker, or black before it is made).
+
+Checked: 1920x1080 (title, main menu and each row's preview, ROMs, pause
+over the attract with Controls, first start from an empty folder to the
+title), 1440x1080 (Credits' preview, ROMs), 960x540 (Settings, Game
+options); core603_tests pass. Not checked: the pause during fishing,
+Android, Windows, Cab603 against this core. For a first-start test run
+from an empty folder without `--data` (with it there is no ROMs screen).
+
 ## 14. The look compared: Supermodel, MAME, the PC port (2026-12-20)
 
 ### Supermodel captured headless

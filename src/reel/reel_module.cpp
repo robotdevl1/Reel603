@@ -30,6 +30,9 @@ ui::ProgramText Module::program_text() const {
         {ui::BODY, "Reel603, on core603: our own PowerPC interpreter, Model 3 board, Real3D and SCSP,", false},
         {ui::BODY, "drawn with Vulkan, with SDL3 for the window, sound and controls.", false},
     };
+    p.resume_help = "Back to the game.";
+    p.arcade_help = "The arcade's own settings: difficulty, game time, free play, region, the attract's sound.";
+    p.controls_help = "See and change the keys and the gamepad's buttons and sticks.";
     p.program = "reel603";
     p.headless = "reel603_headless";
     p.zips = "your Get Bass zip (MAME's getbassur)";

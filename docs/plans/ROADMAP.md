@@ -159,6 +159,9 @@ and 2, `data/logo.png`). To do, as Cab603 10c did for Daytona:
    is made, no per-frame cost; an animated shader could come later.
 4. Menus in that look (font, colours from the HUD's blue bars, the yellow
    HOW TO PLAY panels), our own background shader retired.
+   **Done** (2026-12-22; TECHNICAL 13 "The rest of the menus in the
+   look"), in the ranking's colours (the user's choice C) in place of the
+   HUD's: the pause, ROMs, the first start; the old background not drawn.
 
 ## 3. Picture: renderer and water
 
