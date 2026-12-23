@@ -116,6 +116,7 @@ void ClearWater::built(m3::Scene& s) const {
             auto& t = s.alpha[v.first_alpha + k];
             if (!surface(t)) continue;
             any = true;
+            if (!enhanced) t.flags |= m3::WATER_SURFACE;   // the bass's fins (soft texels) show under it (core's TECHNICAL 5 "solid texels under glass")
             t.color = (t.color & 0xffffff) | uint32_t(float(t.color >> 24) * SURFACE_ALPHA) << 24;
         }
         if (any) { v.fog_density *= SURFACE_FOG; v.fog_start *= SURFACE_FOG; }

@@ -34,6 +34,7 @@ public:
     std::string usage() const override { return ""; }
     app::HeadlessGame* headless() override { return &head; }
     // ---- set-up
+    bool bloom_by_default() const override { return true; }   // the glow is tuned for the lake (TECHNICAL 14; the maintainer, 2026-12-23)
     void register_looks() override;                        // reel_module.cpp
     const ui::ActionSet* actions() override;               // reel_cabinet.cpp
     void cabinet(const ui::ActionState&, m3::Inputs&) override;

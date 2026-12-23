@@ -1239,6 +1239,9 @@ from an empty folder without `--data` (with it there is no ROMs screen).
   specular): right as it is. **Smooth** calms the far jetties, trees and
   water; **Sharp** a little crisper close up; **4x** smooths the weeds
   (alpha to coverage) and the jetty's edges: right as they are.
+- **Bloom is on by default here** (the maintainer, 2026-12-23; off in Cab603):
+  `Module::bloom_by_default`; Quality's Medium, High and Highest have it too, a
+  saved setting is kept. Seen in the window with a new save folder.
 - **Bloom was wrong here**: the lake is self-lit and pale, so at core's
   threshold (luma 0.75) the whole surface glowed: a white veil from above,
   detail lost from below (INLET frame 4200, CAPE 4950) and the timer washed
@@ -1724,5 +1727,12 @@ without sound); core603_tests now has `sample_bank`.
 - Checked: a second run passes; a wrong RAM sum, another setting's pictures
   and a missing EEPROM each fail; another build folder (`REGRESS_BUILD`) is
   used by both scripts. Sound is not compared.
+- **Recorded again 2026-12-23** on core603's new renderer. core `bd49da3`: every
+  run the same as before. Its `b46f9cc` (glass hides the glass behind it) took
+  the trees' and far bank's reflections off the lake (up to 10.6 % of a
+  picture); Supermodel's HOW TO PLAY has them. Put right in core ("solid texels
+  under glass", core TECHNICAL 5); what is left, under 0.4 %, is the edges of
+  those reflections, harder now, as the board's. Clear marks its surface
+  `WATER_SURFACE` so that the bass's soft fins and tail still show under it.
 - `ninja` stopping at Vulkan-Headers' `vulkan.cppm` ("not found in a
   `FILE_SET`"): `cmake -S . -B build` again put it right (cause not looked for).
