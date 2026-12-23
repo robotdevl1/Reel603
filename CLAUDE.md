@@ -74,6 +74,7 @@ home paths), never a `PROMPT.md`. Our code is MIT (holder "robotdevl1").
 ninja -C build 2>&1 | grep -E "error|warning:"     # rebuild, errors only
 P=2000:coin,2100:cast,2400:cast,2700:cast,3600-3630:cast      # into fishing at the LODGE
 build/reel603_headless --save out/g/s --frames 4200 --no-sound --press $P --shot 4200 --gpu 640x360 --wide --out out/g
+tools/dev/regress.sh                               # after any change to the picture or the CPU: runs against ref/regress/, ~70 s (15o; --accept records)
 timeout 40 build/reel603 --save out/w --size 960x540          # a short window test (M3_UI_SCRIPT, M3_UI_SHOTS: rule core)
 tools/build_ubuntu24.sh                            # Reel603 package (shareable) -> dist/Reel603.tar.gz
 core/tools/build_android.sh --app                  # Android APK -> build-android-app/reel603.apk (no --app: ARM64 reel603_headless)

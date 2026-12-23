@@ -11,23 +11,21 @@ of every task rewrite the Hand-over block (CLAUDE.md "How to work" 1); the
 old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
-**Hand-over (2026-12-22, thirty-sixth): start here.**
-Branch **`main`**, pushed, core603 too. **core603's two lines merged** (`c9dfa95`):
-GitHub's `tile_wait` and `real3d_pingpong` (off here) with the colour offsets
-and `photo_sides` of the last task. Get Bass before and after: RAM, sound and
-pictures byte-equal, a game to 4200 and the attract to 4600; core's tests
-pass. The app on the phone is the build before the merge (the same picture).
-Cab603 has taken this core too, its recordings accepted. Not done: the Windows and Linux packages are older.
-**Next**: Reel603's own regression runs (ROADMAP 1 item 6): a
-`tools/dev/regress.sh` as Cab603's (`../Cab603/tools/dev/regress.sh`, ours;
-`core/tools/dev/regress_compare.py` compares): scripted runs into fishing
-(CLAUDE.md's `$P`), arcade and Clear water, RAM and pictures against a
-recording in `ref/regress/` (not in git), the runs side by side; and the
-`JIT_RACE` in `core603.conf` for `jit_exact.sh`, which should also take a
-build folder (TECHNICAL 15m). First: `cat ../Cab603/tools/dev/regress.sh
-core603.conf`.
-**To take: core603's new renderer** (from Cab603, 2026-12-22), after the regression runs
-below, recorded on the present core, so that they show what the bump changes.
+**Hand-over (2026-12-23, thirty-seventh): start here.**
+Branch **`main`**, **not pushed**: here, and one commit in `core/` (`jit_exact.sh` takes
+`REGRESS_BUILD`; core's `main` is that one ahead of GitHub's and 20 behind).
+**The regression runs are made**: `tools/dev/regress.sh` (TECHNICAL 15o), five runs and
+the two exactness checks in about 70 s; recorded on the present core in `ref/regress/`,
+run again: PASSED. Not done: the Windows and Linux packages are older.
+**Next**: take core603's new renderer (below). First:
+`git -C core merge origin/main` (a merge, as `jit_exact.sh`'s commit is ours; that
+file is not changed there), `cmake -S . -B build && ninja -C build`,
+`tools/dev/regress.sh`, and look at `out/regress/changes.png`: RAM must be the same,
+each picture that changed explained (core's `e9f32d7` and `b46f9cc`, newer than
+`bd49da3`, change see-through polygons) before `--accept`. The runs say `--bloom`
+themselves, so its new default does not show in them.
+**To take: core603's new renderer** (from Cab603, 2026-12-22), now that the regression runs
+are recorded on the present core.
 core603 `bd49da3` (its `main`, pushed; released in Cab603 v0.2.0) has the renderer's
 new effects. How each works, costs and is switched: `core/docs/TECHNICAL.md` 5h-5o after
 the bump (before it: `../Cab603/core/docs/TECHNICAL.md`); the `M3_*` switches to try them on a
@@ -50,8 +48,7 @@ game, the recompiler's speed; the log by Wi-Fi debugging, `adb pair` /
 `adb connect`, while the pad holds the USB port); the MIR "out of range"
 warnings in the app's `log.txt` (the PC's too?) can be looked at then;
 `Reel603-win64.zip` on a real Windows PC and the Linux package on the SER8.
-**Open, small**: menu music without the front end's fade (TECHNICAL 15h); the six arcade settings are not read back from the EEPROM after a game (TECHNICAL 15g); the window does not reach fishing with the headless `RACE` presses (TECHNICAL 15i); `core/tools/dev/jit_exact.sh` wants a
-`JIT_RACE` in `core603.conf` (TECHNICAL 15d); Supermodel does not start a game from our pad
+**Open, small**: menu music without the front end's fade (TECHNICAL 15h); the six arcade settings are not read back from the EEPROM after a game (TECHNICAL 15g); the window does not reach fishing with the headless `RACE` presses (TECHNICAL 15i); Supermodel does not start a game from our pad
 presses (TECHNICAL 14).
 
 ## Goal

@@ -960,3 +960,19 @@ app on the phone is this build. Not done: Cab603's bump to this core (its
 `sb` and `scud_medium` recordings change at frame 3000, a fade to black now
 drawn: look, then `regress.sh --accept`); the Windows and Linux packages are
 older.
+
+**Hand-over (2026-12-22, thirty-sixth)**
+Branch **`main`**, pushed, core603 too. **core603's two lines merged** (`c9dfa95`):
+GitHub's `tile_wait` and `real3d_pingpong` (off here) with the colour offsets
+and `photo_sides` of the last task. Get Bass before and after: RAM, sound and
+pictures byte-equal, a game to 4200 and the attract to 4600; core's tests
+pass. The app on the phone is the build before the merge (the same picture).
+Cab603 has taken this core too, its recordings accepted. Not done: the Windows and Linux packages are older.
+**Next**: Reel603's own regression runs (ROADMAP 1 item 6): a
+`tools/dev/regress.sh` as Cab603's (`../Cab603/tools/dev/regress.sh`, ours;
+`core/tools/dev/regress_compare.py` compares): scripted runs into fishing
+(CLAUDE.md's `$P`), arcade and Clear water, RAM and pictures against a
+recording in `ref/regress/` (not in git), the runs side by side; and the
+`JIT_RACE` in `core603.conf` for `jit_exact.sh`, which should also take a
+build folder (TECHNICAL 15m). First: `cat ../Cab603/tools/dev/regress.sh
+core603.conf`.

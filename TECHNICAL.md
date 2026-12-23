@@ -1393,10 +1393,8 @@ the RAM (`--dump-ram`) compared with `cmp`:
   Block by block (`M3_JIT_CHECK=1 M3_NO_JIT_CACHE=1`, 2800 frames): 4944
   blocks checked, 0 failed. Across a power on (`M3_REBOOT_AT=1500`, 3200
   frames): **exact**.
-- `core/tools/dev/jit_exact.sh` does not run here as it is: it takes the
-  tool from `build/` (where ours is too since 15k) and
-  `JIT_RACE` from `core603.conf` (ours has `RACE`). The commands above
-  are its steps by hand.
+- `core/tools/dev/jit_exact.sh` does these steps, and runs here since 15o
+  (`JIT_RACE` in `core603.conf`).
 
 **The gate (CORE_SPLIT phase 3 item 2) is passed**: RAM, 2D, 3D
 (15b, 15c) and exactness.
@@ -1705,3 +1703,26 @@ without sound); core603_tests now has `sample_bank`.
   Japanese set (GetBass), the window and the phone the English one (a wider
   logo; the title at 3950-4240 and 7510-7766). An `eeprom.bin` from a window's
   `save/getbassur/` put in the `--save` folder gives the English set.
+
+### 15o. The game-level regression runs (`tools/dev/regress.sh`, 2026-12-23)
+- Five scripted runs, each with a new save folder, compared by
+  `core/tools/dev/regress_compare.py` with the recording in `ref/regress/`
+  (not in git): the RAM at the end the same, under 0.1 % of a picture's
+  pixels changed. `attract` (the SEGA screen, under water, the fade to white,
+  title, HOW TO PLAY), `arcade` (4:3), `clear` and `enhanced` (wide; one game:
+  LODGE, the lure, the cast, under water with a bass, the shore again),
+  `title_en` (the English title's sides; its EEPROM a copy of a window's save,
+  `ref/nv/getbassur-english.bin`).
+- Then recompiler = interpreter (`jit_exact.sh`) and poll-loop skip = none
+  (the interpreter), 3600 frames with `core603.conf`'s `JIT_RACE`.
+- **A cast that lands** (found by trying presses): the lure taken at 2500 (cast), then
+  cast held 2900-2930, reel from 3400. The coin is taken from 1100, just
+  after the start-up. The presses' time also changes the time of day drawn:
+  coin at 2000 or 1400 a day sky, at 1100 an evening one.
+- About 70 s on the laptop, three programs at once (`REGRESS_JOBS`); the
+  interpreter with no loop skipped is nearly all of it, and is one program.
+- Checked: a second run passes; a wrong RAM sum, another setting's pictures
+  and a missing EEPROM each fail; another build folder (`REGRESS_BUILD`) is
+  used by both scripts. Sound is not compared.
+- `ninja` stopping at Vulkan-Headers' `vulkan.cppm` ("not found in a
+  `FILE_SET`"): `cmake -S . -B build` again put it right (cause not looked for).

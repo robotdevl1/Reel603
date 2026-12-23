@@ -47,7 +47,8 @@ The plan: `docs/plans/CORE_SPLIT.md`.
    drivers too), speed and heat settings. **Controls: a game controller only** (user,
    2026-12-20: no touch-screen buttons for now); the rod on a stick, the
    reel on a trigger or stick, cast on a button, as on the desktop.
-6. Tests (`ctest`), game-level regression runs, release CI with release
+6. Tests (`ctest`), game-level regression runs (**done** 2026-12-23,
+   `tools/dev/regress.sh`, TECHNICAL 15o), release CI with release
    notes.
 
 ## 2. Title screen and menus from the game's own assets
