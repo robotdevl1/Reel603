@@ -1271,7 +1271,11 @@ Arcade (the default: none), Live, or Live, high; headless `--shadows live|high`.
 - **The lake takes none**: its picture is a reflection.
 - Checked: `regress.sh` with it off; the swing every 4th frame in Clear (Live) and Arcade water
   (high); the Settings row in the window. Not looked at: in motion in the window, CAPE, a phone.
-- Cost (HD 620, 1920x1080, LODGE 5425, Enhanced water, the GPU's own ms): 32.5 without, 38 Live, 37 high.
+- Cost (HD 620, 1920x1080, Enhanced water, the GPU's own ms; the extra over Arcade in the same round, mean of
+  4 rounds): LODGE's deck 5425 Live +5.8, high +4.1; the standing cast view 5550 +5.6, +4.2; the attract's boat
+  2700 +7.1, +9.2. Arcade itself is 28-32 cool, up to 43 as the rounds went on (heat, most likely): compare within a
+  round only. The cast view pays though almost nothing of the shadow shows there; why high is the cheaper of
+  the two in LODGE was not looked into.
 - `REEL_PRINT_SHADOW=1`: the casters and the shoes; `M3_PRINT_SHADOW_MAP=1`: the map.
 
 ### The look's settings in Get Bass (2026-12-22; ROADMAP 3 step 4)
