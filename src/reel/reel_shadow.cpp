@@ -13,13 +13,13 @@ namespace {
 constexpr uint32_t DECK_NODE = 0x049a6e;   // what the display list's node for the deck and its fittings (0x049a78) points at
 
 constexpr float UNIT = 100.0f;       // the game's units in a metre, about (the angler is ~190 high)
-constexpr float BIAS = 3.0f;         // the boat takes its own shadows: nothing nearer than this casts (units)
+constexpr float BIAS = 0.03f;        // the boat takes its own shadows: nothing nearer than this casts (metres)
 constexpr float DARK = 0.85f;        // of the sun's share of the deck's light
 constexpr float MOST = 0.6f;
 constexpr float LOW_SUN = 0.3f;      // a sun lower than this lights the boat's sides, not its deck: the share as if so high
-constexpr float LEAST = 600.0f;       // the map's least width: the boat is ~650 long
+constexpr float LEAST = 6.0f;         // the map's least width (metres): the boat is ~650 units long
 // the dark right under each shoe, whatever the sun (the shoes stood as if above the deck)
-constexpr float CONTACT = 0.7f, SOFT = 22.0f;    // how dark; its edge (from 10 units inside the patch to 8 outside)
+constexpr float CONTACT = 0.7f, SOFT = 0.22f;    // how dark; its edge, metres (in units from 10 units inside the patch to 8 outside)
 constexpr float WIDER = 5.0f, GAP = 3.8f;        // the patch about the shoe; the deck under its sole (measured: all views)
 constexpr float SHOE = 60.0f, LEVEL = 6.0f;      // a shoe is no longer than this, and its sole within this of the lowest
 constexpr float RANGE = 3000.0f;     // gone at this depth

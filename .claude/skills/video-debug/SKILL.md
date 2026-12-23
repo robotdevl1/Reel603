@@ -30,6 +30,10 @@ where `grep -rn '"M3_'` lists them all with a comment):
   alone. `M3_GPU_CPU=1`: prefer a CPU Vulkan device (llvmpipe).
 - `M3_WATER_PLAIN=1` (Enhanced water drawn as Clear's surface: the pass
   alone), `REEL_WATER=slope,speed,down,glint` (its numbers).
+- `M3_CRT=1..4` (`M3_CRT_LINES`, `M3_CRT_GAPS`, `M3_CRT_CURVE`,
+  `M3_CRT_SCREEN=1920x1080` with a small `--gpu`): the CRT look in headless
+  pictures (core TECHNICAL 5p). `M3_SHADOW_ALL=1`: the live shadows' code in
+  every draw, as before (5k).
 
 2D switches: `M3_LAYERS=1` (each tile layer alone, `_layerN`),
 `M3_PRINT_SCROLL=1`, `M3_PRINT_LINES=1`, `M3_PRINT_MASK=1`,

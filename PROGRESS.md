@@ -11,20 +11,20 @@ of every task rewrite the Hand-over block (CLAUDE.md "How to work" 1); the
 old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
-**Hand-over (2026-12-23, fortieth): start here.**
+**Hand-over (2026-12-23, forty-first): start here.**
 Branch **`main`** and `core/`'s `main`, both with commits **not pushed** (core first when asked).
-**Live shadows** (Settings > Shadows, off by default; TECHNICAL 14 "Live shadows"): the angler and
-all on the boat cast on it, a soft patch under each shoe; core's `SceneShadow` can now be scaled
-(core TECHNICAL 5k). Reel603's and Cab603's regress pass on it.
+**Live shadows cost next to nothing in the cast view** (HD 620: 22.8 -> 19.4 ms, Arcade 19.3-19.7; the same picture to the
+byte): it was the shadows' code in every pixel's shader; core draws only what can take one with it (core TECHNICAL 5k
+"Only where one can fall"; ours 14). The deck's test planned here would have saved nothing.
+**Merged core603's `main`**: the CRT look, Settings in sections (TECHNICAL 15r). regress.sh passes.
 **The folder** `SegaBassNative` is a link to `Reel603`, to be removed once nothing uses it;
-`../core603` has commits of Siren603's to merge with GitHub's `main`; Cab603 to take core's
-fixes at its next bump (its regress passes on them).
-**Quality** has Shadows (Live at High, high at Highest), not Water (TECHNICAL 14 "Live shadows").
-**Next**: no shadows drawn while the deck is out of the picture: the standing cast view pays 4-6 ms (HD 620)
-for next to nothing. In `BoatShadow::built` (`src/reel/reel_shadow.cpp`): leave `w.on` false when no part of
-the deck is in the picture (widescreen too); pictures of LODGE 5394-5550 the same but where a shadow showed; time 5550.
+`../core603` has Siren603's commits, not pushed, and not this merge. **Cab603's and Siren603's regress have not been run on
+core's newest shadows**: do it at their next bump.
+**Next**: the CPU's part of a picture with Live shadows (`takes_shadow`, `shadow_runs`: read 8.8 ms against Arcade's 3.8-5.7
+at LODGE 5425, too noisy to say): time the two functions alone (a clock round them, `M3_DRAW_REPEAT`), and if they
+take over ~0.5 ms, look at each model's box before its triangles.
 
-**Waits on the user**: how the live shadows look in play, and whether they should be on by default (numbers at the top of `reel_shadow.cpp`); an Android signing key for the releases (without one, each APK must be installed afresh: TECHNICAL 15q); the mouse rod in the hand (its speed: `MOUSE_REACH` in `reel_cabinet.cpp`); the title's movement (`motion`, `ripple`, `sway` in `reel_backdrop.cpp`); how Clear and Enhanced water and the fish look in play (numbers at the top of `reel_water.cpp` and `reel_bass.cpp`; all fish show all the time, the arcade shows each now and then); Android with a pad (`adb install -r build-android-app/reel603.apk`, a
+**Waits on the user**: the CRT looks on the TV; how the live shadows look in play, and whether they should be on by default (numbers at the top of `reel_shadow.cpp`); an Android signing key for the releases (without one, each APK must be installed afresh: TECHNICAL 15q); the mouse rod in the hand (its speed: `MOUSE_REACH` in `reel_cabinet.cpp`); the title's movement (`motion`, `ripple`, `sway` in `reel_backdrop.cpp`); how Clear and Enhanced water and the fish look in play (numbers at the top of `reel_water.cpp` and `reel_bass.cpp`; all fish show all the time, the arcade shows each now and then); Android with a pad (`adb install -r build-android-app/reel603.apk`, a
 game, the recompiler's speed; the log by Wi-Fi debugging, `adb pair` /
 `adb connect`, while the pad holds the USB port); the MIR "out of range"
 warnings in the app's `log.txt` (the PC's too?) can be looked at then;

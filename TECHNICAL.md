@@ -1766,6 +1766,14 @@ without sound); core603_tests now has `sample_bank`.
   logo; the title at 3950-4240 and 7510-7766). An `eeprom.bin` from a window's
   `save/getbassur/` put in the `--save` folder gives the English set.
 
+### 15r. The CRT look and Settings in sections (2026-12-23, core603's; its TECHNICAL 5p)
+
+Merged from core603's `main`, as Cab603 v0.3.0 has them; nothing of them is in `src/reel/`. Settings: Graphics, Light and shadow (our Water
+and Shadows rows in it), Display, CRT screen, Sound. The merge joined two scales for live shadows: `reel_shadow.cpp`'s
+`BIAS`, `LEAST` and `SOFT` are metres now. Checked: `regress.sh`; LODGE 5394-5550 with Live shadows, no pixel changed; the
+area select with Scanlines and Trinitron, headless; in the window every section and the CRT rows with a look on, kept in
+`settings.ini`. Not checked: the look on the window's own picture (its saved pictures are without it), a TV, Android, Windows.
+
 ### 15o. The game-level regression runs (`tools/dev/regress.sh`, 2026-12-23)
 - Five scripted runs, each with a new save folder, compared by
   `core/tools/dev/regress_compare.py` with the recording in `ref/regress/`

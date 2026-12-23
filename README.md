@@ -45,7 +45,7 @@ drawn:
 </table>
 
 - 🖥️ **Any resolution, any shape.** From 4:3 up to 32:9: the lake goes on at the sides, the text and gauges stay in the middle.
-- ✨ **Smooth motion** at your monitor's refresh rate, MSAA, per-pixel lighting, a bloom tuned for the sun on the lake, optional ambient occlusion and HDR, and textures that no longer shimmer. The 3D's resolution (50-200%) is its own setting: the gauges and menus stay sharp. One **Quality** setting, Lowest to Highest, picks the rest for your machine.
+- ✨ **Smooth motion** at your monitor's refresh rate, MSAA, per-pixel lighting, a bloom tuned for the sun on the lake, optional ambient occlusion and HDR, an optional CRT look (scanlines, Trinitron or JVC style, a curved screen, down to the arcade's 384 lines), and textures that no longer shimmer. The 3D's resolution (50-200%) is its own setting: the gauges and menus stay sharp. One **Quality** setting, Lowest to Highest, picks the rest for your machine.
 - 🌊 **Water you can see into.** Keep the arcade's, or clear it and watch the real bass swim below.
 - 🔊 **The real sound hardware.** The sound board runs as it does in the arcade.
 - 🎣 **Pad, keyboard or mouse.** With the mouse rod, the mouse is the rod: left button casts, right button reels.

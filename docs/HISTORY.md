@@ -1041,3 +1041,16 @@ core's fixes at its next bump (its regress not run on them).
 **Next**, of the new renderer (Cab603's: `src/games/daytona/race_extras.*`, `src/games/cab_rows.*`):
 live shadows for the angler and the boat (`Scene::shadow`, `mark_caster`; core TECHNICAL 5k);
 whether Water belongs in Quality (`GameRows::set_quality`).
+
+**Hand-over (2026-12-23, fortieth): start here.**
+Branch **`main`** and `core/`'s `main`, both with commits **not pushed** (core first when asked).
+**Live shadows** (Settings > Shadows, off by default; TECHNICAL 14 "Live shadows"): the angler and
+all on the boat cast on it, a soft patch under each shoe; core's `SceneShadow` can now be scaled
+(core TECHNICAL 5k). Reel603's and Cab603's regress pass on it.
+**The folder** `SegaBassNative` is a link to `Reel603`, to be removed once nothing uses it;
+`../core603` has commits of Siren603's to merge with GitHub's `main`; Cab603 to take core's
+fixes at its next bump (its regress passes on them).
+**Quality** has Shadows (Live at High, high at Highest), not Water (TECHNICAL 14 "Live shadows").
+**Next**: no shadows drawn while the deck is out of the picture: the standing cast view pays 4-6 ms (HD 620)
+for next to nothing. In `BoatShadow::built` (`src/reel/reel_shadow.cpp`): leave `w.on` false when no part of
+the deck is in the picture (widescreen too); pictures of LODGE 5394-5550 the same but where a shadow showed; time 5550.
