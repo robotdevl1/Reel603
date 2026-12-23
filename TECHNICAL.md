@@ -1249,6 +1249,31 @@ from an empty folder without `--data` (with it there is no ROMs screen).
   attract to frame 16000 at 16:9 (80 pictures) byte-equal. Not seen: the
   cards of areas 2 and 3 in a game, and the cards in the window.
 
+### Live shadows (Settings > Shadows, 2026-12-23; `src/reel/reel_shadow.*`)
+Arcade (the default: none), Live, or Live, high; headless `--shadows live|high`. Core's
+`Scene::shadow` (core TECHNICAL 5k, "For a game that is not in metres").
+- **Where it can be seen**: the camera's swing up from the deck after each cast (LODGE frames
+  5394-5470 of 15p's catch, INLET 5360-5400) and the attract's boat (2350-2800). In the standing
+  cast view the shadow would fall on water just below the picture.
+- **The boat** is two models at one place: the deck and its fittings (culling node 0x049a78;
+  the display list's node points at its parent **0x049a6e**, which `at_car_node` sees) and the hull
+  (0x049a64, by 0x049a5a). Its matrix only turns and moves; it stands for the shadow's
+  "world", so edges stay put on the deck as the boat rocks. The deck's floor is at y -41.8 in it, the
+  shoes' soles 3.8 above that. ~100 units a metre (a guess from the angler's height).
+- **Casters**: every lit model wholly within the boat's length and width (+40) and -250..330 high:
+  32-33 (the angler's parts, the seat, the motor, the reel and near rod). Only the boat's own viewport's
+  models take shadows: the angler has a viewport of their own, with another sun.
+- **The sun** is the boat's viewport's: ~20 degrees high behind the player in LODGE and INLET, on the horizon in
+  the evening attract (a level deck then gets none, the gunwale's inside does). Strength: 0.85 of the sun's
+  share of a deck's light, at most 0.6.
+- **A soft patch under each shoe** (the angler's small upright models with the lowest soles): without it the
+  feet looked as if above the deck.
+- **The lake takes none**: its picture is a reflection.
+- Checked: `regress.sh` with it off; the swing every 4th frame in Clear (Live) and Arcade water
+  (high); the Settings row in the window. Not looked at: in motion in the window, CAPE, a phone.
+- Cost (HD 620, 1920x1080, LODGE 5425, Enhanced water, the GPU's own ms): 32.5 without, 38 Live, 37 high.
+- `REEL_PRINT_SHADOW=1`: the casters and the shoes; `M3_PRINT_SHADOW_MAP=1`: the map.
+
 ### The look's settings in Get Bass (2026-12-22; ROADMAP 3 step 4)
 - Core's Lighting, Textures, Anti-aliasing and Bloom looked at one at a time
   on `.pic` frames (the attract; the cast view and under water in LODGE,

@@ -8,6 +8,7 @@
 // reflection bent by them, glints. Our code (MIT).
 #pragma once
 #include "reel_bass.h"
+#include "reel_shadow.h"
 #include "core/video/scene_extras.h"
 #include <memory>
 #include <utility>
@@ -17,15 +18,20 @@ namespace reel {
 // Settings > Bloom, in this game (TECHNICAL 14 "The look's settings"): the lake
 // is self-lit and pale, so only its brightest streaks glow, and the 3D
 // HUD (the timer, the lever, the lure's box) never does
+// (and the boat's live shadows, whatever the water)
 struct Glow : m3::SceneExtras {
+    explicit Glow(int shadows) { boat.level = shadows; }
+    void begin(uint32_t) const override { boat.begin(); }
+    Car at_car_node(const CarNode& n, m3::SceneDraw& d) const override { boat.node(n, d); return Car::Walk; }
     void built(m3::Scene& s) const override;
+    BoatShadow boat;
 };
 
 // one for each scene: it holds the fish of its frame
 struct ClearWater : Glow {
     // game thread; seen: the same for every scene of the board
-    ClearWater(const m3::Model3& b, std::shared_ptr<Bass::Seen> kept, bool enhanced_ = false);
-    void begin(uint32_t) const override { bass.begin(); }
+    ClearWater(const m3::Model3& b, std::shared_ptr<Bass::Seen> kept, bool enhanced_, int shadows);
+    void begin(uint32_t n) const override { Glow::begin(n); bass.begin(); }
     void viewport_begin(int pri, float*) const override { bass.viewport(pri); }
     void viewport_end(m3::SceneDraw& d) const override { bass.viewport_done(d, *seen); }
     Car at_car_node(const CarNode&, m3::SceneDraw&) const override;

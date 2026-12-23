@@ -12,7 +12,8 @@ namespace reel {
 std::string Headless::usage() const {
     return "Get Bass's --press names: cast (IN2 bit 0), select (IN2 bit 1); left right up down (the rod),\n"
            "  reel reelback, stickleft stickright stickup stickdown (on the game's calibration)\n"
-           "  --water arcade|clear|enhanced: Settings' Water\n";
+           "  --water arcade|clear|enhanced: Settings' Water\n"
+           "  --shadows arcade|live|high: Settings' Shadows\n";
 }
 
 bool Headless::press(m3::Model3& b, const std::string& n) {
@@ -36,6 +37,11 @@ void Headless::inputs(m3::Model3& b) {
 }
 
 bool Headless::arg(const std::string& a, const std::function<std::string()>& next) {
+    if (a == "--shadows") {
+        const std::string w = next();
+        shadows = w == "high" ? 2 : w == "live" ? 1 : 0;
+        return true;
+    }
     if (a != "--water") return false;
     const std::string w = next();
     water = w == "enhanced" ? 2 : w == "clear" ? 1 : 0;
@@ -43,8 +49,8 @@ bool Headless::arg(const std::string& a, const std::function<std::string()>& nex
 }
 
 void Headless::scene(m3::Model3& b, m3::Scene& s) {
-    if (water) s.extras = std::make_shared<ClearWater>(b, bass_seen, water == 2);
-    else s.extras = std::make_shared<Glow>();
+    if (water) s.extras = std::make_shared<ClearWater>(b, bass_seen, water == 2, shadows);
+    else s.extras = std::make_shared<Glow>(shadows);
 }
 
 ui::LogoBoard Headless::logo_board() { return reel::logo_board(); }

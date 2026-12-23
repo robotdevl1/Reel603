@@ -11,21 +11,20 @@ of every task rewrite the Hand-over block (CLAUDE.md "How to work" 1); the
 old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
-**Hand-over (2026-12-23, thirty-ninth): start here.**
-Branch **`main`** and `core/`'s `main`, both **pushed**.
-**The menu letters are clean** (TECHNICAL 13 "The letters' light edge pixels"), and the
-**old plain menus are gone** from the first start (core TECHNICAL 2m).
-**The first release, v0.0.1** (marked Pre-release; Linux, Windows, Android), built by
-GitHub's `release.yml`; how to make the next: TECHNICAL 15q. Its Linux package and its
-Windows one (under Wine) were tried from the first start into fishing; its APK was not.
+**Hand-over (2026-12-23, fortieth): start here.**
+Branch **`main`** and `core/`'s `main`, both with commits **not pushed** (core first when asked).
+**Live shadows** (Settings > Shadows, off by default; TECHNICAL 14 "Live shadows"): the angler and
+all on the boat cast on it, a soft patch under each shoe; core's `SceneShadow` can now be scaled
+(core TECHNICAL 5k). Reel603's and Cab603's regress pass on it.
 **The folder** `SegaBassNative` is a link to `Reel603`, to be removed once nothing uses it;
-`../core603` has commits of Siren603's to merge with GitHub's `main`; Cab603 to take
-core's fixes at its next bump (its regress not run on them).
-**Next**, of the new renderer (Cab603's: `src/games/daytona/race_extras.*`, `src/games/cab_rows.*`):
-live shadows for the angler and the boat (`Scene::shadow`, `mark_caster`; core TECHNICAL 5k);
-whether Water belongs in Quality (`GameRows::set_quality`).
+`../core603` has commits of Siren603's to merge with GitHub's `main`; Cab603 to take core's
+fixes at its next bump (its regress passes on them).
+**Next**: whether Water and Shadows belong in Quality (`GameRows::set_quality`, `quality_is`,
+`keep_quality`, `restore_quality` in `reel_rows.*`; Cab603's: `src/games/cab_rows.cpp`). Shadows cost
+~5 ms on the HD 620, so as Cab603: Arcade up to Medium, Live at High, high at Highest; Water is a
+taste, not a cost: measure Enhanced first, else leave it out.
 
-**Waits on the user**: an Android signing key for the releases (without one, each APK must be installed afresh: TECHNICAL 15q); the mouse rod in the hand (its speed: `MOUSE_REACH` in `reel_cabinet.cpp`); the title's movement (`motion`, `ripple`, `sway` in `reel_backdrop.cpp`); how Clear and Enhanced water and the fish look in play (numbers at the top of `reel_water.cpp` and `reel_bass.cpp`; all fish show all the time, the arcade shows each now and then); Android with a pad (`adb install -r build-android-app/reel603.apk`, a
+**Waits on the user**: how the live shadows look in play, and whether they should be on by default (numbers at the top of `reel_shadow.cpp`); an Android signing key for the releases (without one, each APK must be installed afresh: TECHNICAL 15q); the mouse rod in the hand (its speed: `MOUSE_REACH` in `reel_cabinet.cpp`); the title's movement (`motion`, `ripple`, `sway` in `reel_backdrop.cpp`); how Clear and Enhanced water and the fish look in play (numbers at the top of `reel_water.cpp` and `reel_bass.cpp`; all fish show all the time, the arcade shows each now and then); Android with a pad (`adb install -r build-android-app/reel603.apk`, a
 game, the recompiler's speed; the log by Wi-Fi debugging, `adb pair` /
 `adb connect`, while the pad holds the USB port); the MIR "out of range"
 warnings in the app's `log.txt` (the PC's too?) can be looked at then;

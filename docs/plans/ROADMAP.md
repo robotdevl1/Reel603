@@ -208,6 +208,7 @@ credits), whose darker, more opaque teal water is not the arcade's look.
 5. Widescreen: the area card ("AREA 1 LODGE") shown once: **done**
    (2026-12-22; TECHNICAL 14 "The area cards in widescreen"). Marquees drawn
    whole (Cab603 "Only marquees are drawn whole"): in core already.
+6. Live shadows for the angler and the boat: **done** (2026-12-23; TECHNICAL 14 "Live shadows").
 
 ## 4. A new name
 

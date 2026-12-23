@@ -18,6 +18,7 @@ public:
     void from_3d(m3::Model3& b, m3::Scene& s) override { scene(b, s); }
     ui::LogoBoard logo_board() override;
 private:
+    int shadows = 0;                                  // --shadows: 0 arcade (none), 1 live, 2 live, high
     int water = 0;                                    // --water: 0 arcade, 1 clear, 2 enhanced
     std::shared_ptr<Bass::Seen> bass_seen = std::make_shared<Bass::Seen>();
     float rx = 0, ry = 0, reel = 0, sx = 0, sy = 0;   // this frame's presses

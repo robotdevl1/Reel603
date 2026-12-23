@@ -73,6 +73,8 @@ drawn:
 </tr>
 </table>
 
+**Settings > Shadows** (off at first): the angler and all on the boat cast live shadows on it.
+
 In Clear and Enhanced the bass you see are the ones the game is keeping
 track of, where it has them. Cast accordingly.
 

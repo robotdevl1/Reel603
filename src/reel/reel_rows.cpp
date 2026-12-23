@@ -9,11 +9,12 @@ namespace {
 using ui::GameRow;
 using ui::Request;
 
-enum Id { MENU_MUSIC, WATER, REGION, FREE_PLAY, DIFFICULTY, GAME_TIME, CONTINUE_TIME, ATTRACT_SOUND };
+enum Id { MENU_MUSIC, WATER, SHADOWS, REGION, FREE_PLAY, DIFFICULTY, GAME_TIME, CONTINUE_TIME, ATTRACT_SOUND };
 const int BACK = -1;   // the page's Back (ui::GameRow)
 
 const std::vector<GameRow> display_rows = {
     {"Water", "Arcade: as the cabinet draws it. Clear: a clearer surface, and you see further under water. Enhanced: Clear, with moving ripples and reflections.", GameRow::CHOICE, WATER},
+    {"Shadows", "Arcade: none. Live: the angler and all on the boat cast their own shapes on it, from the sun. Live, high: finer edges.", GameRow::CHOICE, SHADOWS},
 };
 const std::vector<GameRow> sound_rows = {
     {"Menu music", "A piece of the game's own music, played by its sound board, for the menus.", GameRow::CHOICE, MENU_MUSIC},
@@ -56,6 +57,7 @@ std::string Rows::value_text(const std::string&, int id, int) const {
         return b;
     }
     case WATER: return opt.water == 2 ? "Enhanced" : opt.water ? "Clear" : "Arcade";
+    case SHADOWS: return opt.shadows == 2 ? "Live, high" : opt.shadows ? "Live" : "Arcade";
     case REGION: {
         static const char* names[] = {"Japan", "USA", "Export", "Australia"};
         return names[std::clamp(opt.region, 0, 3)];
@@ -92,6 +94,7 @@ Request Rows::activate(const std::string&, int id, int, int dir, ui::PageMove&) 
         return Request::SettingsChanged;
     }
     case WATER: step(opt.water, 0, 2); return Request::SettingsChanged;
+    case SHADOWS: step(opt.shadows, 0, 2); return Request::SettingsChanged;
     case FREE_PLAY: opt.free_play = !opt.free_play; return Request::ArcadeChanged;
     case ATTRACT_SOUND: opt.attract_sound = !opt.attract_sound; return Request::ArcadeChanged;
     case REGION: step(opt.region, 0, 3); return Request::ArcadeChanged;

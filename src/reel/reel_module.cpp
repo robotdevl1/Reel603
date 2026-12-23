@@ -70,14 +70,15 @@ void Module::prepare(app::Shell& s) {
 void Module::settings_changed() {
     menu_track = opts.menu_track;
     water = opts.water;
+    shadows = opts.shadows;
     music_gain = float(sh->settings.music_volume) / 100.0f;
 }
 
 // game thread: a new 3D scene, before it is built (the scene thread builds it)
 void Module::scene(m3::Model3& b, m3::Scene& s) {
     const int w = water;
-    if (!w) s.extras = std::make_shared<Glow>();
-    else s.extras = std::make_shared<ClearWater>(b, bass_seen, w == 2);
+    if (!w) s.extras = std::make_shared<Glow>(shadows);
+    else s.extras = std::make_shared<ClearWater>(b, bass_seen, w == 2, shadows);
 }
 
 // game thread: the menus' music board, from the game's own sound ROMs

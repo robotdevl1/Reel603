@@ -32,8 +32,8 @@ bool water_texture(const m3::SceneVertex& t) { return (t.tex0 & 0xfffff) == 0x92
 bool surface(const m3::SceneVertex& t) { return water_texture(t) && !(t.flags & (1u << 28)); }
 } // namespace
 
-ClearWater::ClearWater(const m3::Model3& b, std::shared_ptr<Bass::Seen> kept, bool enhanced_)
-    : enhanced(enhanced_), time(float(std::fmod(double(b.frame) / m3::Model3::FRAME_HZ, 14400.0))), seen(std::move(kept)) {
+ClearWater::ClearWater(const m3::Model3& b, std::shared_ptr<Bass::Seen> kept, bool enhanced_, int shadows)
+    : Glow(shadows), enhanced(enhanced_), time(float(std::fmod(double(b.frame) / m3::Model3::FRAME_HZ, 14400.0))), seen(std::move(kept)) {
     bass.read(b);
 }
 
@@ -84,12 +84,14 @@ void ClearWater::ripples(m3::Scene& s) const {
     if (tune) sscanf(tune, "%f,%f,%f,%f", &w.slope, &w.speed, &w.reflect_down, &w.glint);
 }
 
-m3::SceneExtras::Car ClearWater::at_car_node(const CarNode& n, m3::SceneDraw&) const {
+m3::SceneExtras::Car ClearWater::at_car_node(const CarNode& n, m3::SceneDraw& d) const {
+    boat.node(n, d);
     return bass.node(n, *seen) ? Car::Hide : Car::Walk;
 }
 
 void Glow::built(m3::Scene& s) const {
     for (auto& v : s.viewports) v.glow_self = v.priority >= HUD ? -1.0f : GLOW_FROM;
+    boat.built(s);
 }
 
 void ClearWater::built(m3::Scene& s) const {

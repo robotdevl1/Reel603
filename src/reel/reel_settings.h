@@ -1,7 +1,7 @@
 // Reel603's own lines in settings.ini (core split phase 3 item 3c): the
 // arcade's settings (its test menu's GAME and COIN ASSIGNMENTS), written into
 // the board's EEPROM before it powers on (bass_eeprom.h, TECHNICAL 3c), the
-// menu's music and the water's look. The keys are the old program's (src/ui/settings.*), so its
+// menu's music, the water's look and the shadows. The keys are the old program's (src/ui/settings.*), so its
 // settings.ini reads the same (but `water`). The core's ui::Settings reads and writes them
 // through ui::GameLines. Our code (MIT).
 #pragma once
@@ -16,6 +16,7 @@ constexpr int MENU_TRACKS[] = {0x18, 0x02, 0x03, 0x12, 0x14, 0x04, 0x00, 0x15, 0
 struct Options : ui::GameLines {
     int menu_track = 0x18;    // the game's music played in the menus; -1 none
     int water = 0;            // Settings > Water: 0 Arcade, 1 Clear, 2 Enhanced (reel_water.h)
+    int shadows = 0;          // Settings > Shadows: 0 Arcade (none), 1 Live, 2 Live, high (reel_shadow.h)
     int region = 2;           // 0 Japan, 1 USA, 2 export, 3 Australia (1-3: English text)
     bool free_play = true;
     int difficulty = 2;       // 0 very easy .. 4 very hard

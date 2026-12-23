@@ -12,7 +12,7 @@ Files in `src/reel/`: `reel_module` (the core's hooks, menu music),
 analog calibration), `reel_settings` / `reel_rows` (our settings and the
 arcade's Game options), `reel_look` / `reel_font` / `reel_backdrop` (logo,
 letters, title picture), `reel_water` / `reel_bass` (Clear and Enhanced
-water, the fish), `reel_headless` (its options for the headless tool).
+water, the fish), `reel_shadow` (live shadows on the boat), `reel_headless` (its options for the headless tool).
 
 - Analog inputs sit on the game's own calibration in the EEPROM (bytes
   0x26-0x34), not on 0x80 (TECHNICAL 3a).

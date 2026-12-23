@@ -106,6 +106,7 @@ private:
     // chosen (main thread: settings_changed) and the one playing (-1 none)
     m3::SoundBoard menu_sound;
     bool have_menu_sound = false;
+    std::atomic<int> shadows{0};                          // Settings' Shadows (as water)
     std::atomic<int> water{0};                            // Settings' Water (main thread: settings_changed)
     std::shared_ptr<Bass::Seen> bass_seen = std::make_shared<Bass::Seen>();   // Clear water's (reel_bass.h)
     std::atomic<int> menu_track{-1};
