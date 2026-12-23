@@ -19,10 +19,10 @@ all on the boat cast on it, a soft patch under each shoe; core's `SceneShadow` c
 **The folder** `SegaBassNative` is a link to `Reel603`, to be removed once nothing uses it;
 `../core603` has commits of Siren603's to merge with GitHub's `main`; Cab603 to take core's
 fixes at its next bump (its regress passes on them).
-**Next**: whether Water and Shadows belong in Quality (`GameRows::set_quality`, `quality_is`,
-`keep_quality`, `restore_quality` in `reel_rows.*`; Cab603's: `src/games/cab_rows.cpp`). Shadows cost
-~5 ms on the HD 620, so as Cab603: Arcade up to Medium, Live at High, high at Highest; Water is a
-taste, not a cost: measure Enhanced first, else leave it out.
+**Quality** has Shadows (Live at High, high at Highest), not Water (TECHNICAL 14 "Live shadows").
+**Next**: no shadows drawn while the deck is out of the picture: the standing cast view pays 4-6 ms (HD 620)
+for next to nothing. In `BoatShadow::built` (`src/reel/reel_shadow.cpp`): leave `w.on` false when no part of
+the deck is in the picture (widescreen too); pictures of LODGE 5394-5550 the same but where a shadow showed; time 5550.
 
 **Waits on the user**: how the live shadows look in play, and whether they should be on by default (numbers at the top of `reel_shadow.cpp`); an Android signing key for the releases (without one, each APK must be installed afresh: TECHNICAL 15q); the mouse rod in the hand (its speed: `MOUSE_REACH` in `reel_cabinet.cpp`); the title's movement (`motion`, `ripple`, `sway` in `reel_backdrop.cpp`); how Clear and Enhanced water and the fish look in play (numbers at the top of `reel_water.cpp` and `reel_bass.cpp`; all fish show all the time, the arcade shows each now and then); Android with a pad (`adb install -r build-android-app/reel603.apk`, a
 game, the recompiler's speed; the log by Wi-Fi debugging, `adb pair` /

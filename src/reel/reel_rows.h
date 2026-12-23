@@ -17,12 +17,18 @@ public:
     std::string value_text(const std::string& set, int id, int action) const override;
     bool toggle(const std::string& set, int id) const override;
     ui::Request activate(const std::string& set, int id, int action, int dir, ui::PageMove& move) override;
+    // Settings' Quality has Shadows (it costs the graphics card), not Water (a taste, and nearly free: TECHNICAL 14)
+    void set_quality(int level) override;
+    bool quality_is(int level) const override;
+    void keep_quality() override { kept_shadows = opt.shadows; }
+    void restore_quality() override { opt.shadows = kept_shadows; }
     bool free_play(const std::string&) const override { return opt.free_play; }
     std::vector<ui::GameChoice> choices(const ui::GameList& games) const override;
     int chosen(const std::string&, const ui::GameList&) const override { return 0; }
     void choose(const ui::GameChoice&) override {}
     ui::GameNames names(const std::string&) const override { return {"GET BASS", "SEGA BASS FISHING", "1997"}; }
 private:
+    int kept_shadows = 0;   // a player's Custom, to step back to
     Options& opt;
 };
 

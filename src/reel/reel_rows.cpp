@@ -105,6 +105,15 @@ Request Rows::activate(const std::string&, int id, int, int dir, ui::PageMove&) 
     }
 }
 
+// Shadows at each of ui::Settings::QUALITIES, Lowest .. Highest; Medium: Options' own default
+static constexpr int QUALITY_SHADOWS[ui::Settings::QUALITY_COUNT] = {0, 0, 0, 1, 2};
+
+void Rows::set_quality(int level) { opt.shadows = QUALITY_SHADOWS[std::clamp(level, 0, ui::Settings::QUALITY_COUNT - 1)]; }
+
+bool Rows::quality_is(int level) const {
+    return level >= 0 && level < ui::Settings::QUALITY_COUNT && opt.shadows == QUALITY_SHADOWS[level];
+}
+
 std::vector<ui::GameChoice> Rows::choices(const ui::GameList& games) const {
     std::vector<ui::GameChoice> v;
     for (const auto& g : games) v.push_back({g.first, g.second, "Get Bass: Sega Bass Fishing, the arcade game (Upright).\nNeeds: getbassur.zip or bass.zip", 0, false});

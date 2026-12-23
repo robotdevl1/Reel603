@@ -1276,6 +1276,11 @@ Arcade (the default: none), Live, or Live, high; headless `--shadows live|high`.
   2700 +7.1, +9.2. Arcade itself is 28-32 cool, up to 43 as the rounds went on (heat, most likely): compare within a
   round only. The cast view pays though almost nothing of the shadow shows there; why high is the cheaper of
   the two in LODGE was not looked into.
+- **In Quality** (2026-12-23, `Rows::set_quality`): Arcade up to Medium (the default), Live at High, high at Highest,
+  as Cab603's Car shadow. **Water is not**: measured again (two rounds, the second in reverse order, within 0.4 ms;
+  the laptop was not idle), over Arcade water Clear is +0.3 ms and Enhanced +1.2 to +1.7, and it changes how the lake
+  and the fish look: the player's taste. Settings saved at High or Highest before this read Custom. Seen in
+  the window: Medium, High, Highest, Lowest, Water untouched by each.
 - `REEL_PRINT_SHADOW=1`: the casters and the shoes; `M3_PRINT_SHADOW_MAP=1`: the map.
 
 ### The look's settings in Get Bass (2026-12-22; ROADMAP 3 step 4)
