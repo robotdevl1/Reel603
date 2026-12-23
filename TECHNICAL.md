@@ -1754,6 +1754,11 @@ without sound); core603_tests now has `sample_bank`.
   `WATER_SURFACE` so that the bass's soft fins and tail still show under it.
 - `ninja` stopping at Vulkan-Headers' `vulkan.cppm` ("not found in a
   `FILE_SET`"): `cmake -S . -B build` again put it right (cause not looked for).
+- **One at a time in a folder** (2026-12-23): the script holds `flock` on
+  `out/check.lock` while it runs; a second one, from another session too,
+  waits for it and says whose it is. Two at once had cleared each other's
+  runs in `out/regress/`. The file stays after a run: it holds nothing back
+  by itself, never delete it to get in.
 
 ### 15p. The GitHub page's pictures (2026-12-23)
 - `README.md` follows Cab603's; its media is on the branch `media`, captured
