@@ -12,7 +12,8 @@ old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
 **Hand-over (2026-12-23, forty-second): start here.**
-Branch **`main`** and `core/`'s `main`, both pushed. **v0.0.2 released** (Pre-release; `release-notes/v0.0.2.md`): live shadows,
+Branch **`main`** and `core/`'s `main`, both pushed. **v0.0.3 released** (Pre-release): v0.0.2 with the APK signed
+with the project's own key. v0.0.2 (`release-notes/v0.0.2.md`): live shadows,
 the CRT look, Settings in sections. Its packages tried first (TECHNICAL 15q).
 **Merged core603's newest `main`** (Siren603's hooks): a foot's `soft` and `pale` had both used one free place of the
 shader's View, each has its own now (core TECHNICAL 5k). regress.sh passes; Live shadows the same.
@@ -22,7 +23,7 @@ shader's View, each has its own now (core TECHNICAL 5k). regress.sh passes; Live
 at LODGE 5425, too noisy to say): time the two functions alone (a clock round them, `M3_DRAW_REPEAT`), and if they
 take over ~0.5 ms, look at each model's box before its triangles.
 
-**Waits on the user**: the CRT looks on the TV; how the live shadows look in play, and whether they should be on by default (numbers at the top of `reel_shadow.cpp`); a backup of the Android signing key made 2026-12-23 (TECHNICAL 15q; releases after v0.0.2 are signed with it); the mouse rod in the hand (its speed: `MOUSE_REACH` in `reel_cabinet.cpp`); the title's movement (`motion`, `ripple`, `sway` in `reel_backdrop.cpp`); how Clear and Enhanced water and the fish look in play (numbers at the top of `reel_water.cpp` and `reel_bass.cpp`; all fish show all the time, the arcade shows each now and then); Android with a pad (`adb install -r build-android-app/reel603.apk`, a
+**Waits on the user**: the CRT looks on the TV; how the live shadows look in play, and whether they should be on by default (numbers at the top of `reel_shadow.cpp`); a backup of the Android signing key made 2026-12-23 (TECHNICAL 15q; releases from v0.0.3 are signed with it); the mouse rod in the hand (its speed: `MOUSE_REACH` in `reel_cabinet.cpp`); the title's movement (`motion`, `ripple`, `sway` in `reel_backdrop.cpp`); how Clear and Enhanced water and the fish look in play (numbers at the top of `reel_water.cpp` and `reel_bass.cpp`; all fish show all the time, the arcade shows each now and then); Android with a pad (`adb install -r build-android-app/reel603.apk`, a
 game, the recompiler's speed; the log by Wi-Fi debugging, `adb pair` /
 `adb connect`, while the pad holds the USB port); the MIR "out of range"
 warnings in the app's `log.txt` (the PC's too?) can be looked at then;
