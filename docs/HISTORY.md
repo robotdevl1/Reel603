@@ -409,7 +409,7 @@ Then (user, 2026-12-21): the GitHub repo **renamed Reel603** and made
 **public** after a check of the whole history (no ROM material, nothing
 naming the user); core603 c63fa38 and both branches here pushed; Cab603's
 `core/` bumped to c63fa38 on its local `core-split` (0240ada, not pushed:
-that branch was never on GitHub). The local folder is still SegaBassNative.
+that branch was never on GitHub). The local folder was SegaBassNative until 2026-12-23 (now `Reel603`).
 **Next**: phase 3 item **4**, what reel603 has from the core for free:
 the import and the shareable package, threads, smoothing, MSAA /
 filtering / bloom, Windows (plan: `docs/plans/CORE_SPLIT.md` phase 3

@@ -1,4 +1,4 @@
-# CLAUDE.md: lasting knowledge for Reel603 (folder SegaBassNative)
+# CLAUDE.md: lasting knowledge for Reel603 (folder `Reel603`)
 
 Loaded on every request: keep it under ~120 lines. Area notes live in
 `.claude/rules/` (loaded only with those files), procedures in

@@ -16,7 +16,7 @@ in the arcade look made from the game's own font and attract, Windows,
 Android with custom GPU drivers, tests, release CI and a guide. It
 already runs two Model 3 games (Step 2.1 and Step 1.5) on one core.
 
-- **A. Port piece by piece** into SegaBassNative. Each piece adapted to
+- **A. Port piece by piece** into Reel603. Each piece adapted to
   our older core; every later fix made twice. Weeks of work, two cores.
 - **B. One core for both** (recommended): Bass becomes a game on Cab603's
   core (as Scud did), or the core moves into a library both use. The

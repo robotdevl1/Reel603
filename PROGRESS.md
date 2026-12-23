@@ -20,6 +20,9 @@ right in core ("solid texels under glass", core TECHNICAL 5), recorded again (15
 Ambient occlusion looked at on three pictures of the lake (cast, pier, under water): clean.
 **The GitHub page** is in Cab603's format: `README.md`, its pictures on the local branch
 **`media`** (worktree `../Reel603-media`), pushed too (push core603's `main` before this `main`). No release exists, so the page says to build it.
+**The folder was renamed** from `SegaBassNative` to `Reel603`; the old path is a link, to be
+removed once no session or terminal uses it. Noted in Cab603, Siren603 and core603;
+`../core603` has three commits of Siren603's to merge with GitHub's `main`.
 Not done: the Windows and Linux packages are older; Cab603 to take core's fix at its next bump.
 **Next**: the menu font's white edge pixels (below, Open). First: `grep -n '^// ' src/reel/reel_font.cpp`,
 then a zoomed picture of `data/getbassur/`'s font and of a menu.
