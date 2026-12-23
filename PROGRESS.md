@@ -16,8 +16,8 @@ Branch **`main`** and `core/`'s `main`, both **pushed**.
 **The menu letters are clean** (TECHNICAL 13 "The letters' light edge pixels"), and the
 **old plain menus are gone** from the first start (core TECHNICAL 2m).
 **The first release, v0.0.1** (marked Pre-release; Linux, Windows, Android), built by
-GitHub's `release.yml`; how to make the next: TECHNICAL 15q. Its Linux package was tried
-into fishing, its Windows one under Wine to the menu; its APK was not tried.
+GitHub's `release.yml`; how to make the next: TECHNICAL 15q. Its Linux package and its
+Windows one (under Wine) were tried from the first start into fishing; its APK was not.
 **The folder** `SegaBassNative` is a link to `Reel603`, to be removed once nothing uses it;
 `../core603` has commits of Siren603's to merge with GitHub's `main`; Cab603 to take
 core's fixes at its next bump (its regress not run on them).
