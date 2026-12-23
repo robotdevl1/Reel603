@@ -976,3 +976,35 @@ recording in `ref/regress/` (not in git), the runs side by side; and the
 `JIT_RACE` in `core603.conf` for `jit_exact.sh`, which should also take a
 build folder (TECHNICAL 15m). First: `cat ../Cab603/tools/dev/regress.sh
 core603.conf`.
+
+**Hand-over (2026-12-23, thirty-seventh): start here.**
+Branch **`main`**, **not pushed**: here, and one commit in `core/` (`jit_exact.sh` takes
+`REGRESS_BUILD`; core's `main` is that one ahead of GitHub's and 20 behind).
+**The regression runs are made**: `tools/dev/regress.sh` (TECHNICAL 15o), five runs and
+the two exactness checks in about 70 s; recorded on the present core in `ref/regress/`,
+run again: PASSED. Not done: the Windows and Linux packages are older.
+**Next**: take core603's new renderer (below). First:
+`git -C core merge origin/main` (a merge, as `jit_exact.sh`'s commit is ours; that
+file is not changed there), `cmake -S . -B build && ninja -C build`,
+`tools/dev/regress.sh`, and look at `out/regress/changes.png`: RAM must be the same,
+each picture that changed explained (core's `e9f32d7` and `b46f9cc`, newer than
+`bd49da3`, change see-through polygons) before `--accept`. The runs say `--bloom`
+themselves, so its new default does not show in them.
+**To take: core603's new renderer** (from Cab603, 2026-12-22), now that the regression runs
+are recorded on the present core.
+core603 `bd49da3` (its `main`, pushed; released in Cab603 v0.2.0) has the renderer's
+new effects. How each works, costs and is switched: `core/docs/TECHNICAL.md` 5h-5o after
+the bump (before it: `../Cab603/core/docs/TECHNICAL.md`); the `M3_*` switches to try them on a
+`.pic`: `../Cab603/.claude/skills/video-debug/SKILL.md`.
+- **Comes with the bump**: 3D resolution (5i), ambient occlusion (5j, off), two frames in
+  work (5l, faster), HDR (5m, off), Settings' Quality and Back to the title with "Quit?" (5o).
+- **Asks for the game's code**: live shadows (5k: `Scene::shadow`, `mark_caster`, in
+  `SceneExtras::built`); the game's own picture rows in Quality (`GameRows::set_quality`,
+  `quality_is`, `keep_quality`, `restore_quality`); an engine slider (`BoardHooks::engine_samples`).
+  Cab603's: `src/games/daytona/race_extras.*`, `src/games/cab_rows.*`.
+- **Changed**: bloom is off by default and at every Quality level (the maintainer).
+- **Here**: this game's program compiles against it unchanged (built in a scratch folder; not
+  run, no picture looked at). To look at: ambient occlusion with the water, weeds and the
+  HUD's 3D; bloom now off for new players, though its glow was tuned here (TECHNICAL's "Bloom
+  was wrong here"): the maintainer's to say whether this game keeps it on; whether
+  Water belongs in Quality; `bloom_help`-like words for the new rows (`ui::ProgramText`).

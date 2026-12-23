@@ -44,6 +44,8 @@ third-party code with notices (`THIRD_PARTY.md`), maps of the program
 (addresses and our notes, no disassembly listings), docs in our own words.
 **Never:** ROMs or anything decoded, extracted or translated from them
 (`data/`, `build/`, `cache/`, `out/`, `dist/`, captures, screenshots); compiled builds.
+The one exception (the maintainer, 2026-12-23, as Cab603): the README's pictures and clips,
+on the branch `media` only (worktree `../Reel603-media`), never on `main`.
 
 Commits as `robotdevl1 <360178232+robotdevl1@users.noreply.github.com>`
 (local git config; check `git config user.email`). Remote: the **public**

@@ -11,43 +11,29 @@ of every task rewrite the Hand-over block (CLAUDE.md "How to work" 1); the
 old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
-**Hand-over (2026-12-23, thirty-seventh): start here.**
-Branch **`main`**, **not pushed**: here, and one commit in `core/` (`jit_exact.sh` takes
-`REGRESS_BUILD`; core's `main` is that one ahead of GitHub's and 20 behind).
-**The regression runs are made**: `tools/dev/regress.sh` (TECHNICAL 15o), five runs and
-the two exactness checks in about 70 s; recorded on the present core in `ref/regress/`,
-run again: PASSED. Not done: the Windows and Linux packages are older.
-**Next**: take core603's new renderer (below). First:
-`git -C core merge origin/main` (a merge, as `jit_exact.sh`'s commit is ours; that
-file is not changed there), `cmake -S . -B build && ninja -C build`,
-`tools/dev/regress.sh`, and look at `out/regress/changes.png`: RAM must be the same,
-each picture that changed explained (core's `e9f32d7` and `b46f9cc`, newer than
-`bd49da3`, change see-through polygons) before `--accept`. The runs say `--bloom`
-themselves, so its new default does not show in them.
-**To take: core603's new renderer** (from Cab603, 2026-12-22), now that the regression runs
-are recorded on the present core.
-core603 `bd49da3` (its `main`, pushed; released in Cab603 v0.2.0) has the renderer's
-new effects. How each works, costs and is switched: `core/docs/TECHNICAL.md` 5h-5o after
-the bump (before it: `../Cab603/core/docs/TECHNICAL.md`); the `M3_*` switches to try them on a
-`.pic`: `../Cab603/.claude/skills/video-debug/SKILL.md`.
-- **Comes with the bump**: 3D resolution (5i), ambient occlusion (5j, off), two frames in
-  work (5l, faster), HDR (5m, off), Settings' Quality and Back to the title with "Quit?" (5o).
-- **Asks for the game's code**: live shadows (5k: `Scene::shadow`, `mark_caster`, in
-  `SceneExtras::built`); the game's own picture rows in Quality (`GameRows::set_quality`,
-  `quality_is`, `keep_quality`, `restore_quality`); an engine slider (`BoardHooks::engine_samples`).
-  Cab603's: `src/games/daytona/race_extras.*`, `src/games/cab_rows.*`.
-- **Changed**: bloom is off by default and at every Quality level (the maintainer).
-- **Here**: this game's program compiles against it unchanged (built in a scratch folder; not
-  run, no picture looked at). To look at: ambient occlusion with the water, weeds and the
-  HUD's 3D; bloom now off for new players, though its glow was tuned here (TECHNICAL's "Bloom
-  was wrong here"): the maintainer's to say whether this game keeps it on; whether
-  Water belongs in Quality; `bloom_help`-like words for the new rows (`ui::ProgramText`).
+**Hand-over (2026-12-23, thirty-eighth): start here.**
+Branch **`main`**, and `core/`'s `main` (merged with GitHub's, one fix on top): **not pushed**.
+**core603's new renderer is taken** (3D resolution, ambient occlusion, HDR, two frames in
+work, Quality), with **bloom on by default** here (the maintainer; TECHNICAL 14). The
+regression runs caught core's glass rule taking the trees' reflections off the lake: put
+right in core ("solid texels under glass", core TECHNICAL 5), recorded again (15o).
+Ambient occlusion looked at on three pictures of the lake (cast, pier, under water): clean.
+**The GitHub page** is in Cab603's format: `README.md`, its pictures on the local branch
+**`media`** (worktree `../Reel603-media`), which must be pushed for them to show. Push order:
+core603's `main`, then `media`, then `main`. No release exists, so the page says to build it.
+Not done: the Windows and Linux packages are older; Cab603 to take core's fix at its next bump.
+**Next**: the menu font's white edge pixels (below, Open). First: `grep -n '^// ' src/reel/reel_font.cpp`,
+then a zoomed picture of `data/getbassur/`'s font and of a menu.
+**After it, of the new renderer** (Cab603's: `src/games/daytona/race_extras.*`, `src/games/cab_rows.*`):
+live shadows for the angler and the boat (`Scene::shadow`, `mark_caster`; core TECHNICAL 5k);
+whether Water belongs in Quality (`GameRows::set_quality`).
 
 **Waits on the user**: the mouse rod in the hand (its speed: `MOUSE_REACH` in `reel_cabinet.cpp`); the title's movement (`motion`, `ripple`, `sway` in `reel_backdrop.cpp`); how Clear and Enhanced water and the fish look in play (numbers at the top of `reel_water.cpp` and `reel_bass.cpp`; all fish show all the time, the arcade shows each now and then); Android with a pad (`adb install -r build-android-app/reel603.apk`, a
 game, the recompiler's speed; the log by Wi-Fi debugging, `adb pair` /
 `adb connect`, while the pad holds the USB port); the MIR "out of range"
 warnings in the app's `log.txt` (the PC's too?) can be looked at then;
 `Reel603-win64.zip` on a real Windows PC and the Linux package on the SER8.
+**Open: the menu font has white pixels on its edges** and looks untidy (the maintainer, 2026-12-23; their guess: the cutout of the letters, `reel_font.cpp`; not looked into yet).
 **Open, small**: menu music without the front end's fade (TECHNICAL 15h); the six arcade settings are not read back from the EEPROM after a game (TECHNICAL 15g); the window does not reach fishing with the headless `RACE` presses (TECHNICAL 15i); Supermodel does not start a game from our pad
 presses (TECHNICAL 14).
 

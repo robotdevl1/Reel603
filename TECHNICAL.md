@@ -1736,3 +1736,13 @@ without sound); core603_tests now has `sample_bank`.
   `WATER_SURFACE` so that the bass's soft fins and tail still show under it.
 - `ninja` stopping at Vulkan-Headers' `vulkan.cppm` ("not found in a
   `FILE_SET`"): `cmake -S . -B build` again put it right (cause not looked for).
+
+### 15p. The GitHub page's pictures (2026-12-23)
+- `README.md` follows Cab603's; its media is on the branch `media`, captured
+  headless with `--water enhanced --bloom --wide`, `M3_MSAA=8`, the English EEPROM
+  `ref/nv/getbassur-english.bin`, `--shot` every 3rd frame, ffmpeg's palettegen for the GIFs.
+- **A whole catch, scripted** (2,210 g, "BIG ONE!"; found by a sweep of eight rhythms):
+  `2000:coin,2100:cast,2400:cast,2700:cast,3600-3630:cast,4000-4030:cast`, then from 4500
+  every 80 frames `F-F+40:reel` and `F-F+12:up`. The strike at ~5040, "Fish!!" 5100, the
+  boat 5500, the weight 5880. Another area: `2200-2230:stickright` INLET, `stickleft` CAPE.
+- The window reaches fishing with the keys: `5`, then `z` at 21, 24, 28 s and 33-33.5 (`M3_UI_SCRIPT`).
