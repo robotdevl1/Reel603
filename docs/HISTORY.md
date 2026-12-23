@@ -1054,3 +1054,16 @@ fixes at its next bump (its regress passes on them).
 **Next**: no shadows drawn while the deck is out of the picture: the standing cast view pays 4-6 ms (HD 620)
 for next to nothing. In `BoatShadow::built` (`src/reel/reel_shadow.cpp`): leave `w.on` false when no part of
 the deck is in the picture (widescreen too); pictures of LODGE 5394-5550 the same but where a shadow showed; time 5550.
+
+**Hand-over (2026-12-23, forty-first)**
+Branch **`main`** and `core/`'s `main`, both with commits **not pushed** (core first when asked).
+**Live shadows cost next to nothing in the cast view** (HD 620: 22.8 -> 19.4 ms, Arcade 19.3-19.7; the same picture to the
+byte): it was the shadows' code in every pixel's shader; core draws only what can take one with it (core TECHNICAL 5k
+"Only where one can fall"; ours 14). The deck's test planned here would have saved nothing.
+**Merged core603's `main`**: the CRT look, Settings in sections (TECHNICAL 15r). regress.sh passes.
+**The folder** `SegaBassNative` is a link to `Reel603`, to be removed once nothing uses it;
+`../core603` has Siren603's commits, not pushed, and not this merge. **Cab603's and Siren603's regress have not been run on
+core's newest shadows**: do it at their next bump.
+**Next**: the CPU's part of a picture with Live shadows (`takes_shadow`, `shadow_runs`: read 8.8 ms against Arcade's 3.8-5.7
+at LODGE 5425, too noisy to say): time the two functions alone (a clock round them, `M3_DRAW_REPEAT`), and if they
+take over ~0.5 ms, look at each model's box before its triangles.

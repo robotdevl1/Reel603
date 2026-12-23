@@ -1851,3 +1851,6 @@ Made from Cab603's workflows (`.github/workflows/`):
   LODGE. **The first start's loop** (ROMs and PREPARING before any board) does
   not read `M3_UI_SHOTS` / `M3_UI_SCRIPT` (only `M3_UI_SHOTS_ROMS`): no
   pictures there does not mean it hangs.
+- **v0.0.2's trial build** (2026-12-23): Linux, and Windows under Wine: the first start from the zip to the logo inside 75 s, both at
+  once; a second start into fishing with Live shadows and the Trinitron look set; the menu and Settings right. The look itself is
+  not in saved pictures (15r). The APK was built and holds no game data, not started. Still a debug key.

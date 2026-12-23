@@ -11,15 +11,13 @@ of every task rewrite the Hand-over block (CLAUDE.md "How to work" 1); the
 old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
-**Hand-over (2026-12-23, forty-first): start here.**
-Branch **`main`** and `core/`'s `main`, both with commits **not pushed** (core first when asked).
-**Live shadows cost next to nothing in the cast view** (HD 620: 22.8 -> 19.4 ms, Arcade 19.3-19.7; the same picture to the
-byte): it was the shadows' code in every pixel's shader; core draws only what can take one with it (core TECHNICAL 5k
-"Only where one can fall"; ours 14). The deck's test planned here would have saved nothing.
-**Merged core603's `main`**: the CRT look, Settings in sections (TECHNICAL 15r). regress.sh passes.
-**The folder** `SegaBassNative` is a link to `Reel603`, to be removed once nothing uses it;
-`../core603` has Siren603's commits, not pushed, and not this merge. **Cab603's and Siren603's regress have not been run on
-core's newest shadows**: do it at their next bump.
+**Hand-over (2026-12-23, forty-second): start here.**
+Branch **`main`** and `core/`'s `main`, both pushed. **v0.0.2 released** (Pre-release; `release-notes/v0.0.2.md`): live shadows,
+the CRT look, Settings in sections. Its packages tried first (TECHNICAL 15q).
+**Merged core603's newest `main`** (Siren603's hooks): a foot's `soft` and `pale` had both used one free place of the
+shader's View, each has its own now (core TECHNICAL 5k). regress.sh passes; Live shadows the same.
+**The folder** `SegaBassNative` is a link to `Reel603`, to be removed once nothing uses it.
+**Cab603's and Siren603's regress have not been run on core's newest shadows** (Siren603 sets `pale`): do it at their next bump.
 **Next**: the CPU's part of a picture with Live shadows (`takes_shadow`, `shadow_runs`: read 8.8 ms against Arcade's 3.8-5.7
 at LODGE 5425, too noisy to say): time the two functions alone (a clock round them, `M3_DRAW_REPEAT`), and if they
 take over ~0.5 ms, look at each model's box before its triangles.
