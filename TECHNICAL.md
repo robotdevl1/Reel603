@@ -1787,6 +1787,13 @@ Made from Cab603's workflows (`.github/workflows/`):
   Windows under Wine: import, PREPARING, title and menu right. Linux: import and
   PREPARING right; leaving PREPARING showed the **old plain menus** until the
   letters were made (the maintainer saw it too): put right in core603
-  (its TECHNICAL 2m). Two test windows at once: the covered one stood still
-  and wrote no pictures (a guess: Wayland gives a hidden window no frames), so
-  one window at a time.
+  (its TECHNICAL 2m).
+- **The second build's Windows package crashed** at its second start under Wine
+  (a division by zero in core's recompiler, a race between its threads; it could
+  hit any system): put right, core TECHNICAL 8z. So try a package's **first and
+  second** starts: they take different ways.
+- **And on the second's**: Linux: from the zip to the logo made in 28-34 s on
+  the laptop (nothing kept by the recompiler yet), then a second start into the
+  LODGE. **The first start's loop** (ROMs and PREPARING before any board) does
+  not read `M3_UI_SHOTS` / `M3_UI_SCRIPT` (only `M3_UI_SHOTS_ROMS`): no
+  pictures there does not mean it hangs.

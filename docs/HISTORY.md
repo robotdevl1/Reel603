@@ -1008,3 +1008,22 @@ the bump (before it: `../Cab603/core/docs/TECHNICAL.md`); the `M3_*` switches to
   HUD's 3D; bloom now off for new players, though its glow was tuned here (TECHNICAL's "Bloom
   was wrong here"): the maintainer's to say whether this game keeps it on; whether
   Water belongs in Quality; `bloom_help`-like words for the new rows (`ui::ProgramText`).
+
+**Hand-over (2026-12-23, thirty-eighth): start here.**
+Branch **`main`**, and `core/`'s `main` (merged with GitHub's, one fix on top): both **pushed** 2026-12-23.
+**core603's new renderer is taken** (3D resolution, ambient occlusion, HDR, two frames in
+work, Quality), with **bloom on by default** here (the maintainer; TECHNICAL 14). The
+regression runs caught core's glass rule taking the trees' reflections off the lake: put
+right in core ("solid texels under glass", core TECHNICAL 5), recorded again (15o).
+Ambient occlusion looked at on three pictures of the lake (cast, pier, under water): clean.
+**The GitHub page** is in Cab603's format: `README.md`, its pictures on the local branch
+**`media`** (worktree `../Reel603-media`), pushed too (push core603's `main` before this `main`). No release exists, so the page says to build it.
+**The folder was renamed** from `SegaBassNative` to `Reel603`; the old path is a link, to be
+removed once no session or terminal uses it. Noted in Cab603, Siren603 and core603;
+`../core603` has three commits of Siren603's to merge with GitHub's `main`.
+Not done: the Windows and Linux packages are older; Cab603 to take core's fix at its next bump.
+**Next**: the menu font's white edge pixels (below, Open). First: `grep -n '^// ' src/reel/reel_font.cpp`,
+then a zoomed picture of `data/getbassur/`'s font and of a menu.
+**After it, of the new renderer** (Cab603's: `src/games/daytona/race_extras.*`, `src/games/cab_rows.*`):
+live shadows for the angler and the boat (`Scene::shadow`, `mark_caster`; core TECHNICAL 5k);
+whether Water belongs in Quality (`GameRows::set_quality`).

@@ -123,7 +123,7 @@ screen, or drop it on the window.
 </details>
 
 **3. Go fishing.** The first start makes the menu's logo, letters and picture
-from your ROMs, on your machine, in a few seconds. Press **Play**, then
+from your ROMs, on your machine, which can take a minute. Press **Play**, then
 **cast** (Z, or A on a pad): on this cabinet the cast button starts the game too.
 
 <details>

@@ -11,31 +11,25 @@ of every task rewrite the Hand-over block (CLAUDE.md "How to work" 1); the
 old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
-**Hand-over (2026-12-23, thirty-eighth): start here.**
-Branch **`main`**, and `core/`'s `main` (merged with GitHub's, one fix on top): both **pushed** 2026-12-23.
-**core603's new renderer is taken** (3D resolution, ambient occlusion, HDR, two frames in
-work, Quality), with **bloom on by default** here (the maintainer; TECHNICAL 14). The
-regression runs caught core's glass rule taking the trees' reflections off the lake: put
-right in core ("solid texels under glass", core TECHNICAL 5), recorded again (15o).
-Ambient occlusion looked at on three pictures of the lake (cast, pier, under water): clean.
-**The GitHub page** is in Cab603's format: `README.md`, its pictures on the local branch
-**`media`** (worktree `../Reel603-media`), pushed too (push core603's `main` before this `main`). No release exists, so the page says to build it.
-**The folder was renamed** from `SegaBassNative` to `Reel603`; the old path is a link, to be
-removed once no session or terminal uses it. Noted in Cab603, Siren603 and core603;
-`../core603` has three commits of Siren603's to merge with GitHub's `main`.
-Not done: the Windows and Linux packages are older; Cab603 to take core's fix at its next bump.
-**Next**: the menu font's white edge pixels (below, Open). First: `grep -n '^// ' src/reel/reel_font.cpp`,
-then a zoomed picture of `data/getbassur/`'s font and of a menu.
-**After it, of the new renderer** (Cab603's: `src/games/daytona/race_extras.*`, `src/games/cab_rows.*`):
+**Hand-over (2026-12-23, thirty-ninth): start here.**
+Branch **`main`** and `core/`'s `main`, both **pushed**.
+**The menu letters are clean** (TECHNICAL 13 "The letters' light edge pixels"), and the
+**old plain menus are gone** from the first start (core TECHNICAL 2m).
+**The first release, v0.0.1** (marked Pre-release; Linux, Windows, Android), built by
+GitHub's `release.yml`; how to make the next: TECHNICAL 15q. Its Linux package was tried
+into fishing, its Windows one under Wine to the menu; its APK was not tried.
+**The folder** `SegaBassNative` is a link to `Reel603`, to be removed once nothing uses it;
+`../core603` has commits of Siren603's to merge with GitHub's `main`; Cab603 to take
+core's fixes at its next bump (its regress not run on them).
+**Next**, of the new renderer (Cab603's: `src/games/daytona/race_extras.*`, `src/games/cab_rows.*`):
 live shadows for the angler and the boat (`Scene::shadow`, `mark_caster`; core TECHNICAL 5k);
 whether Water belongs in Quality (`GameRows::set_quality`).
 
-**Waits on the user**: the mouse rod in the hand (its speed: `MOUSE_REACH` in `reel_cabinet.cpp`); the title's movement (`motion`, `ripple`, `sway` in `reel_backdrop.cpp`); how Clear and Enhanced water and the fish look in play (numbers at the top of `reel_water.cpp` and `reel_bass.cpp`; all fish show all the time, the arcade shows each now and then); Android with a pad (`adb install -r build-android-app/reel603.apk`, a
+**Waits on the user**: an Android signing key for the releases (without one, each APK must be installed afresh: TECHNICAL 15q); the mouse rod in the hand (its speed: `MOUSE_REACH` in `reel_cabinet.cpp`); the title's movement (`motion`, `ripple`, `sway` in `reel_backdrop.cpp`); how Clear and Enhanced water and the fish look in play (numbers at the top of `reel_water.cpp` and `reel_bass.cpp`; all fish show all the time, the arcade shows each now and then); Android with a pad (`adb install -r build-android-app/reel603.apk`, a
 game, the recompiler's speed; the log by Wi-Fi debugging, `adb pair` /
 `adb connect`, while the pad holds the USB port); the MIR "out of range"
 warnings in the app's `log.txt` (the PC's too?) can be looked at then;
 `Reel603-win64.zip` on a real Windows PC and the Linux package on the SER8.
-**Open: the menu font has white pixels on its edges** and looks untidy (the maintainer, 2026-12-23; their guess: the cutout of the letters, `reel_font.cpp`; not looked into yet).
 **Open, small**: menu music without the front end's fade (TECHNICAL 15h); the six arcade settings are not read back from the EEPROM after a game (TECHNICAL 15g); the window does not reach fishing with the headless `RACE` presses (TECHNICAL 15i); Supermodel does not start a game from our pad
 presses (TECHNICAL 14).
 
