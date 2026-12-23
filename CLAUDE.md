@@ -66,6 +66,7 @@ home paths), never a `PROMPT.md`. Our code is MIT (holder "robotdevl1").
 | `tools/mame/`, `tools/dev/` | MAME Lua (`shots.lua`, `trace.lua`, `pcs.lua`, `dump.lua`); `vpad.py` (a uinput pad for Supermodel) |
 | `tools/package/`, `tools/build_ubuntu24.sh` | Reel603's packages (Linux; `PLAY-windows.txt` for core's `build_windows.sh`) -> `dist/` |
 | branch `old-program` (local) | the first program (`SegaBass`, `bass_headless`; TECHNICAL 15k), before core603 |
+| `.github/workflows/`, `release-notes/` | GitHub's tests and release builds; what each release says (making a release: TECHNICAL 15q) |
 | `docs/HISTORY.md`, `docs/plans/` | finished work by stage; plans for big work |
 | `roms/`, `data/`, `build/`, `build-win/`, `build-android*/`, `cache/`, `out/`, `save/`, `ref/`, `dist/` | not in git |
 

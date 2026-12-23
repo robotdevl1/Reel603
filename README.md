@@ -8,7 +8,7 @@
 **Get Bass: Sega Bass Fishing**, the 1997 Sega Model 3 arcade game, running natively at any resolution,<br>
 in true widescreen, through a modern Vulkan renderer.
 
-[![Build it](https://img.shields.io/badge/get%20playing-build%20it-e8352b?style=for-the-badge&logo=github)](#get-playing)
+[![Download](https://img.shields.io/badge/download-early%20release-e8352b?style=for-the-badge&logo=github)](https://github.com/robotdevl1/Reel603/releases)
 [![Cab603](https://img.shields.io/badge/sister%20project-Cab603-1d4f91?style=for-the-badge&logo=github&logoColor=white)](https://github.com/robotdevl1/Cab603)
 [![Ko-fi](https://img.shields.io/badge/support-Ko--fi-ff5e5b?style=for-the-badge&logo=kofi&logoColor=white)](https://ko-fi.com/robotdevl1)
 
@@ -98,7 +98,15 @@ lives there is up to you.
 |---|---|
 | `getbassur.zip` | **Get Bass: Sega Bass Fishing (Upright)**: English and Japanese text, your choice in the menu |
 
-**2. Build it.** There is no ready-made download yet. On Linux, with CMake, Ninja, a C++20
+**2. Download it** for Linux, Windows or Android from the
+[releases page](https://github.com/robotdevl1/Reel603/releases), unpack it and
+put your zip in its `roms/` folder (on Android, choose it on the ROMs screen).
+These are **very early releases**: the game should be playable, but there will be bugs.
+
+<details>
+<summary><b>Or build it yourself</b></summary>
+
+On Linux, with CMake, Ninja, a C++20
 compiler, Python 3, git, SDL3, a Vulkan 1.3 driver and `glslc` (shaderc):
 
 ```sh
@@ -111,6 +119,8 @@ build/reel603                    # fullscreen; --size 1280x720 for a window
 
 You can also build without the zip and give it to the program on its ROMs
 screen, or drop it on the window.
+
+</details>
 
 **3. Go fishing.** The first start makes the menu's logo, letters and picture
 from your ROMs, on your machine, in a few seconds. Press **Play**, then
