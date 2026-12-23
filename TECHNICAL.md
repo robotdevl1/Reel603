@@ -1783,3 +1783,10 @@ Made from Cab603's workflows (`.github/workflows/`):
   `ANDROID_KEYSTORE_PASSWORD` (and `ANDROID_KEY_ALIAS`, optional) it is signed
   with the project's key; without them with a debug key, new in every run, so a
   later version does not install over it. Reel603 has no key yet.
+- **Tried on the first build's packages** (a new folder, the zip in `roms/`):
+  Windows under Wine: import, PREPARING, title and menu right. Linux: import and
+  PREPARING right; leaving PREPARING showed the **old plain menus** until the
+  letters were made (the maintainer saw it too): put right in core603
+  (its TECHNICAL 2m). Two test windows at once: the covered one stood still
+  and wrote no pictures (a guess: Wayland gives a hidden window no frames), so
+  one window at a time.
