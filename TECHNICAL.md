@@ -1276,6 +1276,13 @@ Arcade (the default: none), Live, or Live, high; headless `--shadows live|high`.
   2700 +7.1, +9.2. Arcade itself is 28-32 cool, up to 43 as the rounds went on (heat, most likely): compare within a
   round only. The cast view pays though almost nothing of the shadow shows there; why high is the cheaper of
   the two in LODGE was not looked into.
+- **The extra in the cast view is gone** (2026-12-23; core TECHNICAL 5k "Only where one can fall"). It was not the shadow but its
+  code in the shader of every pixel, the lake's too: `w.on = false` there saved nothing (24.8 ms against Live's 23.3-23.8).
+  Turning it off with the deck out of the picture would also have been wrong: the seat's post and the motor's box are part of
+  the deck's model, still in the picture at 5550, with the angler's shadow on them. Now core draws only what can take a shadow
+  with that code. Same settings as above, GPU ms, one or two readings: 5550 Arcade 19.3-19.7, Live before 22.8, now 19.4, high 19.3;
+  5425 Arcade 39.7-40.4, before 42.1, now 41.2-41.5, high 41.7. The CPU's part at 5425 read 3.8-5.7 ms Arcade, 8.8 Live: noisy,
+  not settled. Pictures: LODGE 5394-5550 every 4th, Live in Clear, and four in high with Enhanced: byte-equal with before.
 - **In Quality** (2026-12-23, `Rows::set_quality`): Arcade up to Medium (the default), Live at High, high at Highest,
   as Cab603's Car shadow. **Water is not**: measured again (two rounds, the second in reverse order, within 0.4 ms;
   the laptop was not idle), over Arcade water Clear is +0.3 ms and Enhanced +1.2 to +1.7, and it changes how the lake
