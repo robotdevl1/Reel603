@@ -1836,7 +1836,9 @@ Made from Cab603's workflows (`.github/workflows/`):
 - **The APK's key**: with the repository secrets `ANDROID_KEYSTORE_BASE64`,
   `ANDROID_KEYSTORE_PASSWORD` (and `ANDROID_KEY_ALIAS`, optional) it is signed
   with the project's key; without them with a debug key, new in every run, so a
-  later version does not install over it. Reel603 has no key yet.
+  later version does not install over it. Reel603's key was made 2026-12-23, after v0.0.2 (whose APK has a debug key): the three
+  secrets are set; the key and its password are the maintainer's, outside the repository (where `core/tools/build_android.sh
+  --app --release` looks first). The certificate's SHA-256 starts `d08a890f79d51cd5`. Without the key no update installs.
 - **Tried on the first build's packages** (a new folder, the zip in `roms/`):
   Windows under Wine: import, PREPARING, title and menu right. Linux: import and
   PREPARING right; leaving PREPARING showed the **old plain menus** until the
