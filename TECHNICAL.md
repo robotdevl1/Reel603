@@ -920,6 +920,24 @@ when the last row is cut):
   (`↑ ↓ ◀ ▶`, `·`), Credits (commas, colons, brackets, mixed case). Not
   checked: 4:3, pause over a game, Android.
 
+### The letters' light edge pixels (2026-12-23)
+
+The maintainer saw white pixels round the menu's letters. Found by printing the
+cut 'I' and 'A' pixel by pixel: **outside** the black outline the game draws a
+ring one pixel wide, every other pixel grey or brown (107,107,99; 90,82,41;
+49,24,24): its smoothing onto the ranking's gold backdrop. On the menus' dark
+panels it is a row of light specks. Ours copied it under each letter (the
+"dithered dark brown" row above), and the grey shade on every other row of the
+left edge made teeth, and specks inside the small capitals.
+- **Now** (`reel_font.cpp`): `clean_edge`, last in `finish_font`, takes the ring
+  off each cut character (a flood from the clear pixels up to the black), draws
+  the outline again as `paint` does (black, within sqrt 5 of the body) and fills
+  the left edge's teeth with the body's colour. `paint` has no brown row and no
+  teeth; the grey bottom row only on full-size signs.
+- `logo_version` 4: an older `font.png` is made again at the next start (seen).
+- **Checked**: the whole sheet before and after on dark blue; the window's main
+  menu and Settings page at 1280x720. Not checked: 4:3, Android.
+
 ### The menus' colour and layout mock-ups (2026-12-21)
 
 For ROADMAP 2 step 2's "Agreed" (colours to go with the letters' ramp):
@@ -1746,3 +1764,22 @@ without sound); core603_tests now has `sample_bank`.
   every 80 frames `F-F+40:reel` and `F-F+12:up`. The strike at ~5040, "Fish!!" 5100, the
   boat 5500, the weight 5880. Another area: `2200-2230:stickright` INLET, `stickleft` CAPE.
 - The window reaches fishing with the keys: `5`, then `z` at 21, 24, 28 s and 33-33.5 (`M3_UI_SCRIPT`).
+
+### 15q. GitHub's builds and making a release (2026-12-23)
+
+Made from Cab603's workflows (`.github/workflows/`):
+- **`test.yml`** (each push to `main`, pull requests): `core603_tests`, and
+  `reel603_headless` builds and starts. No ROMs there: `tools/dev/regress.sh` stays local.
+- **`release.yml`**: Linux, Windows and Android packages on Ubuntu 24.04, each
+  checked for game data, with `LICENSE` and `THIRD_PARTY.md` in the two PC ones.
+  By hand (`gh workflow run release.yml`): a build only, the packages kept as
+  the run's artifacts. On a `v*` tag: published as a release with
+  `release-notes/<tag>.md` as its text (missing: it stops before any build);
+  `v0.0.*` is marked Pre-release.
+- **Making a release**: write `release-notes/vX.Y.Z.md`, commit, push `main`
+  (core603's first), run `release.yml` by hand and try its packages, then
+  `git tag vX.Y.Z && git push origin vX.Y.Z`.
+- **The APK's key**: with the repository secrets `ANDROID_KEYSTORE_BASE64`,
+  `ANDROID_KEYSTORE_PASSWORD` (and `ANDROID_KEY_ALIAS`, optional) it is signed
+  with the project's key; without them with a debug key, new in every run, so a
+  later version does not install over it. Reel603 has no key yet.

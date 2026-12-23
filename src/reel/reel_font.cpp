@@ -104,12 +104,15 @@ bool put_glyph(const std::vector<uint32_t>& l1, int x, int y, ui::GameFont& font
 // columns dithered where the shades change), its bottom row and every other
 // pixel of its left edge a grey shade; round it a black outline 2 pixels
 // wide (all within a distance of sqrt 5), its lowest row under the body
-// dithered dark brown. The colours are read from the cut 'I', not kept here.
+// dithered dark brown and, outside it, a ring of brown and grey pixels: the
+// game's smoothing onto the ranking's backdrop, which shows as light specks on
+// the menus' dark ones. So the edge is made again (clean_edge), and ours have
+// none. The colours are read from the cut 'I', not kept here.
 using Mask = std::vector<uint8_t>;   // CELL x CELL, 1: body
 
 struct Style {
     uint32_t ramp[2][CELL] = {};      // the body's colour by row, for even and odd columns ('I' x 4, 5)
-    uint32_t shade = 0, fringe[2] = {};
+    uint32_t shade = 0;
     int top = 3, bottom = 28;         // the capitals' body rows
 };
 
@@ -126,8 +129,6 @@ Style style_from(const ui::GameFont& f) {
         s.ramp[1][y] = at(f, 'I', 5, yy);
     }
     s.shade = at(f, 'I', 5, s.bottom);
-    s.fringe[0] = at(f, 'I', 1, 30);
-    s.fringe[1] = at(f, 'I', 2, 30);
     return s;
 }
 
@@ -182,17 +183,14 @@ std::vector<uint32_t> paint(const Mask& m, const Style& s, bool stretch) {
                 if (stretch && bottom > top)
                     ry = s.top + int(float(y - top) * float(s.bottom - 1 - s.top) / float(std::max(1, bottom - 1 - top)) + 0.5f);
                 p = s.ramp[x & 1][std::clamp(ry, 0, CELL - 1)];
-                // the shade: the bottom row, and the left edge's every other row in the light half
-                if (!in(x, y + 1) || (!in(x - 1, y) && (y & 1) == 0 && ry > (s.top + s.bottom) / 2)) p = s.shade;
+                if (y == bottom && !stretch) p = s.shade;   // the shade: the bottom row (small capitals: specks, so none)
                 continue;
             }
             bool near = false;
             for (int dy = -2; dy <= 2 && !near; dy++)
                 for (int dx = -2; dx <= 2; dx++)
                     if (dx * dx + dy * dy <= 5 && in(x + dx, y + dy)) { near = true; break; }
-            if (!near) continue;
-            // the outline; its lowest row under the body dithered
-            p = (in(x, y - 2) && !in(x, y - 1)) ? s.fringe[x & 1] : 0xff000000u;
+            if (near) p = 0xff000000u;   // the outline
         }
     return c;
 }
@@ -236,6 +234,53 @@ Mask capital_body(const ui::GameFont& f, uint8_t code) {
                                       (p & 0xff) + (p >> 8 & 0xff) + (p >> 16 & 0xff) >= 250;
         }
     return m;
+}
+
+// a cut character's edge made again: all that is outside its black outline (the
+// brown and grey ring) taken off, then the outline 2 pixels wide round the body,
+// as paint's, in black, and the grey teeth of the left edge filled. The rest of
+// the body stays the game's.
+void clean_edge(ui::GameFont& font, uint8_t code) {
+    auto sum = [&](int x, int y) {
+        const uint32_t p = at(font, code, x, y);
+        return (p >> 24) ? int((p & 0xff) + (p >> 8 & 0xff) + (p >> 16 & 0xff)) : -1;
+    };
+    // the outside: from every clear pixel (the holes' too) through the ring, up to the black
+    std::vector<uint8_t> out(size_t(CELL) * CELL, 0);
+    std::vector<std::pair<int, int>> todo;
+    for (int i = 0; i < CELL; i++) todo.insert(todo.end(), {{i, 0}, {i, CELL - 1}, {0, i}, {CELL - 1, i}});
+    for (int y = 0; y < CELL; y++)
+        for (int x = 0; x < CELL; x++)
+            if (sum(x, y) < 0) todo.push_back({x, y});
+    while (!todo.empty()) {
+        const auto [x, y] = todo.back();
+        todo.pop_back();
+        if (x < 0 || y < 0 || x >= CELL || y >= CELL || out[size_t(y) * CELL + x]) continue;
+        const int v = sum(x, y);
+        if (v >= 0 && (v < 60 || v > 330)) continue;   // the black, or (the outline open there) the body
+        out[size_t(y) * CELL + x] = 1;
+        todo.insert(todo.end(), {{x + 1, y}, {x - 1, y}, {x, y + 1}, {x, y - 1}});
+    }
+    auto body_at = [&](int x, int y) {
+        return x >= 0 && y >= 0 && x < CELL && y < CELL && !out[size_t(y) * CELL + x] && sum(x, y) >= 250;
+    };
+    std::vector<uint32_t> c(size_t(CELL) * CELL, 0);
+    for (int y = 0; y < CELL; y++)
+        for (int x = 0; x < CELL; x++) {
+            uint32_t& p = c[size_t(y) * CELL + x];
+            if (!out[size_t(y) * CELL + x] && sum(x, y) >= 60) {
+                // the left edge's every other pixel is a grey shade (a tooth
+                // once made smaller): the body's colour of its row instead
+                const bool tooth = sum(x, y) <= 330 && x > 0 && x + 1 < CELL && y > 0 && y + 1 < CELL && sum(x - 1, y) < 60 &&
+                                   body_at(x + 1, y) && body_at(x, y - 1) && body_at(x, y + 1);
+                p = at(font, code, tooth ? x + 1 : x, y);
+                continue;
+            }
+            for (int dy = -2; dy <= 2 && !p; dy++)
+                for (int dx = -2; dx <= 2; dx++)
+                    if (dx * dx + dy * dy <= 5 && body_at(x + dx, y + dy)) { p = 0xff000000u; break; }
+        }
+    put_cell(c, font, code);
 }
 
 // the body's holes (what it closes in: A's, B's, O's) a pixel wider, so they
@@ -342,6 +387,8 @@ void finish_font(ui::GameFont& font) {
         put_cell(paint(m, s, true), font, uint8_t(ch));
     }
     own_glyphs(font, s);
+    for (int c = 0; c < CODES; c++)   // the game's own last: the small capitals are read from them as cut
+        if (c != SPACE) clean_edge(font, uint8_t(code_char(c)));
 }
 
 // the title's strip (ROADMAP 2 step 3, the user's choice D): the nine lure
@@ -454,7 +501,7 @@ void font_look(ui::ArcadeLook& look) {
     look.font_ascii = true;
     look.font_full_colour = true;
     look.font_line = 0.75f;
-    look.logo_version = 3;   // 2: lower case and our signs added to the font (step 2c); 3: the title's strip of lures
+    look.logo_version = 4;   // 2: lower case and our signs added to the font (step 2c); 3: the title's strip of lures; 4: the letters' edges clean
     look.strip_k = 2.0f;
 }
 
