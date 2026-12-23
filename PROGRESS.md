@@ -12,15 +12,14 @@ old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
 **Hand-over (2026-12-23, thirty-eighth): start here.**
-Branch **`main`**, and `core/`'s `main` (merged with GitHub's, one fix on top): **not pushed**.
+Branch **`main`**, and `core/`'s `main` (merged with GitHub's, one fix on top): both **pushed** 2026-12-23.
 **core603's new renderer is taken** (3D resolution, ambient occlusion, HDR, two frames in
 work, Quality), with **bloom on by default** here (the maintainer; TECHNICAL 14). The
 regression runs caught core's glass rule taking the trees' reflections off the lake: put
 right in core ("solid texels under glass", core TECHNICAL 5), recorded again (15o).
 Ambient occlusion looked at on three pictures of the lake (cast, pier, under water): clean.
 **The GitHub page** is in Cab603's format: `README.md`, its pictures on the local branch
-**`media`** (worktree `../Reel603-media`), which must be pushed for them to show. Push order:
-core603's `main`, then `media`, then `main`. No release exists, so the page says to build it.
+**`media`** (worktree `../Reel603-media`), pushed too (push core603's `main` before this `main`). No release exists, so the page says to build it.
 Not done: the Windows and Linux packages are older; Cab603 to take core's fix at its next bump.
 **Next**: the menu font's white edge pixels (below, Open). First: `grep -n '^// ' src/reel/reel_font.cpp`,
 then a zoomed picture of `data/getbassur/`'s font and of a menu.
