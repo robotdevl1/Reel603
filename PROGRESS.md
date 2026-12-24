@@ -11,22 +11,21 @@ of every task rewrite the Hand-over block (CLAUDE.md "How to work" 1); the
 old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
-**Hand-over (2026-12-24, forty-third): start here.**
-Branch **`main`**; one commit, docs only, **not pushed**. `core/` unchanged (its `main`, pushed). Last release v0.0.3.
-**The CPU's part of Live shadows is settled** (TECHNICAL 14, "What Live shadows cost the CPU"): ~0.3 ms of work a picture
-with the CPU busy, 1.2-2 ms at 1080p, where it mostly waits for the GPU. A box round the triangles gave the same answers no quicker: left out.
+**Hand-over (2026-12-24, forty-fourth): start here.**
+Branch **`main`**; two commits, **not pushed**. `core/` unchanged (its `main`, pushed). Last release v0.0.3.
+**The game's test menu's changes are kept**: the six arcade settings come back from the EEPROM into settings.ini and
+Game options, only the ones the game changed (TECHNICAL 15g2). Tried in the window; regress.sh passes.
 **The folder** `SegaBassNative` is a link to `Reel603`, to be removed once nothing uses it.
 **Cab603's and Siren603's regress have not been run on core's newest shadows** (Siren603 sets `pale`): do it at their next bump.
-**Next**: the six arcade settings read back from the EEPROM after a game, so that a change made in the game's test menu is
-kept (TECHNICAL 15g, "Not kept from the old program"). Start: `grep -n "arcade_changed\|eeprom_in\|set_settings" src/reel/*.cpp src/reel/*.h`
-and `bass_eeprom.h`; the old program's way is in branch `old-program`.
+**Next**: the menu music's fade (TECHNICAL 15h): it starts and stops at once, without the front end's fade. Start:
+`grep -n "fade" TECHNICAL.md core/src/core/ui/*.h core/src/core/app/run.cpp | head -30` and `Module::music` in `src/reel/reel_module.cpp`.
 
 **Waits on the user**: the CRT looks on the TV; how the live shadows look in play, and whether they should be on by default (numbers at the top of `reel_shadow.cpp`); a backup of the Android signing key made 2026-12-23 (TECHNICAL 15q; releases from v0.0.3 are signed with it); the mouse rod in the hand (its speed: `MOUSE_REACH` in `reel_cabinet.cpp`); the title's movement (`motion`, `ripple`, `sway` in `reel_backdrop.cpp`); how Clear and Enhanced water and the fish look in play (numbers at the top of `reel_water.cpp` and `reel_bass.cpp`; all fish show all the time, the arcade shows each now and then); Android with a pad (`adb install -r build-android-app/reel603.apk`, a
 game, the recompiler's speed; the log by Wi-Fi debugging, `adb pair` /
 `adb connect`, while the pad holds the USB port); the MIR "out of range"
 warnings in the app's `log.txt` (the PC's too?) can be looked at then;
 `Reel603-win64.zip` on a real Windows PC and the Linux package on the SER8.
-**Open, small**: menu music without the front end's fade (TECHNICAL 15h); the six arcade settings are not read back from the EEPROM after a game (TECHNICAL 15g); the window does not reach fishing with the headless `RACE` presses (TECHNICAL 15i); Supermodel does not start a game from our pad
+**Open, small**: menu music without the front end's fade (TECHNICAL 15h); the window does not reach fishing with the headless `RACE` presses (TECHNICAL 15i); Supermodel does not start a game from our pad
 presses (TECHNICAL 14).
 
 ## Goal

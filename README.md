@@ -197,7 +197,8 @@ again to put it back in the middle and free the mouse. The pause menu frees
 the mouse too, and hands it back when you resume.
 
 **Game options** in the menu has the cabinet's own settings: English or
-Japanese text, free play, difficulty, and the game and continue times.
+Japanese text, free play, difficulty, and the game and continue times. Changes
+made to them in the arcade's own test menu (F2) are kept too.
 
 </details>
 

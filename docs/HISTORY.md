@@ -1079,3 +1079,13 @@ shader's View, each has its own now (core TECHNICAL 5k). regress.sh passes; Live
 **Next**: the CPU's part of a picture with Live shadows (`takes_shadow`, `shadow_runs`: read 8.8 ms against Arcade's 3.8-5.7
 at LODGE 5425, too noisy to say): time the two functions alone (a clock round them, `M3_DRAW_REPEAT`), and if they
 take over ~0.5 ms, look at each model's box before its triangles.
+
+**Hand-over (2026-12-24, forty-third)**
+Branch **`main`**; one commit, docs only, **not pushed**. `core/` unchanged (its `main`, pushed). Last release v0.0.3.
+**The CPU's part of Live shadows is settled** (TECHNICAL 14, "What Live shadows cost the CPU"): ~0.3 ms of work a picture
+with the CPU busy, 1.2-2 ms at 1080p, where it mostly waits for the GPU. A box round the triangles gave the same answers no quicker: left out.
+**The folder** `SegaBassNative` is a link to `Reel603`, to be removed once nothing uses it.
+**Cab603's and Siren603's regress have not been run on core's newest shadows** (Siren603 sets `pale`): do it at their next bump.
+**Next**: the six arcade settings read back from the EEPROM after a game, so that a change made in the game's test menu is
+kept (TECHNICAL 15g, "Not kept from the old program"). Start: `grep -n "arcade_changed\|eeprom_in\|set_settings" src/reel/*.cpp src/reel/*.h`
+and `bass_eeprom.h`; the old program's way is in branch `old-program`.

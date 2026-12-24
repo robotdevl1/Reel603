@@ -27,6 +27,8 @@ struct Options : ui::GameLines {
 
     // the EEPROM's settings with ours in them
     void into(BassSettings& g) const;
+    // the other way (the game's test menu changed some); free play leaves our coin rate
+    void from(const BassSettings& g);
     bool load_line(const char* key, const std::string& text, int v) override;
     void save_lines(FILE* f) const override;
 };

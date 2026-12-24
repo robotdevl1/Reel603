@@ -11,9 +11,18 @@ void Options::into(BassSettings& g) const {
     g.game_time = game_time;
     g.continue_time = continue_time;
     g.advertise = attract_sound ? 1 : 0;
-    // free play off: our coin rate (these six win over the test menu's at
-    // each start: nothing is read back from the EEPROM, TECHNICAL 15g)
+    // free play off: our coin rate
     g.coin_setting = free_play ? BassSettings::FREE_PLAY : coin_setting;
+}
+
+void Options::from(const BassSettings& g) {
+    region = g.country;
+    difficulty = g.difficulty;
+    game_time = g.game_time;
+    continue_time = g.continue_time;
+    attract_sound = g.advertise != 0;
+    free_play = g.coin_setting == BassSettings::FREE_PLAY;
+    if (!free_play) coin_setting = g.coin_setting;
 }
 
 bool Options::load_line(const char* key, const std::string&, int v) {

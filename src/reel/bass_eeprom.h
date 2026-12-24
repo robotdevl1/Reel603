@@ -82,6 +82,24 @@ inline bool get_settings(const m3::Eeprom93C46& e, BassSettings& g) {
     return true;
 }
 
+// what the game changed (its test menu) since `seen`, the EEPROM's settings as
+// last looked at: those fields, if in range, put into `into`; the others there
+// are left alone. Bits of the changed ones (the order of FIELDS), 0 for none
+inline unsigned take_changes(const BassSettings& now, BassSettings& seen, BassSettings& into) {
+    struct Field { int BassSettings::*m; int lo, hi; };
+    static const Field FIELDS[] = {{&BassSettings::country, 0, 3}, {&BassSettings::difficulty, 0, 4}, {&BassSettings::advertise, 0, 1},
+                                   {&BassSettings::game_time, 0, 17}, {&BassSettings::continue_time, 0, 17},
+                                   {&BassSettings::coin_setting, 1, BassSettings::FREE_PLAY}};
+    unsigned bits = 0, bit = 1;
+    for (const Field& f : FIELDS) {
+        const int v = now.*f.m;
+        if (v != seen.*f.m && v >= f.lo && v <= f.hi) into.*f.m = v, bits |= bit;
+        bit <<= 1;
+    }
+    seen = now;
+    return bits;
+}
+
 // written with the CRC made again; false (nothing written) on a blank EEPROM
 inline bool set_settings(m3::Eeprom93C46& e, const BassSettings& g) {
     if (!ee_valid(e)) return false;

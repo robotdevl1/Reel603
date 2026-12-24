@@ -1542,12 +1542,36 @@ go in. Checked in the window: a fresh save gets Export and FREE PLAY in the
 attract; Game options set to free play off and USA (keys) reach
 settings.ini, the EEPROM (both copies) and the game (the FBI screen,
 CREDITS in the attract). Not checked: the Menu music row (its page not
-opened); a pad. **Not kept from the old program**: reading these six back
-from the EEPROM after a game (changes made in the game's test menu to
-them are overwritten by ours at the next start; its other settings stay).
+opened); a pad. The game's
+test menu's changes to these six come back: the next heading.
 A new backup RAM shows **CREDITS 5** in the attract with free play off:
 the old `bass_headless` the same with the same EEPROM, so the game's (or
 the board's), not the window's; why not looked into.
+
+### 15g2. The test menu's changes kept (2026-12-24)
+
+A change made in the game's own test menu to one of the six settings above
+now reaches settings.ini and the Game options page (before, ours were
+written over it at the next start). The game writes the EEPROM when a page
+of the test menu is left. `Module::after_frame` (game thread) compares the
+EEPROM with its last look; once the CRC is right again (half written, it is
+not), `take_changes` (`bass_eeprom.h`) puts **only the fields the game
+changed**, in range, into the settings for the next start, and
+`take_arcade` (main thread, each frame and at the end) hands them to the
+menus and saves. So the later change wins, the test menu's or ours, field
+by field. A coin setting other than 27 turns free play off and is kept as
+the coin rate; 27 turns it on and leaves the rate. BACKUP DATA CLEAR and
+the hidden country screen: not tried.
+
+Checked in the window: difficulty, game time and coin setting changed in
+the test menu, in settings.ini and the EEPROM after it and after a second
+start; with other values of ours before (USA, continue time 7), those left
+alone; by the menus (Play, F2, Main menu), Game options shows the new
+difficulty. regress.sh passes. Presses for the test menu (`--press`, with
+an EEPROM written before): `600-610:test`, ready by frame 900 with the
+arrow on EXIT; service moves it, test chooses; GAME ASSIGNMENTS is 9
+services on. COIN ASSIGNMENTS: START and CONTINUE are one stop, the setting
+number the second.
 
 ### 15h. Item 3d: the logo and the menus' music in reel603 (2026-12-21)
 

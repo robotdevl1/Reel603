@@ -48,7 +48,7 @@ public:
     void attach(m3::Model3&) override;
     void save_moved(const std::string&) override {}
     void board_ready() override;
-    void stop() override {}
+    void stop() override { take_arcade(); }               // (the settings are saved after it)
     // ---- board life (empty until step 3)
     app::Link link() const override { return app::Link::NONE; }
     bool before_restart(m3::Model3&) override { return true; }
@@ -62,7 +62,7 @@ public:
     bool booted(m3::Model3& b) override;                   // reel_cabinet.cpp
     bool fast(m3::Model3&) override { return false; }
     void inputs(m3::Model3&) override;                     // reel_cabinet.cpp
-    void after_frame(m3::Model3&) override {}
+    void after_frame(m3::Model3&) override;               // the test menu's changes to the settings
     void scene(m3::Model3&, m3::Scene&) override;          // Water: Clear (reel_water.h)
     std::string slow_status(m3::Model3&) override { return ""; }
     void numbers(m3::Model3&, app::GameNumbers&) override {}
@@ -79,7 +79,7 @@ public:
     const uint32_t* overlay(const app::FrameExtra*, int) override { return nullptr; }
     const void* graft_sheets(const m3::Scene*, const uint16_t* [2], std::shared_ptr<const void>&) override { return nullptr; }
     // ---- main thread
-    void frame_start(double) override {}
+    void frame_start(double) override { take_arcade(); }
     bool frame_input(double) override { return true; }
     void screen_input(float, bool, bool, bool, ui::Input&) override {}
     void request(double) override {}
@@ -98,6 +98,13 @@ private:
     Rows game_rows{opts};
     BassSettings arcade;
     std::mutex arcade_mu;
+    // back from the game's test menu (TECHNICAL 15g): the EEPROM as last looked
+    // at (game thread), and the change put into `arcade`, for the menus to take
+    void take_arcade();                                    // main thread
+    uint16_t ee_seen[64] = {};
+    BassSettings board_has;
+    bool board_known = false;                              // board_has is set
+    std::atomic<bool> arcade_back{false};
     std::atomic<int>* mode = nullptr;                      // the shell's (app::Mode)
     app::Shell* sh = nullptr;
     // the menus' music: a sound board of our own (game thread; the 68000 core

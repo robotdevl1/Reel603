@@ -9,6 +9,7 @@
 #include "core/ui/prepare.h"
 #include <algorithm>
 #include <cstdio>
+#include <cstring>
 
 // tools/romsets.json, embedded at build time (core tools/embed.cmake)
 extern "C" { extern const unsigned char romsets_json[]; extern const size_t romsets_json_size; }
@@ -114,6 +115,7 @@ void Module::music(int m) {
 
 // main thread: the menus' settings for the board's next start
 void Module::arcade_changed() {
+    arcade_back = false;   // (the player's change here is the later one)
     std::lock_guard<std::mutex> l(arcade_mu);
     opts.into(arcade);
 }
@@ -123,6 +125,33 @@ void Module::arcade_changed() {
 void Module::eeprom_in(m3::Model3& b, bool) {
     std::lock_guard<std::mutex> l(arcade_mu);
     if (!set_settings(b.eeprom, arcade)) fprintf(stderr, "reel603: the EEPROM holds no settings: the game's own kept\n");
+    board_known = get_settings(b.eeprom, board_has);
+    memcpy(ee_seen, b.eeprom.mem, sizeof ee_seen);
+}
+
+// game thread: the EEPROM written by the game (its test menu left): what it
+// changed becomes ours too. Half written, its CRC is wrong: looked at again
+// with its next word
+void Module::after_frame(m3::Model3& b) {
+    static_assert(sizeof ee_seen == sizeof b.eeprom.mem);
+    if (!memcmp(ee_seen, b.eeprom.mem, sizeof ee_seen)) return;
+    memcpy(ee_seen, b.eeprom.mem, sizeof ee_seen);
+    BassSettings now;
+    if (!board_known || !get_settings(b.eeprom, now)) return;
+    std::lock_guard<std::mutex> l(arcade_mu);
+    if (take_changes(now, board_has, arcade)) arcade_back = true;
+}
+
+// main thread: those changes into the menus' settings and settings.ini
+void Module::take_arcade() {
+    if (!arcade_back) return;
+    {
+        std::lock_guard<std::mutex> l(arcade_mu);
+        arcade_back = false;
+        opts.from(arcade);
+    }
+    sh->save_settings();
+    printf("reel603: settings changed in the game's test menu, kept\n");
 }
 
 std::string Module::romsets() const { return std::string((const char*)romsets_json, romsets_json_size); }
