@@ -1067,3 +1067,15 @@ core's newest shadows**: do it at their next bump.
 **Next**: the CPU's part of a picture with Live shadows (`takes_shadow`, `shadow_runs`: read 8.8 ms against Arcade's 3.8-5.7
 at LODGE 5425, too noisy to say): time the two functions alone (a clock round them, `M3_DRAW_REPEAT`), and if they
 take over ~0.5 ms, look at each model's box before its triangles.
+
+**Hand-over (2026-12-23, forty-second)**
+Branch **`main`** and `core/`'s `main`, both pushed. **v0.0.3 released** (Pre-release): v0.0.2 with the APK signed
+with the project's own key. v0.0.2 (`release-notes/v0.0.2.md`): live shadows,
+the CRT look, Settings in sections. Its packages tried first (TECHNICAL 15q).
+**Merged core603's newest `main`** (Siren603's hooks): a foot's `soft` and `pale` had both used one free place of the
+shader's View, each has its own now (core TECHNICAL 5k). regress.sh passes; Live shadows the same.
+**The folder** `SegaBassNative` is a link to `Reel603`, to be removed once nothing uses it.
+**Cab603's and Siren603's regress have not been run on core's newest shadows** (Siren603 sets `pale`): do it at their next bump.
+**Next**: the CPU's part of a picture with Live shadows (`takes_shadow`, `shadow_runs`: read 8.8 ms against Arcade's 3.8-5.7
+at LODGE 5425, too noisy to say): time the two functions alone (a clock round them, `M3_DRAW_REPEAT`), and if they
+take over ~0.5 ms, look at each model's box before its triangles.

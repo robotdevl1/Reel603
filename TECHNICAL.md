@@ -1281,14 +1281,34 @@ Arcade (the default: none), Live, or Live, high; headless `--shadows live|high`.
   Turning it off with the deck out of the picture would also have been wrong: the seat's post and the motor's box are part of
   the deck's model, still in the picture at 5550, with the angler's shadow on them. Now core draws only what can take a shadow
   with that code. Same settings as above, GPU ms, one or two readings: 5550 Arcade 19.3-19.7, Live before 22.8, now 19.4, high 19.3;
-  5425 Arcade 39.7-40.4, before 42.1, now 41.2-41.5, high 41.7. The CPU's part at 5425 read 3.8-5.7 ms Arcade, 8.8 Live: noisy,
-  not settled. Pictures: LODGE 5394-5550 every 4th, Live in Clear, and four in high with Enhanced: byte-equal with before.
+  5425 Arcade 39.7-40.4, before 42.1, now 41.2-41.5, high 41.7. The CPU's part: "What Live shadows cost the CPU" below. Pictures: LODGE 5394-5550 every 4th, Live in Clear, and four in high with Enhanced: byte-equal with before.
 - **In Quality** (2026-12-23, `Rows::set_quality`): Arcade up to Medium (the default), Live at High, high at Highest,
   as Cab603's Car shadow. **Water is not**: measured again (two rounds, the second in reverse order, within 0.4 ms;
   the laptop was not idle), over Arcade water Clear is +0.3 ms and Enhanced +1.2 to +1.7, and it changes how the lake
   and the fish look: the player's taste. Settings saved at High or Highest before this read Custom. Seen in
   the window: Medium, High, Highest, Lowest, Water untouched by each.
 - `REEL_PRINT_SHADOW=1`: the casters and the shoes; `M3_PRINT_SHADOW_MAP=1`: the map.
+
+### What Live shadows cost the CPU (2026-12-24)
+Core's `fit_shadow`, `shadow_runs` and `takes_shadow` with a clock round them (temporary), summed over each picture; this
+laptop (HD 620), Enhanced water; `M3_DRAW_NO_READ=1`, the frames as `.pic` (`--from-3d`), medians in ms:
+
+| | `fit_shadow` | `shadow_runs` | the CPU's whole part |
+|---|---|---|---|
+| LODGE 5425, 1920x1080 (`M3_DRAW_REPEAT=60`) | 0.44-0.55 | 0.79-0.82 | 4.6-5.0 (Arcade 3.1-3.3) |
+| attract 2700, 1920x1080 | 0.51-0.52 | 0.50-0.55 | 4.3-4.6 (Arcade 2.8-2.9) |
+| LODGE 5425, 160x90 (`M3_DRAW_REPEAT=300`) | 0.14 | 0.22 | 1.6 |
+| attract 2700, 160x90 | 0.14 | 0.14 | 1.5 |
+
+- **The work is small; the clock is low.** The same work is about four times quicker when the picture is tiny and the CPU
+  hardly waits for the GPU. That the CPU's clock drops in the waits (governor `powersave`) is the likely reason, not measured.
+  At 1080p the GPU's ~40 ms are what limits the frame rate. The 8.8 ms read before was noise.
+- **A `.pic` is a little light**: the game run itself to 5425 has 732 models and 24,487 triangles to look at (the `.pic`
+  632 and 14,279), and read 1.41 for `shadow_runs`, 1.97 for all three (one run, 1080p).
+- **A box before the triangles was tried and left out**: one round every 16 triangles (a model is ~22 on average), tested
+  against the map first. The answers were the same (32,867 models over LODGE 5394-5550 and the attract, none differ),
+  but no quicker: 160x90 LODGE 0.21-0.22 against 0.22, the attract 0.16 against 0.14. A box made from the vertices reads
+  them all anyway. Only one kept from the scene's making could save that, and it would have to follow the in-between pictures too.
 
 ### The look's settings in Get Bass (2026-12-22; ROADMAP 3 step 4)
 - Core's Lighting, Textures, Anti-aliasing and Bloom looked at one at a time

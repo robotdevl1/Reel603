@@ -11,17 +11,15 @@ of every task rewrite the Hand-over block (CLAUDE.md "How to work" 1); the
 old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
-**Hand-over (2026-12-23, forty-second): start here.**
-Branch **`main`** and `core/`'s `main`, both pushed. **v0.0.3 released** (Pre-release): v0.0.2 with the APK signed
-with the project's own key. v0.0.2 (`release-notes/v0.0.2.md`): live shadows,
-the CRT look, Settings in sections. Its packages tried first (TECHNICAL 15q).
-**Merged core603's newest `main`** (Siren603's hooks): a foot's `soft` and `pale` had both used one free place of the
-shader's View, each has its own now (core TECHNICAL 5k). regress.sh passes; Live shadows the same.
+**Hand-over (2026-12-24, forty-third): start here.**
+Branch **`main`**; one commit, docs only, **not pushed**. `core/` unchanged (its `main`, pushed). Last release v0.0.3.
+**The CPU's part of Live shadows is settled** (TECHNICAL 14, "What Live shadows cost the CPU"): ~0.3 ms of work a picture
+with the CPU busy, 1.2-2 ms at 1080p, where it mostly waits for the GPU. A box round the triangles gave the same answers no quicker: left out.
 **The folder** `SegaBassNative` is a link to `Reel603`, to be removed once nothing uses it.
 **Cab603's and Siren603's regress have not been run on core's newest shadows** (Siren603 sets `pale`): do it at their next bump.
-**Next**: the CPU's part of a picture with Live shadows (`takes_shadow`, `shadow_runs`: read 8.8 ms against Arcade's 3.8-5.7
-at LODGE 5425, too noisy to say): time the two functions alone (a clock round them, `M3_DRAW_REPEAT`), and if they
-take over ~0.5 ms, look at each model's box before its triangles.
+**Next**: the six arcade settings read back from the EEPROM after a game, so that a change made in the game's test menu is
+kept (TECHNICAL 15g, "Not kept from the old program"). Start: `grep -n "arcade_changed\|eeprom_in\|set_settings" src/reel/*.cpp src/reel/*.h`
+and `bass_eeprom.h`; the old program's way is in branch `old-program`.
 
 **Waits on the user**: the CRT looks on the TV; how the live shadows look in play, and whether they should be on by default (numbers at the top of `reel_shadow.cpp`); a backup of the Android signing key made 2026-12-23 (TECHNICAL 15q; releases from v0.0.3 are signed with it); the mouse rod in the hand (its speed: `MOUSE_REACH` in `reel_cabinet.cpp`); the title's movement (`motion`, `ripple`, `sway` in `reel_backdrop.cpp`); how Clear and Enhanced water and the fish look in play (numbers at the top of `reel_water.cpp` and `reel_bass.cpp`; all fish show all the time, the arcade shows each now and then); Android with a pad (`adb install -r build-android-app/reel603.apk`, a
 game, the recompiler's speed; the log by Wi-Fi debugging, `adb pair` /
