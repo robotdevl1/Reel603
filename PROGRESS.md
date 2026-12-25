@@ -11,10 +11,11 @@ of every task rewrite the Hand-over block (CLAUDE.md "How to work" 1); the
 old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
-**Hand-over (2026-12-24, forty-fourth): start here.**
-Branch **`main`**, pushed 2026-12-25. `core/` unchanged, ten and more commits behind core603's `main`: the bump comes first (`regress.sh` then needs `--bloom` or new references, core TECHNICAL 5d). Last release v0.0.3.
-**The game's test menu's changes are kept**: the six arcade settings come back from the EEPROM into settings.ini and
-Game options, only the ones the game changed (TECHNICAL 15g2). Tried in the window; regress.sh passes.
+**Hand-over (2026-12-25, forty-fifth): start here.**
+Branch **`main`**, this session's commit not pushed (the user's call). Last release v0.0.3.
+**`core/` bumped** to core603's `main` (39fe985, eleven commits: the menus' font at 4K, `keep_hidden` for shadows,
+the headless `--bloom` off by default, `make_video.py`). Its `Games:` line needed nothing here: `regress.sh` passes
+`--bloom` already. ctest and regress.sh pass against the old references, exactness too; the window tried at 960x540, not at 4K.
 **The folder** `SegaBassNative` is a link to `Reel603`, to be removed once nothing uses it.
 **Cab603's and Siren603's regress have not been run on core's newest shadows** (Siren603 sets `pale`): do it at their next bump.
 **Next**: the menu music's fade (TECHNICAL 15h): it starts and stops at once, without the front end's fade. Start:

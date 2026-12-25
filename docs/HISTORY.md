@@ -1089,3 +1089,12 @@ with the CPU busy, 1.2-2 ms at 1080p, where it mostly waits for the GPU. A box r
 **Next**: the six arcade settings read back from the EEPROM after a game, so that a change made in the game's test menu is
 kept (TECHNICAL 15g, "Not kept from the old program"). Start: `grep -n "arcade_changed\|eeprom_in\|set_settings" src/reel/*.cpp src/reel/*.h`
 and `bass_eeprom.h`; the old program's way is in branch `old-program`.
+
+**Hand-over (2026-12-24, forty-fourth)**
+Branch **`main`**, pushed 2026-12-25. `core/` unchanged, ten and more commits behind core603's `main`: the bump comes first (`regress.sh` then needs `--bloom` or new references, core TECHNICAL 5d). Last release v0.0.3.
+**The game's test menu's changes are kept**: the six arcade settings come back from the EEPROM into settings.ini and
+Game options, only the ones the game changed (TECHNICAL 15g2). Tried in the window; regress.sh passes.
+**The folder** `SegaBassNative` is a link to `Reel603`, to be removed once nothing uses it.
+**Cab603's and Siren603's regress have not been run on core's newest shadows** (Siren603 sets `pale`): do it at their next bump.
+**Next**: the menu music's fade (TECHNICAL 15h): it starts and stops at once, without the front end's fade. Start:
+`grep -n "fade" TECHNICAL.md core/src/core/ui/*.h core/src/core/app/run.cpp | head -30` and `Module::music` in `src/reel/reel_module.cpp`.
