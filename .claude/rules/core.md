@@ -5,8 +5,8 @@ paths:
 # core603 (the submodule; its own CLAUDE.md, rules and `docs/TECHNICAL.md`)
 
 Shared with Cab603: a change there must leave Cab603 as it was (its
-`tools/dev/regress.sh` with `-DCORE_DIR`). Commit in core first (check
-`git -C core config user.email`), then the bump here.
+`tools/dev/regress.sh` with `-DCORE_DIR`). Commit and push core first (check
+`git -C core config user.email`), then the bump here: CLAUDE.md "Keeping core603 in sync".
 
 Facts found here about the board, video and sound: TECHNICAL 2-5, 8, 11,
 12, 14 (their `src/...` paths are the first program's, branch `old-program`;

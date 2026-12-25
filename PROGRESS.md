@@ -12,7 +12,7 @@ old one goes to the end of `docs/HISTORY.md`. "continue" after a `/clear`
 means: do its **Next**.
 
 **Hand-over (2026-12-24, forty-fourth): start here.**
-Branch **`main`**; two commits, **not pushed**. `core/` unchanged (its `main`, pushed). Last release v0.0.3.
+Branch **`main`**, pushed 2026-12-25. `core/` unchanged, ten and more commits behind core603's `main`: the bump comes first (`regress.sh` then needs `--bloom` or new references, core TECHNICAL 5d). Last release v0.0.3.
 **The game's test menu's changes are kept**: the six arcade settings come back from the EEPROM into settings.ini and
 Game options, only the ones the game changed (TECHNICAL 15g2). Tried in the window; regress.sh passes.
 **The folder** `SegaBassNative` is a link to `Reel603`, to be removed once nothing uses it.

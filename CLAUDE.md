@@ -86,6 +86,19 @@ cmake -S . -B build -DCORE_DIR=../core603          # to change core and game tog
 ```
 More: the rule for the area being edited; the skills (`token-check`: where the tokens go).
 
+## Keeping core603 in sync
+
+(The user, 2026-12-25; in full: `core/CLAUDE.md`, the section of that name.)
+- **At the start of a task that changes code**: `git -C core status -sb; git -C core fetch -q; git -C core log --format='%h %s%n%b' HEAD..origin/main | grep -v '^$' | head -40`.
+  Behind: bump first (`git -C core checkout main && git -C core merge --ff-only origin/main`),
+  do what its `Games:` lines ask, build, run ctest and `tools/dev/regress.sh`, commit the bump alone.
+  Checks fail and it is no quick fix: go back to the old pin, say so in the hand-over, go on.
+  Not for a docs-only task, not in the middle of a task, not just before a release.
+- **A core change**: from `origin/main`, checked, committed and **pushed to core603 in
+  the same session without asking**; then the bump here. Never leave a core commit only on this machine.
+- **Pushing this repository** stays the user's call, core603 always first: its pin must be on
+  GitHub. `git config push.recurseSubmodules check` (set here; set it in a new clone) refuses otherwise.
+
 ## How to work
 
 1. **One task per session**: do it, test, update the docs, commit; then the
